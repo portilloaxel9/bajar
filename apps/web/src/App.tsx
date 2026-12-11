@@ -12,10 +12,14 @@ import { Cuenta } from "./screens/Cuenta";
 
 export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "cuenta";
 
-/** Solo en desarrollo: ?almas=6 simula almas conectadas para probar la Bienvenida. Nunca llega a producción. */
+/**
+ * Solo en desarrollo (?almas=6) o en una demo armada con VITE_DEMO=1: simula almas
+ * conectadas para mostrar la Bienvenida. Nunca llega a producción.
+ */
+const isDemo = import.meta.env.VITE_DEMO === "1";
 const demoSouls: number[] | null = (() => {
-  if (!import.meta.env.DEV) return null;
-  const n = Number(new URLSearchParams(location.search).get("almas"));
+  if (!import.meta.env.DEV && !isDemo) return null;
+  const n = Number(new URLSearchParams(location.search).get("almas")) || (isDemo ? 7 : 0);
   return n > 0 ? Array.from({ length: Math.min(n, 40) }, (_, i) => (i + 0.37) / (n + 0.5)) : null;
 })();
 

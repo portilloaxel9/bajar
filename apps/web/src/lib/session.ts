@@ -4,6 +4,8 @@ import { supabase, ensureAnonymousSession } from "./supabase";
 const WELCOMED_KEY = "bajar.welcomed";
 
 function readWelcomed(): boolean {
+  // En la demo, la Bienvenida se ve cada vez.
+  if (import.meta.env.VITE_DEMO === "1") return false;
   try { return localStorage.getItem(WELCOMED_KEY) === "1"; } catch { return false; }
 }
 

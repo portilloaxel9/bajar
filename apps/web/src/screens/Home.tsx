@@ -12,7 +12,7 @@ export function Home({ go, lit }: { go: (s: Screen) => void; lit: boolean }) {
     <section className="view home-view">
       <div style={{ width: "100%", display: "grid", gridTemplateColumns: "44px 1fr 44px", alignItems: "center" }}>
         <span />
-        <img className="wordmark" src="/logotipo.svg" alt="bajar" />
+        <img className="wordmark" src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="bajar" />
         <button className="back" onClick={() => go("cuenta")} aria-label="Guardar tu luz">{Icon.cuenta}</button>
       </div>
       <Soul variant="home" lit={lit} />

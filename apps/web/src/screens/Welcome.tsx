@@ -80,7 +80,7 @@ export function Welcome({ onEnter, others, mySeed }: {
         ))}
       </div>
 
-      <img className={"wordmark small me-mark" + (stage === "dark" ? "" : " on")} src="/logotipo.svg" alt="bajar" />
+      <img className={"wordmark small me-mark" + (stage === "dark" ? "" : " on")} src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="bajar" />
       <button className="sea-ico" aria-pressed={sea} aria-label={WELCOME.sea} title={WELCOME.sea} onClick={toggleSea}>{Icon.mar}</button>
 
       <div className="stage" aria-hidden="true">
