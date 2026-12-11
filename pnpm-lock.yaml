@@ -13,6 +13,9 @@ importers:
       '@bajar/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@fontsource/figtree':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@supabase/supabase-js':
         specifier: ^2.45.0
         version: 2.120.0
@@ -270,6 +273,9 @@ packages:
     engines: {node: '>=12'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/figtree@5.3.1':
+    resolution: {integrity: sha512-gFL+iWf8pq4tHWaeRzPyQlZZF/0hqDOUhkg1y+6pRmVFmOUGn7GqasNFTmlWoiolxzAvEVjUdHD39Qio8zcK8Q==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -969,6 +975,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.21.5':
     optional: true
+
+  '@fontsource/figtree@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

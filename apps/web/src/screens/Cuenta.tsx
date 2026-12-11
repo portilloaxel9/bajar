@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SOURCE } from "@bajar/core";
 import { Header } from "../components/ui";
 import type { Session } from "../lib/session";
 
@@ -44,6 +45,7 @@ export function Cuenta({ onBack, session }: { onBack: () => void; session: Sessi
           <p className="small">{msg || "Nunca mostramos tu mail ni tu nombre a nadie."}</p>
         </>
       )}
+      <a className="small" href={SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto" }}>{SOURCE.label}</a>
     </section>
   );
 }

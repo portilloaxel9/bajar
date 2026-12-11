@@ -37,6 +37,9 @@ export const HOUSE_NOTES: readonly string[] = [
 
 export const NOTE_MAX_LENGTH = 160;
 
+/** AGPL: quien usa Bajar puede ver y llevarse el código. */
+export const SOURCE = { label: "Bajar es código abierto", url: "https://github.com/portilloaxel9/bajar" } as const;
+
 /** Primera vez: invita a quedarse, muestra que hay otras almas y pregunta sin apurar. */
 export const WELCOME = {
   stay: "Podés quedarte un rato.",
