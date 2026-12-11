@@ -49,7 +49,7 @@ supabase/       migrations (notes, pending_notes, reports, moderators, note_log,
 - **Límites:** una nota pendiente por persona y tres por día. Las pendientes y los registros se borran a los 30 días.
 - **Sin variables de entorno** la app funciona, pero sin Compañía en vivo (`apps/web/.env.example`).
 - **Proyecto de Supabase:** ref `xaywoegaqesgoghdhjqi` (São Paulo). La config de Auth vive en `supabase/config.jsonc` y se aplica con `supabase config push`. Las migraciones se aplican con `supabase db push`. La limpieza de 30 días corre con pg_cron (`bajar-limpieza-diaria`).
-- **Deploy:** Cloudflare Pages, proyecto `bajar`, en https://bajar-bm1.pages.dev. Para publicar: `pnpm build` y después `npx wrangler pages deploy <ruta absoluta>/apps/web/dist --project-name bajar --branch main`, corrido desde una carpeta fuera del monorepo (adentro, wrangler intenta autoconfigurar Vite y falla). `apps/web/public/_headers` define la CSP: si se suma un origen nuevo (otro Supabase, una API), hay que agregarlo ahí. La tipografía se sirve local (`@fontsource/figtree`), sin Google Fonts.
+- **Deploy:** Cloudflare Pages, proyecto `bajar`, en https://bajar-bm1.pages.dev. Cada push a `main` se chequea y se publica solo con `.github/workflows/deploy.yml`, que necesita los secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Los PR solo se chequean. A mano: `pnpm build` y después `npx wrangler pages deploy <ruta absoluta>/apps/web/dist --project-name bajar --branch main`, desde una carpeta fuera del monorepo (adentro, wrangler intenta autoconfigurar Vite y falla). `apps/web/public/_headers` define la CSP: si se suma un origen nuevo (otro Supabase, una API), hay que agregarlo ahí. La tipografía se sirve local (`@fontsource/figtree`), sin Google Fonts.
 - Todos los textos de la app viven en `packages/core/src/copy.ts`.
 
 ## Comandos
@@ -70,4 +70,4 @@ Axel trabaja en Windows con PowerShell: no usar `&&` en los comandos que le pase
 2. Sumar una voz suave (TTS) para las frases de Anclar.
 3. Crear `apps/mobile` con Expo, reutilizando `@bajar/core`, y sumar audio en segundo plano y háptica.
 4. Hacer revisión de accesibilidad (contraste, tamaño de texto, lectores de pantalla) y de los protocolos de crisis con asesoramiento profesional local.
-5. Conectar el repo de GitHub a Cloudflare Pages para que cada push publique solo (hoy se publica a mano con `wrangler pages deploy`), y configurar Google y Apple en Supabase para "Tu luz".
+5. Configurar Google y Apple en Supabase para "Tu luz".
