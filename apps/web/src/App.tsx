@@ -1,0 +1,60 @@
+import { useEffect, useRef, useState } from "react";
+import { Toast } from "./components/ui";
+import { useSession } from "./lib/session";
+import { checkModerator, useCompania, type Note } from "./lib/useCompania";
+import { Welcome } from "./screens/Welcome";
+import { Home } from "./screens/Home";
+import { Apagar } from "./screens/Apagar";
+import { Soltar } from "./screens/Soltar";
+import { Compania } from "./screens/Compania";
+import { Ayuda } from "./screens/Ayuda";
+import { Cuenta } from "./screens/Cuenta";
+
+export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "cuenta";
+
+export function App() {
+  const session = useSession();
+  const [screen, setScreen] = useState<Screen>("home");
+  const [isModerator, setModerator] = useState(false);
+  const [toastText, setToastText] = useState<string | null>(null);
+  const [lit, setLit] = useState(false);
+  const [incoming, setIncoming] = useState<Note | null>(null);
+  const toastTimer = useRef<number>();
+  const lastPulse = useRef(0);
+  const c = useCompania(session.userId, isModerator);
+
+  useEffect(() => { void checkModerator(session.userId).then(setModerator); }, [session.userId]);
+
+  const toast = (t: string) => {
+    setToastText(t);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToastText(null), 3800);
+  };
+
+  // Alguien te acompaña, o te llega una nota que viajó hasta vos.
+  c.on.onPulse = () => {
+    if (Date.now() - lastPulse.current < 3000) return;
+    lastPulse.current = Date.now();
+    setLit(true); setTimeout(() => setLit(false), 2500);
+    toast("Alguien te está acompañando");
+    try { navigator.vibrate?.(40); } catch { /* sin vibración */ }
+  };
+  c.on.onNote = (n) => { toast("Te llegó una nota de alguien"); setScreen("compania"); setTimeout(() => setIncoming(n), 400); };
+
+  const go = (s: Screen) => { setScreen(s); window.scrollTo(0, 0); };
+  const home = () => go("home");
+
+  if (!session.welcomed) return <main className="app"><Welcome onEnter={session.enter} /></main>;
+
+  return (
+    <main className="app">
+      {screen === "home" && <Home go={go} lit={lit} />}
+      {screen === "apagar" && <Apagar onBack={home} lit={lit} peers={c.seeds.length} />}
+      {screen === "soltar" && <Soltar onBack={home} />}
+      {screen === "compania" && <Compania onBack={home} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} />}
+      {screen === "ayuda" && <Ayuda onBack={home} />}
+      {screen === "cuenta" && <Cuenta onBack={home} session={session} />}
+      <Toast text={toastText} />
+    </main>
+  );
+}

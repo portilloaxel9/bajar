@@ -1,0 +1,121 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { HOUSE_NOTES, NOTE_MAX_LENGTH, newSeed } from "@bajar/core";
+import { supabase } from "./supabase";
+
+export interface Note { id: string; body: string; author: "bajar" | "alguien"; }
+export interface Pending { id: string; body: string; }
+export interface Report { id: string; note_id: string; body: string; }
+
+const houseNotes: Note[] = HOUSE_NOTES.map((body, i) => ({ id: `house-${i}`, body, author: "bajar" }));
+
+/**
+ * Presencia (luces), pulsos de compañía y notas que viajan, sobre Supabase Realtime.
+ * Por broadcast solo viajan semillas e ids: el texto de una nota siempre se lee
+ * de la tabla moderada, así nadie puede colar una nota sin revisión.
+ */
+export function useCompania(userId: string | null, isModerator: boolean) {
+  const mySeed = useRef(newSeed()).current;
+  const [seeds, setSeeds] = useState<number[]>([mySeed]);
+  const [notes, setNotes] = useState<Note[]>(houseNotes);
+  const [pending, setPending] = useState<Pending[]>([]);
+  const [reports, setReports] = useState<Report[]>([]);
+  const [live, setLive] = useState(false);
+  const channel = useRef<RealtimeChannel | null>(null);
+  const handlers = useRef<{ onPulse?: () => void; onNote?: (n: Note) => void }>({});
+
+  // Luces y eventos en vivo
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    const ch = supabase.channel("compania", { config: { presence: { key: String(mySeed) }, broadcast: { self: false } } });
+    ch.on("presence", { event: "sync" }, () => {
+      const state = ch.presenceState<{ seed: number }>();
+      const all = Object.values(state).flat().map((p) => p.seed).filter((s): s is number => typeof s === "number");
+      setSeeds(all.length ? all : [mySeed]);
+    });
+    ch.on("broadcast", { event: "pulse" }, ({ payload }) => {
+      if (payload && typeof payload.to === "number" && payload.to === mySeed) handlers.current.onPulse?.();
+    });
+    ch.on("broadcast", { event: "note" }, async ({ payload }) => {
+      if (!payload || payload.to !== mySeed || typeof payload.id !== "string" || !supabase) return;
+      const { data } = await supabase.from("notes").select("id, body, author").eq("id", payload.id).maybeSingle();
+      if (data) handlers.current.onNote?.(data as Note);
+    });
+    ch.subscribe(async (status) => {
+      if (status === "SUBSCRIBED") { setLive(true); await ch.track({ seed: mySeed }); }
+    });
+    channel.current = ch;
+    return () => { void ch.unsubscribe(); channel.current = null; setLive(false); };
+  }, [userId, mySeed]);
+
+  // Notas publicadas
+  const loadNotes = useCallback(async () => {
+    if (!supabase) return;
+    const { data } = await supabase.from("notes").select("id, body, author").order("created_at", { ascending: false }).limit(200);
+    if (data?.length) setNotes([...data].sort(() => Math.random() - 0.5) as Note[]);
+  }, []);
+  useEffect(() => { void loadNotes(); }, [loadNotes]);
+
+  // Moderación
+  const loadQueue = useCallback(async () => {
+    if (!supabase || !isModerator) return;
+    const [p, r] = await Promise.all([
+      supabase.from("pending_notes").select("id, body").order("created_at"),
+      supabase.from("reports").select("id, note_id, notes(body)").order("created_at"),
+    ]);
+    setPending((p.data ?? []) as Pending[]);
+    setReports(((r.data ?? []) as unknown as { id: string; note_id: string; notes: { body: string } | null }[])
+      .map((x) => ({ id: x.id, note_id: x.note_id, body: x.notes?.body ?? "(nota)" })));
+  }, [isModerator]);
+  useEffect(() => { void loadQueue(); }, [loadQueue]);
+
+  const sendPulse = (to: number) => {
+    void channel.current?.send({ type: "broadcast", event: "pulse", payload: { to } });
+  };
+
+  const leaveNote = async (body: string): Promise<string> => {
+    const text = body.trim().slice(0, NOTE_MAX_LENGTH);
+    if (!text) return "";
+    if (!supabase || !userId) return "No se pudo enviar ahora. Probá más tarde.";
+    const { error } = await supabase.from("pending_notes").insert({ body: text });
+    if (error) return error.code === "P0001" ? error.message : "No se pudo enviar ahora. Probá más tarde.";
+    return "Gracias. La leemos antes de que le llegue a alguien.";
+  };
+
+  const report = async (note: Note): Promise<string> => {
+    if (note.author === "bajar") return "Esta nota es de bajar";
+    if (!supabase || !userId) return "No se pudo reportar";
+    const { error } = await supabase.from("reports").insert({ note_id: note.id });
+    return error && error.code !== "23505" ? "No se pudo reportar" : "Gracias, la revisamos";
+  };
+
+  const approve = async (id: string) => {
+    if (!supabase) return;
+    const { data } = await supabase.rpc("approve_note", { pending_id: id });
+    await Promise.all([loadQueue(), loadNotes()]);
+    // La nota recién aprobada viaja a una sola persona conectada.
+    const others = seeds.filter((s) => s !== mySeed);
+    const target = others[Math.floor(Math.random() * others.length)];
+    if (data && target !== undefined) {
+      void channel.current?.send({ type: "broadcast", event: "note", payload: { to: target, id: (data as Note).id } });
+    }
+  };
+  const discard = async (id: string) => { await supabase?.from("pending_notes").delete().eq("id", id); void loadQueue(); };
+  const removeNote = async (r: Report) => {
+    await supabase?.from("notes").delete().eq("id", r.note_id);
+    await Promise.all([loadQueue(), loadNotes()]);
+  };
+  const ignoreReport = async (id: string) => { await supabase?.from("reports").delete().eq("id", id); void loadQueue(); };
+
+  return {
+    mySeed, seeds, notes, live, pending, reports,
+    sendPulse, leaveNote, report, approve, discard, removeNote, ignoreReport,
+    on: handlers.current,
+  };
+}
+
+export async function checkModerator(userId: string | null): Promise<boolean> {
+  if (!supabase || !userId) return false;
+  const { data } = await supabase.from("moderators").select("user_id").eq("user_id", userId).maybeSingle();
+  return !!data;
+}

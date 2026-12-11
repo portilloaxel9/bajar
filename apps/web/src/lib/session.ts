@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import { supabase, ensureAnonymousSession } from "./supabase";
+
+const WELCOMED_KEY = "bajar.welcomed";
+
+function readWelcomed(): boolean {
+  try { return localStorage.getItem(WELCOMED_KEY) === "1"; } catch { return false; }
+}
+
+export interface Session {
+  /** id anónimo o de cuenta; null si no hay backend */
+  userId: string | null;
+  /** true si la persona vinculó un mail o un proveedor */
+  isLinked: boolean;
+  email: string | null;
+  welcomed: boolean;
+  /** Un solo toque: crea la sesión anónima y entra. */
+  enter: () => Promise<void>;
+  /** Vincula la luz a un mail con link mágico (sin contraseña). */
+  linkEmail: (email: string) => Promise<{ ok: boolean; message: string }>;
+  /** Vincula la luz a Google o Apple. */
+  linkProvider: (provider: "google" | "apple") => Promise<{ ok: boolean; message: string }>;
+}
+
+export function useSession(): Session {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [isLinked, setLinked] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+  const [welcomed, setWelcomed] = useState(readWelcomed);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const apply = (u: { id: string; is_anonymous?: boolean; email?: string | null } | null | undefined) => {
+      setUserId(u?.id ?? null);
+      setLinked(!!u && u.is_anonymous === false);
+      setEmail(u?.email ?? null);
+    };
+    supabase.auth.getUser().then(({ data }) => apply(data.user));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => apply(s?.user));
+    // Quien ya entró antes recupera su sesión sin volver a tocar nada.
+    if (readWelcomed()) void ensureAnonymousSession();
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const enter = async () => {
+    try { localStorage.setItem(WELCOMED_KEY, "1"); } catch { /* sin almacenamiento: igual entra */ }
+    setWelcomed(true);
+    const id = await ensureAnonymousSession();
+    if (id) setUserId(id);
+  };
+
+  const linkEmail = async (address: string) => {
+    if (!supabase) return { ok: false, message: "No hay conexión ahora." };
+    const { error } = await supabase.auth.updateUser({ email: address.trim() });
+    if (error) return { ok: false, message: "No pudimos enviarlo. Revisá el mail e intentá de nuevo." };
+    return { ok: true, message: "Te mandamos un link. Abrilo y tu luz queda guardada." };
+  };
+
+  const linkProvider = async (provider: "google" | "apple") => {
+    if (!supabase) return { ok: false, message: "No hay conexión ahora." };
+    const { error } = await supabase.auth.linkIdentity({ provider, options: { redirectTo: window.location.origin } });
+    if (error) return { ok: false, message: "No se pudo vincular ahora." };
+    return { ok: true, message: "" };
+  };
+
+  return { userId, isLinked, email, welcomed, enter, linkEmail, linkProvider };
+}
