@@ -12,6 +12,13 @@ import { Cuenta } from "./screens/Cuenta";
 
 export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "cuenta";
 
+/** Solo en desarrollo: ?almas=6 simula almas conectadas para probar la Bienvenida. Nunca llega a producción. */
+const demoSouls: number[] | null = (() => {
+  if (!import.meta.env.DEV) return null;
+  const n = Number(new URLSearchParams(location.search).get("almas"));
+  return n > 0 ? Array.from({ length: Math.min(n, 40) }, (_, i) => (i + 0.37) / (n + 0.5)) : null;
+})();
+
 export function App() {
   const session = useSession();
   const [screen, setScreen] = useState<Screen>("home");
@@ -47,7 +54,7 @@ export function App() {
   const enterFromWelcome = async (to: Screen) => { setScreen(to); await session.enter(); };
 
   if (!session.welcomed) {
-    return <main className="app"><Welcome onEnter={enterFromWelcome} others={c.others} mySeed={c.mySeed} /></main>;
+    return <main className="app"><Welcome onEnter={enterFromWelcome} others={demoSouls ?? c.others} mySeed={c.mySeed} /></main>;
   }
 
   return (

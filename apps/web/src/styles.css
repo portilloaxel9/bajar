@@ -153,14 +153,29 @@ textarea::placeholder { color: var(--faint); }
 @media (prefers-reduced-motion: reduce) { .intro-in { opacity: 1; } }
 
 /* Bienvenida: las almas de ahora, el mar opcional y la pregunta */
-.welcome-souls { position: relative; width: 200px; aspect-ratio: 1; display: grid; place-items: center; }
-.welcome-souls .soul.home { width: 200px; }
-.peers { position: absolute; inset: 0; pointer-events: none; }
-.peers span { position: absolute; width: 0; height: 0; display: grid; place-items: center; }
-.peers span i { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--core); filter: blur(2px); animation: breath 10s ease-in-out infinite; }
-.peers span { animation: introIn 1.4s ease-out var(--in, 0s) forwards, wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal); }
-button.intro-row { width: 100%; min-height: 0; text-align: left; color: inherit; }
-button.intro-row:hover { border-color: #3a4258; }
-.intro-label { font-size: 14px; color: var(--dim); line-height: 1.45; }
-.intro-label b { font-weight: 400; font-size: 16px; color: #dfe3ee; }
-.sea { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--dim); }
+
+/* bienvenida: presentación de almas */
+.welcome-v { position: relative; flex: 1; min-height: calc(100dvh - 48px); display: grid; grid-template-rows: 1fr auto auto; align-items: center; justify-items: center; gap: 18px; transition: opacity 1.1s ease; }
+.welcome-v.leaving { opacity: 0; }
+.stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #c9d1ff; opacity: .12; animation: twinkle 8s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: .06; } 50% { opacity: .24; } }
+.sea-ico { position: absolute; top: 0; right: 0; width: 44px; padding: 0; border: 0; background: none; color: var(--faint); display: grid; place-items: center; z-index: 2; }
+.sea-ico[aria-pressed="true"] { color: var(--luz); box-shadow: none; }
+.stage { position: relative; width: min(86vw, 360px); aspect-ratio: 1; z-index: 1; }
+.me { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 3.5s ease; }
+.me.on { opacity: 1; }
+.me .soul { width: 62%; }
+.peer { position: absolute; width: 0; height: 0; opacity: 0; animation: soulIn 4s ease-out var(--in, 0s) forwards, wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal); }
+.peer i { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--core); filter: blur(2.5px); animation: breath 10s ease-in-out infinite; }
+@keyframes soulIn { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
+.words { position: relative; width: 100%; min-height: 4.6em; z-index: 1; }
+.w1 { position: absolute; inset: 0; margin: 0; text-align: center; color: #dfe3ee; font-size: 19px; opacity: 0; transition: opacity 2s ease; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.w1.on { opacity: 1; }
+.w2 { font-size: 14px; color: var(--dim); min-height: 1.4em; }
+.foot { display: grid; gap: 10px; justify-items: center; z-index: 1; padding-bottom: 8px; }
+.fade-late { opacity: 0; transition: opacity 2.5s ease; pointer-events: none; }
+.fade-late.on { opacity: 1; pointer-events: auto; }
+.quiet-link { opacity: .55; font-size: 13px; }
+.help-btn.quiet-link { background: none; border-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .peer, .me, .w1.on, .fade-late.on { opacity: 1; } }
