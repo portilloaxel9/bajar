@@ -24,10 +24,15 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   const channel = useRef<RealtimeChannel | null>(null);
   const handlers = useRef<{ onPulse?: () => void; onNote?: (n: Note) => void }>({});
 
-  // Luces y eventos en vivo
+  // Solo quien entró aparece como luz. Antes de entrar (en la Bienvenida) solo se mira.
+  const userRef = useRef(userId);
+  userRef.current = userId;
+
+  // Luces y eventos en vivo: un solo canal durante toda la visita.
   useEffect(() => {
-    if (!supabase || !userId) return;
-    const ch = supabase.channel("compania", { config: { presence: { key: String(mySeed) }, broadcast: { self: false } } });
+    if (!supabase) return;
+    const client = supabase;
+    const ch = client.channel("compania", { config: { presence: { key: String(mySeed) }, broadcast: { self: false } } });
     ch.on("presence", { event: "sync" }, () => {
       const state = ch.presenceState<{ seed: number }>();
       const all = Object.values(state).flat().map((p) => p.seed).filter((s): s is number => typeof s === "number");
@@ -42,11 +47,17 @@ export function useCompania(userId: string | null, isModerator: boolean) {
       if (data) handlers.current.onNote?.(data as Note);
     });
     ch.subscribe(async (status) => {
-      if (status === "SUBSCRIBED") { setLive(true); await ch.track({ seed: mySeed }); }
+      if (status === "SUBSCRIBED") { setLive(true); if (userRef.current) await ch.track({ seed: mySeed }); }
+      else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") setLive(false);
     });
     channel.current = ch;
-    return () => { void ch.unsubscribe(); channel.current = null; setLive(false); };
-  }, [userId, mySeed]);
+    return () => { void client.removeChannel(ch); channel.current = null; setLive(false); };
+  }, [mySeed]);
+
+  // Al entrar, la luz propia aparece para las demás.
+  useEffect(() => {
+    if (live && userId) void channel.current?.track({ seed: mySeed });
+  }, [live, userId, mySeed]);
 
   // Notas publicadas
   const loadNotes = useCallback(async () => {
@@ -107,8 +118,11 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   };
   const ignoreReport = async (id: string) => { await supabase?.from("reports").delete().eq("id", id); void loadQueue(); };
 
+  /** Las demás luces conectadas, sin contar la propia. */
+  const others = seeds.filter((s) => s !== mySeed);
+
   return {
-    mySeed, seeds, notes, live, pending, reports,
+    mySeed, seeds, others, notes, live, pending, reports,
     sendPulse, leaveNote, report, approve, discard, removeNote, ignoreReport,
     on: handlers.current,
   };

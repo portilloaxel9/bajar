@@ -44,7 +44,11 @@ export function App() {
   const go = (s: Screen) => { setScreen(s); window.scrollTo(0, 0); };
   const home = () => go("home");
 
-  if (!session.welcomed) return <main className="app"><Welcome onEnter={session.enter} /></main>;
+  const enterFromWelcome = async (to: Screen) => { setScreen(to); await session.enter(); };
+
+  if (!session.welcomed) {
+    return <main className="app"><Welcome onEnter={enterFromWelcome} others={c.others} mySeed={c.mySeed} /></main>;
+  }
 
   return (
     <main className="app">

@@ -151,3 +151,16 @@ textarea::placeholder { color: var(--faint); }
 @keyframes introIn { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 .intro-in { opacity: 0; animation: introIn 1.4s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .intro-in { opacity: 1; } }
+
+/* Bienvenida: las almas de ahora, el mar opcional y la pregunta */
+.welcome-souls { position: relative; width: 200px; aspect-ratio: 1; display: grid; place-items: center; }
+.welcome-souls .soul.home { width: 200px; }
+.peers { position: absolute; inset: 0; pointer-events: none; }
+.peers span { position: absolute; width: 0; height: 0; display: grid; place-items: center; }
+.peers span i { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--core); filter: blur(2px); animation: breath 10s ease-in-out infinite; }
+.peers span { animation: introIn 1.4s ease-out var(--in, 0s) forwards, wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal); }
+button.intro-row { width: 100%; min-height: 0; text-align: left; color: inherit; }
+button.intro-row:hover { border-color: #3a4258; }
+.intro-label { font-size: 14px; color: var(--dim); line-height: 1.45; }
+.intro-label b { font-weight: 400; font-size: 16px; color: #dfe3ee; }
+.sea { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--dim); }

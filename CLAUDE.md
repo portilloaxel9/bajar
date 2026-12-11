@@ -25,7 +25,7 @@ Ver el checklist en CONTRIBUTING.md antes de sumar cualquier feature.
 
 ## Espacios
 
-- **Bienvenida (primera vez):** una respiración juntos con el alma, luego los tres lugares y Entrar. Siempre se puede saltear con "Entrar directo".
+- **Bienvenida (primera vez):** una respiración juntos con el alma (con el mar de fondo si la persona lo prende; nunca arranca solo). Después "No estás solo." con las almas conectadas de verdad alrededor (si no hay nadie, no se inventan) y "¿Qué querés hacer ahora?": Apagar, Soltar, Compañía o "Nada, por ahora". Antes de entrar, la Bienvenida mira la presencia sin aparecer. Siempre se puede saltear con "Entrar directo", y "Hablar con alguien" está en todas las etapas.
 - **Inicio:** "bajar", el alma, el tagline, los tres espacios y "Hablar con alguien". Arriba a la derecha está "Tu luz" (cuenta opcional).
 - **Apagar:** modos Respirar (4 s inhalar / 6 s exhalar, con el alma que respira) y Anclar (frases de grounding cada 14 s). Sonidos generados con Web Audio: lluvia, mar, ruido marrón o silencio, que entran despacio. Duración de 1, 5 o 20 minutos, o sin fin, con apagado gradual.
 - **Soltar:** texto que se disuelve. Opción "Mirarlo antes de soltarlo" con tres preguntas de reencuadre.
@@ -46,6 +46,8 @@ supabase/       migrations (notes, pending_notes, reports, moderators, note_log,
 - **Realtime:** el canal `compania` usa presence (semilla al azar por persona) y broadcast (`pulse`, `note`). Por broadcast solo viajan semillas e ids, nunca el texto: la nota siempre se lee de la tabla moderada.
 - **Límites:** una nota pendiente por persona y tres por día. Las pendientes y los registros se borran a los 30 días.
 - **Sin variables de entorno** la app funciona, pero sin Compañía en vivo (`apps/web/.env.example`).
+- **Proyecto de Supabase:** ref `xaywoegaqesgoghdhjqi` (São Paulo). La config de Auth vive en `supabase/config.jsonc` y se aplica con `supabase config push`. Las migraciones se aplican con `supabase db push`. La limpieza de 30 días corre con pg_cron (`bajar-limpieza-diaria`).
+- **Deploy:** Cloudflare Pages, proyecto `bajar`, en https://bajar-bm1.pages.dev. Para publicar: `pnpm build` y después `npx wrangler pages deploy <ruta absoluta>/apps/web/dist --project-name bajar --branch main`, corrido desde una carpeta fuera del monorepo (adentro, wrangler intenta autoconfigurar Vite y falla). `apps/web/public/_headers` define la CSP: si se suma un origen nuevo (otro Supabase, una API), hay que agregarlo ahí. La tipografía se sirve local (`@fontsource/figtree`), sin Google Fonts.
 - Todos los textos de la app viven en `packages/core/src/copy.ts`.
 
 ## Comandos
@@ -62,8 +64,8 @@ Axel trabaja en Windows con PowerShell: no usar `&&` en los comandos que le pase
 
 ## Próximos pasos
 
-1. Crear el proyecto de Supabase: activar Anonymous sign-ins y Manual linking, aplicar migraciones y seed, configurar `.env.local` y agregar a Axel en `moderators`.
+1. Agregar a Axel en `moderators` (el proyecto de Supabase ya está creado y configurado).
 2. Sumar una voz suave (TTS) para las frases de Anclar.
 3. Crear `apps/mobile` con Expo, reutilizando `@bajar/core`, y sumar audio en segundo plano y háptica.
 4. Hacer revisión de accesibilidad (contraste, tamaño de texto, lectores de pantalla) y de los protocolos de crisis con asesoramiento profesional local.
-5. Deploy de la web (Vercel o Netlify).
+5. Conectar el repo de GitHub a Cloudflare Pages para que cada push publique solo (hoy se publica a mano con `wrangler pages deploy`), y configurar Google y Apple en Supabase para "Tu luz".

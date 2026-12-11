@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breathAt, CYCLE_MS, placeLights, breathingWithLabel, presenceLabel } from "./index";
+import { breathAt, CYCLE_MS, placeLights, breathingWithLabel, presenceLabel, welcomeCompanyLabel } from "./index";
 
 describe("breathAt", () => {
   it("inhala los primeros 4 s y exhala los 6 siguientes", () => {
@@ -36,5 +36,16 @@ describe("textos de presencia", () => {
     expect(presenceLabel(1)).toMatch(/única luz/);
     expect(breathingWithLabel(1)).toBe("");
     expect(breathingWithLabel(2)).toBe("Respirando junto a 1 persona más");
+  });
+});
+
+describe("welcomeCompanyLabel", () => {
+  it("no inventa almas cuando no hay nadie", () => {
+    expect(welcomeCompanyLabel(0)).not.toMatch(/\d|otra alma/);
+    expect(welcomeCompanyLabel(-1)).toBe(welcomeCompanyLabel(0));
+  });
+  it("cuenta solo a las demás", () => {
+    expect(welcomeCompanyLabel(1)).toBe("Hay otra alma acá, bajando con vos.");
+    expect(welcomeCompanyLabel(4)).toBe("Hay 4 almas acá, bajando con vos.");
   });
 });

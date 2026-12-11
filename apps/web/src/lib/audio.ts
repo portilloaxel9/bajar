@@ -7,6 +7,7 @@ export class Ambience {
   private src: AudioBufferSourceNode | null = null;
   private lfo: OscillatorNode | null = null;
   private volume = 0.35;
+  private fadeTimer: number | undefined;
 
   private ensure() {
     if (!this.ctx) {
@@ -41,6 +42,8 @@ export class Ambience {
   }
 
   play(sound: Sound) {
+    // Si había un apagado gradual en curso, no tiene que cortar el sonido nuevo.
+    window.clearTimeout(this.fadeTimer);
     this.stop();
     if (sound === "silencio") return;
     const { ctx, gain } = this.ensure();
@@ -88,6 +91,7 @@ export class Ambience {
     g.cancelScheduledValues(t);
     g.setValueAtTime(g.value, t);
     g.linearRampToValueAtTime(0, t + seconds);
-    window.setTimeout(() => this.stop(), seconds * 1000 + 200);
+    window.clearTimeout(this.fadeTimer);
+    this.fadeTimer = window.setTimeout(() => this.stop(), seconds * 1000 + 200);
   }
 }
