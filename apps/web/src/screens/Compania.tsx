@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { NOTE_MAX_LENGTH, placeLights, presenceLabel, syncDelaySeconds } from "@bajar/core";
+import { UI, NOTE_MAX_LENGTH, placeLights, presenceLabel, syncDelaySeconds } from "@bajar/core";
 import { Header, Icon } from "../components/ui";
 import type { useCompania, Note } from "../lib/useCompania";
 
@@ -14,7 +14,7 @@ export function Compania({ onBack, c, toast, isModerator, litSelf, incoming }: {
   const [arrive, setArrive] = useState(false);
   const [lit, setLit] = useState<number | null>(null);
   const [mine, setMine] = useState("");
-  const [sent, setSent] = useState("Tu nota no lleva tu nombre. La leemos antes de que la vea alguien.");
+  const [sent, setSent] = useState<string>(UI.compania.noteInfo);
   const [repLabel, setRepLabel] = useState("Reportar");
   const card = useRef<HTMLDivElement>(null);
   const fly = useRef<HTMLDivElement>(null);
@@ -63,7 +63,7 @@ export function Compania({ onBack, c, toast, isModerator, litSelf, incoming }: {
 
   return (
     <section className="view">
-      <Header title="Compañía" subtitle="Acá también hay alguien." onBack={onBack} />
+      <Header title={UI.compania.title} subtitle={UI.compania.sub} onBack={onBack} />
       <div className="sky">
         {lights.map((l) => (
           <button key={l.seed}
@@ -74,8 +74,8 @@ export function Compania({ onBack, c, toast, isModerator, litSelf, incoming }: {
           </button>
         ))}
       </div>
-      <p className="pres">{c.live ? presenceLabel(lights.length) : "Las luces en vivo no están disponibles ahora."}</p>
-      <p className="small">Tocá una luz para acompañarla. Todas respiran al mismo ritmo.</p>
+      <p className="pres">{c.live ? presenceLabel(lights.length) : UI.compania.offline}</p>
+      <p className="small">{UI.compania.tap}</p>
       <div className={"card" + (arrive ? " arrive" : "")} ref={card}>
         <p className="note" style={{ opacity: visible ? 1 : 0 }}>{current.body}</p>
         <p className="from">{current.author === "alguien" ? "de alguien que también estuvo acá" : "de bajar"}</p>
@@ -85,7 +85,7 @@ export function Compania({ onBack, c, toast, isModerator, litSelf, incoming }: {
         </div>
       </div>
       <div className="leave">
-        <textarea rows={1} maxLength={NOTE_MAX_LENGTH} value={mine} onChange={(e) => setMine(e.target.value)} placeholder="Dejá una nota anónima…" />
+        <textarea rows={1} maxLength={NOTE_MAX_LENGTH} value={mine} onChange={(e) => setMine(e.target.value)} placeholder={UI.compania.notePlaceholder} />
         <button onClick={leave} aria-label="Enviar nota">{Icon.enviar}</button>
       </div>
       <p className="small">{sent}</p>

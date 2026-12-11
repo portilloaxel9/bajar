@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ANCHORS, ANCHOR_INTERVAL_MS, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@bajar/core";
+import { UI, ANCHORS, ANCHOR_INTERVAL_MS, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@bajar/core";
 import { Header, Icon, Soul } from "../components/ui";
 import { Ambience, type Sound } from "../lib/audio";
 
@@ -63,7 +63,7 @@ export function Apagar({ onBack, lit, peers }: { onBack: () => void; lit: boolea
 
   return (
     <section className={"view" + (quiet ? " quiet" : "")}>
-      <Header title="Apagar" subtitle="Respirá. Todo baja." onBack={onBack} />
+      <Header title={UI.apagar.title} subtitle={UI.apagar.sub} onBack={onBack} />
       <Soul breathing={running && mode === "respirar"} dim={mode === "anclar"} lit={lit} delay={delay} />
       <div className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div>
       <p className="pres ctrl">{breathingWithLabel(peers)}</p>
@@ -84,7 +84,7 @@ export function Apagar({ onBack, lit, peers }: { onBack: () => void; lit: boolea
         <input className="vol" type="range" min={0} max={1} step={0.01} value={volume} aria-label="Volumen"
           onChange={(e) => { setVolume(+e.target.value); ambience.setVolume(+e.target.value); }} />
       </div>
-      <p className="hint ctrl">Si respirar así te incomoda, probá Anclar o solo escuchá. Después de un rato todo se oscurece; tocá para volver.</p>
+      <p className="hint ctrl">{UI.apagar.hint}</p>
     </section>
   );
 }

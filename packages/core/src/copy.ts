@@ -81,3 +81,33 @@ export function breathingWithLabel(count: number): string {
   if (others <= 0) return "";
   return `Respirando junto a ${others} ${others === 1 ? "persona" : "personas"} más`;
 }
+
+/**
+ * Textos de las pantallas. La marca no explica: acompaña.
+ * Una idea por línea, y solo las líneas que hacen falta.
+ */
+export const UI = {
+  apagar: { title: "Apagar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar." },
+  soltar: { title: "Soltar", sub: "Escribí lo que te pesa.", placeholder: "Acá podés soltarlo…", privacy: "No se guarda." },
+  compania: {
+    title: "Compañía",
+    sub: "Acá también hay alguien.",
+    tap: "Tocá una luz para acompañarla.",
+    offline: "Las luces en vivo no están disponibles ahora.",
+    notePlaceholder: "Una nota anónima para alguien…",
+    noteInfo: "Anónima. La leemos antes de que llegue a alguien.",
+  },
+  ayuda: {
+    title: "Ayuda",
+    sub: "Personas reales, para escucharte.",
+    body: "No tenés que atravesarlo solo. No hace falta una emergencia para llamar.",
+    foot: "Pedir ayuda también es cuidarte.",
+  },
+  cuenta: {
+    title: "Tu luz",
+    sub: "Guardarla es opcional.",
+    linked: "Tu luz está guardada. Podés entrar desde otro dispositivo.",
+    unlinked: "Ya estás adentro, sin cuenta. Si querés usar bajar en otro dispositivo, podés guardar tu luz.",
+    privacy: "Nunca mostramos tu mail a nadie.",
+  },
+} as const;

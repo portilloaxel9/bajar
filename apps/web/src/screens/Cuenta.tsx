@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SOURCE } from "@bajar/core";
+import { SOURCE, UI } from "@bajar/core";
 import { Header } from "../components/ui";
 import type { Session } from "../lib/session";
 
@@ -25,13 +25,13 @@ export function Cuenta({ onBack, session }: { onBack: () => void; session: Sessi
 
   return (
     <section className="view">
-      <Header title="Tu luz" subtitle="Guardarla es opcional." onBack={onBack} />
+      <Header title={UI.cuenta.title} subtitle={UI.cuenta.sub} onBack={onBack} />
       <div className="two" aria-hidden="true" style={{ width: 60 }}><i /></div>
       {session.isLinked ? (
-        <p className="soft">Tu luz está guardada{session.email ? ` con ${session.email}` : ""}. Podés entrar desde cualquier dispositivo.</p>
+        <p className="soft">{UI.cuenta.linked}</p>
       ) : (
         <>
-          <p className="soft">Ya estás adentro, sin cuenta. Si querés usar Bajar en otro dispositivo y que tu luz te reconozca, podés guardarla.</p>
+          <p className="soft">{UI.cuenta.unlinked}</p>
           <div style={{ width: "100%", display: "grid", gap: 10 }}>
             <button onClick={() => via("google")} disabled={busy}>Continuar con Google</button>
             <button onClick={() => via("apple")} disabled={busy}>Continuar con Apple</button>
@@ -42,7 +42,7 @@ export function Cuenta({ onBack, session }: { onBack: () => void; session: Sessi
               style={{ flex: 1, background: "transparent", border: 0, color: "inherit", font: "inherit", fontSize: 16, minHeight: 44 }} />
             <button type="submit" disabled={busy} aria-label="Enviar link">→</button>
           </form>
-          <p className="small">{msg || "Nunca mostramos tu mail ni tu nombre a nadie."}</p>
+          <p className="small">{msg || UI.cuenta.privacy}</p>
         </>
       )}
       <a className="small" href={SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto" }}>{SOURCE.label}</a>

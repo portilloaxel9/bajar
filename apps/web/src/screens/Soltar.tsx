@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { AFTER_RELEASE, LOOK_QUESTIONS } from "@bajar/core";
+import { AFTER_RELEASE, LOOK_QUESTIONS, UI } from "@bajar/core";
 import { Header, Icon } from "../components/ui";
 
 /** Todo vive en memoria del componente: nada se guarda ni se envía. */
@@ -32,11 +32,11 @@ export function Soltar({ onBack }: { onBack: () => void }) {
 
   return (
     <section className="view">
-      <Header title="Soltar" subtitle="Escribí lo que te pesa." onBack={onBack} />
+      <Header title={UI.soltar.title} subtitle={UI.soltar.sub} onBack={onBack} />
       <div className="write">
         <div className="box">
           {releasing === null ? (
-            <textarea className="main-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Acá podés soltarlo…" />
+            <textarea className="main-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={UI.soltar.placeholder} />
           ) : (
             <div className="out" ref={out} aria-hidden="true">
               {[...releasing].map((ch, i) => (ch === "\n" ? <br key={i} /> : <span key={i}>{ch === " " ? " " : ch}</span>))}
@@ -57,7 +57,7 @@ export function Soltar({ onBack }: { onBack: () => void }) {
         )}
         <button className="main" onClick={release} disabled={releasing !== null}>{Icon.chispa}Soltar</button>
         <p className="after">{after}</p>
-        <p className="small">Nada de lo que escribís acá se guarda ni se envía.</p>
+        <p className="small">{UI.soltar.privacy}</p>
       </div>
     </section>
   );

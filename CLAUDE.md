@@ -16,6 +16,8 @@ Ver el checklist en CONTRIBUTING.md antes de sumar cualquier feature.
 
 ## Identidad
 
+La guía oficial está en `brand/README.md`. Los valores viven en `packages/core/src/brand.ts` y las piezas (logotipo, isotipo, íconos, og) se generan con `python brand/generar.py`. La marca no explica: acompaña, con menos texto en cada pantalla.
+
 - **Paleta:** Noche #07080C (fondo), Refugio #111522 (superficies), Profundidad #252B3B (bordes), Luz #A9B8FF (acento, ≤5%), Niebla #C3C8D6 (texto).
 - **Tipografía:** Figtree, Light y Regular.
 - **Las luces son "almas":** núcleo claro y difuso con halo lavanda, sin borde definido. Se mueven de forma orgánica (vagan por recorridos irregulares, titilan suave y respiran). Nunca son bolas sólidas ni niebla sin núcleo.
@@ -25,7 +27,7 @@ Ver el checklist en CONTRIBUTING.md antes de sumar cualquier feature.
 
 ## Espacios
 
-- **Bienvenida (primera vez):** una respiración juntos con el alma (con el mar de fondo si la persona lo prende; nunca arranca solo). Después "No estás solo." con las almas conectadas de verdad alrededor (si no hay nadie, no se inventan) y "¿Qué querés hacer ahora?": Apagar, Soltar, Compañía o "Nada, por ahora". Antes de entrar, la Bienvenida mira la presencia sin aparecer. Siempre se puede saltear con "Entrar directo", y "Hablar con alguien" está en todas las etapas.
+- **Bienvenida (primera vez):** una presentación de almas casi sin palabras. Primero tu alma aparece sola ("Podés quedarte un rato."), después respiran juntos una vez ("Respirá conmigo.") y de a una llegan las demás almas conectadas de verdad, en un anillo, respirando al mismo ritmo ("No estás solo."). Si no hay nadie, no se inventan almas: el cielo de fondo son estrellas tenues que no respiran. "Entrar" aparece al final; "Entrar directo" y "Hablar con alguien" están siempre. El mar es un ícono opcional y nunca arranca solo. En desarrollo, `?almas=N` simula almas.
 - **Inicio:** "bajar", el alma, el tagline, los tres espacios y "Hablar con alguien". Arriba a la derecha está "Tu luz" (cuenta opcional).
 - **Apagar:** modos Respirar (4 s inhalar / 6 s exhalar, con el alma que respira) y Anclar (frases de grounding cada 14 s). Sonidos generados con Web Audio: lluvia, mar, ruido marrón o silencio, que entran despacio. Duración de 1, 5 o 20 minutos, o sin fin, con apagado gradual.
 - **Soltar:** texto que se disuelve. Opción "Mirarlo antes de soltarlo" con tres preguntas de reencuadre.
