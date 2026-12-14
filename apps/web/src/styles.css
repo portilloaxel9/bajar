@@ -187,3 +187,37 @@ textarea::placeholder { color: var(--faint); }
 .invite { display: grid; gap: 10px; justify-items: center; width: min(100%, 320px); }
 .invite .main { width: 100%; justify-content: center; }
 .main.ghost { background: transparent; }
+
+/* Bienvenida: escenas que cuentan cada espacio (ilustración, no personas) */
+.scene-stage { display: grid; place-items: center; }
+.scene { width: 100%; height: 100%; overflow: visible; animation: sceneIn 2.2s ease-out both; }
+@keyframes sceneIn { from { opacity: 0; } to { opacity: 1; } }
+.sc-line { fill: none; stroke: var(--niebla); stroke-width: 1.2; stroke-linecap: round; opacity: .5; }
+.sc-soul { transform-box: fill-box; transform-origin: center; animation: scBreath 10s ease-in-out infinite; }
+@keyframes scBreath { 0% { scale: .82; opacity: .7; } 40% { scale: 1.06; opacity: 1; } 100% { scale: .82; opacity: .7; } }
+.sc-rest { animation: scRest 6s ease-out both; }
+@keyframes scRest { from { translate: 0 -34px; } to { translate: 0 0; } }
+.sc-wave { animation: scWave 10s linear infinite; }
+.sc-wave.slow { animation-duration: 14s; animation-direction: reverse; }
+@keyframes scWave { from { translate: 0 0; } to { translate: -60px 0; } }
+.sc-sound { stroke: var(--luz); opacity: 0; animation: scSound 7s ease-in-out infinite; }
+.sc-sound.late { animation-delay: 1.4s; }
+@keyframes scSound { 0%, 100% { opacity: 0; } 45% { opacity: .55; } }
+.sc-row { opacity: .55; animation: scRow 8s ease-in-out infinite both; }
+@keyframes scRow { 0% { opacity: 0; } 10%, 35% { opacity: .55; } 55%, 100% { opacity: 0; } }
+.sc-mote { fill: #dfe3ee; opacity: 0; animation: scMote 8s ease-out infinite both; }
+@keyframes scMote { 0%, 30% { opacity: 0; translate: 0 0; } 38% { opacity: .85; } 75%, 100% { opacity: 0; translate: 4px -46px; } }
+.sc-thread { stroke: var(--luz); opacity: .3; stroke-dasharray: 3 6; animation: scThread 8s linear infinite; }
+@keyframes scThread { to { stroke-dashoffset: -90; } }
+.sc-pulse { fill: none; stroke: var(--luz); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; animation: scPulse 7s ease-out infinite; }
+.sc-pulse.late { animation-delay: 3.5s; }
+@keyframes scPulse { 0% { scale: .6; opacity: 0; } 15% { opacity: .6; } 65%, 100% { scale: 2.6; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .scene, .sc-row { opacity: 1; } .sc-row { opacity: .55; } }
+
+/* Bienvenida: guardar la luz con mail */
+.mail-row { display: grid; gap: 10px; width: 100%; }
+.mail-row input { width: 100%; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--profundidad); background: transparent; color: inherit; font: inherit; font-size: 16px; }
+.mail-row input:focus { outline: none; border-color: var(--luz); }
+.invite-in { opacity: 0; animation: inviteIn 2.5s ease var(--at, 0ms) forwards; }
+@keyframes inviteIn { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .invite-in { opacity: 1; } }

@@ -43,29 +43,41 @@ export const SOURCE = { label: "Bajar es código abierto", url: "https://github.
 /** Primera vez: invita a quedarse, muestra que hay otras almas y pregunta sin apurar. */
 /** Bienvenida: casi sin palabras. Lo que calma son las almas, no el texto. */
 export const WELCOME = {
-  stay: "Podés quedarte un rato.",
-  breathe: "Respirá conmigo.",
+  feel: "Todos sentimos ansiedad a veces.",
+  made: "Creamos bajar para que puedas bajar un rato.",
+  /** Lo que se puede hacer, contado con una animación cada uno. */
+  scenes: [
+    { id: "apagar", name: "Apagar", line: "Acostate y relajate con un sonido suave." },
+    { id: "soltar", name: "Soltar", line: "Escribí lo que sentís y dejalo ir. No se guarda." },
+    { id: "compania", name: "Compañía", line: "Personas que están pasando lo mismo, cerca tuyo. Sin nombres." },
+  ],
+  next: "Seguir",
   notAlone: "No estás solo.",
-  enter: "Entrar sin cuenta",
   google: "Continuar con Google",
+  mail: "Con mi mail",
+  mailPlaceholder: "tu mail",
+  mailSend: "Enviar link",
+  mailCheck: "Revisá el mail.",
+  enter: "Entrar sin cuenta",
+  enterNow: "Entrar",
   googleWhy: "Tu luz queda guardada. Nunca mostramos tu nombre.",
   googleFailed: "No se pudo ahora. Podés guardarla después en Tu luz.",
   skip: "Entrar directo",
   sea: "Mar de fondo",
   help: "Hablar con alguien",
 } as const;
-
-/** Tiempos de la Bienvenida, en ms. */
 export const WELCOME_TIMING = {
   selfAppears: 800,
-  stayText: 2600,
-  breathe: 6200,
-  /** una respiración completa con vos antes de que lleguen las demás */
-  soulsArrive: 6200 + 10500,
-  /** entre una alma y la siguiente */
+  feel: 2000,
+  made: 6500,
+  /** la primera escena, después de las dos frases */
+  scenes: 11500,
+  /** cuánto se deja ver cada escena antes de ofrecer "Seguir" */
+  sceneSettle: 2500,
+  /** entre una alma real y la siguiente */
   soulStagger: 1400,
   /** después de la última alma */
-  enterAfter: 3000,
+  enterAfter: 2000,
 } as const;
 
 export function welcomeCompanyLabel(others: number): string {

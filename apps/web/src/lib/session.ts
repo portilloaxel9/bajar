@@ -23,6 +23,8 @@ export interface Session {
    * Si sale bien, la página se va a Google y vuelve ya adentro. Si no, devuelve false.
    */
   enterWithGoogle: () => Promise<boolean>;
+  /** Desde la Bienvenida: crea la sesión anónima y manda el link para guardarla con ese mail. */
+  enterWithEmail: (email: string) => Promise<{ ok: boolean; message: string }>;
   /** Vincula la luz a un mail con link mágico (sin contraseña). */
   linkEmail: (email: string) => Promise<{ ok: boolean; message: string }>;
   /** Vincula la luz a Google o Apple. */
@@ -76,6 +78,15 @@ export function useSession(): Session {
     return !error;
   };
 
+  const enterWithEmail = async (address: string) => {
+    if (!supabase) return { ok: false, message: "No hay conexión ahora." };
+    try { localStorage.setItem(WELCOMED_KEY, "1"); } catch { /* sin almacenamiento */ }
+    const id = await ensureAnonymousSession();
+    if (!id) return { ok: false, message: "No hay conexión ahora." };
+    setUserId(id);
+    return linkEmail(address);
+  };
+
   const linkEmail = async (address: string) => {
     if (!supabase) return { ok: false, message: "No hay conexión ahora." };
     const { error } = await supabase.auth.updateUser({ email: address.trim() });
@@ -90,5 +101,5 @@ export function useSession(): Session {
     return { ok: true, message: "" };
   };
 
-  return { userId, isLinked, email, welcomed, enter, enterWithGoogle, linkEmail, linkProvider };
+  return { userId, isLinked, email, welcomed, enter, enterWithGoogle, enterWithEmail, linkEmail, linkProvider };
 }
