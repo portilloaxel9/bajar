@@ -11,7 +11,7 @@ const STARS = Array.from({ length: 22 }, (_, i) => {
   return { x, y, d: 6 + ((i * 37) % 9), o: -((i * 13) % 9) };
 });
 
-type Stage = "dark" | "tap" | "feel" | "made" | "scenes" | "souls";
+type Stage = "dark" | "feel" | "made" | "scenes" | "souls";
 type SceneId = (typeof WELCOME.scenes)[number]["id"];
 
 /**
@@ -36,8 +36,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   mySeed: number;
 }) {
   const reduce = useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
-  const [stage, setStage] = useState<Stage>(returning ? "souls" : "dark");
-  const [started, setStarted] = useState(false);
+  const [stage, setStage] = useState<Stage>(returning ? "souls" : reduce ? "feel" : "dark");
   const [scene, setScene] = useState(0);
   const [settled, setSettled] = useState(reduce);
   // El mar viene prendido. Los navegadores no dejan sonar nada antes de que la persona toque
@@ -49,22 +48,15 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   const ambience = useRef<Ambience | null>(null);
   const delay = useMemo(() => `${syncDelaySeconds()}s`, []);
 
-  // Tu alma aparece en la oscuridad y espera que la toques.
+  // Las dos frases del principio, sin apuro. Con movimiento reducido, todo queda a mano.
   useEffect(() => {
     if (returning) return;
-    const t = setTimeout(() => setStage((s) => (s === "dark" ? "tap" : s)), reduce ? 0 : T.selfAppears);
-    return () => clearTimeout(t);
-  }, [reduce, returning]);
-
-  // Después del toque, las dos frases sin apuro, y las escenas.
-  useEffect(() => {
-    if (!started) return;
     const steps: [Stage, number][] = reduce
       ? [["made", 2500], ["scenes", 5000]]
-      : [["made", T.made - T.feel], ["scenes", T.scenes - T.feel]];
+      : [["feel", T.feel], ["made", T.made], ["scenes", T.scenes]];
     const timers = steps.map(([s, at]) => setTimeout(() => setStage((cur) => (cur === "souls" ? cur : s)), at));
     return () => timers.forEach(clearTimeout);
-  }, [started, reduce]);
+  }, [reduce, returning]);
 
   // Cada escena se deja ver un rato antes de ofrecer "Seguir".
   useEffect(() => {
@@ -77,8 +69,8 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   // Al entrar (o al irse), el mar se apaga despacio.
   useEffect(() => () => ambience.current?.fadeOut(4), []);
 
-  // El mar suena desde el primer toque (los navegadores no dejan antes, sin excepciones).
-  // Si ese toque es para apagarlo, no suena.
+  // El mar viene prendido y entra con el primer toque en cualquier lado (los navegadores
+  // no dejan sonar antes). Si ese toque es para apagarlo, no suena.
   const seaStarted = useRef(false);
   const startSea = () => {
     if (seaStarted.current || !seaOn.current) return;
@@ -104,13 +96,6 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
     else { ambience.current.play("mar"); seaStarted.current = true; }
     seaOn.current = !sea;
     setSea(!sea);
-  };
-
-  /** El primer toque: suena el mar y empieza todo. */
-  const begin = () => {
-    startSea();
-    setStarted(true);
-    setStage("feel");
   };
 
   const next = () => {
@@ -180,11 +165,9 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
           );
         })}
         </div>
-        {stage === "tap" && <button className="tap-soul" onClick={begin} aria-label={WELCOME.tapLabel} />}
       </div>
 
       <div className="words" role="status">
-        <p className={"w1" + (stage === "tap" ? " on" : "")}>{WELCOME.tap}<span className="w2">{WELCOME.tapSoft}</span></p>
         <p className={"w1" + (stage === "feel" ? " on" : "")}>{WELCOME.feel}<span className="w2">{WELCOME.feelSoft}</span></p>
         <p className={"w1" + (stage === "made" ? " on" : "")}>{WELCOME.made}<span className="w2">{WELCOME.madeSoft}</span></p>
         {WELCOME.scenes.map((s, i) => (

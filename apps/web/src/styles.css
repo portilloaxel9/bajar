@@ -262,7 +262,3 @@ textarea::placeholder { color: var(--faint); }
 .window.on { opacity: 1; scale: 1; transition-delay: .4s; }
 .window circle { fill: none; stroke: var(--niebla); stroke-width: 1; opacity: .2; }
 .sc-thread { opacity: .2; }
-/* El primer toque: el alma es el botón. */
-.tap-soul { position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; translate: -50% -50%; padding: 0; min-height: 0;
-  border: 0; border-radius: 50%; background: transparent; cursor: pointer; z-index: 2; }
-.tap-soul:focus-visible { outline: 1px solid var(--luz); outline-offset: 6px; }
