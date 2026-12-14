@@ -202,17 +202,12 @@ textarea::placeholder { color: var(--faint); }
 @keyframes scSound { 0%, 100% { opacity: 0; } 45% { opacity: .55; } }
 .sc-row { opacity: .55; animation: scRow 8s ease-in-out infinite both; }
 @keyframes scRow { 0% { opacity: 0; } 10%, 35% { opacity: .55; } 55%, 100% { opacity: 0; } }
-.sc-mote { fill: #dfe3ee; opacity: 0; animation: scMote 8s ease-out infinite both; }
-@keyframes scMote { 0%, 30% { opacity: 0; translate: 0 0; } 38% { opacity: .85; } 75%, 100% { opacity: 0; translate: 4px -46px; } }
 .sc-thread { stroke: var(--luz); opacity: .3; stroke-dasharray: 3 6; animation: scThread 8s linear infinite; }
 @keyframes scThread { to { stroke-dashoffset: -90; } }
 .sc-pulse { fill: none; stroke: var(--luz); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; animation: scPulse 7s ease-out infinite; }
 .sc-pulse.late { animation-delay: 3.5s; }
 @keyframes scPulse { 0% { scale: .6; opacity: 0; } 15% { opacity: .6; } 65%, 100% { scale: 2.6; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sc-row { opacity: .55; } }
-.invite-in { opacity: 0; animation: inviteIn 2.5s ease var(--at, 0ms) forwards; }
-@keyframes inviteIn { to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .invite-in { opacity: 1; } }
 
 /* Bienvenida: transiciones orgánicas.
    Tu alma es el hilo: viaja de una escena a otra en vez de desaparecer.
@@ -243,3 +238,29 @@ textarea::placeholder { color: var(--faint); }
 [data-step="s1"] .stars { translate: 0 -18px; }
 [data-step="s2"] .stars { translate: 0 -24px; }
 [data-step="souls"] .stars { translate: 0 -30px; }
+
+/* Escenas a lápiz: el trazo ondula apenas, tiene grano y un segundo trazo corrido, como repasado a mano. */
+.sc-pencil { filter: url(#sc-pencil); opacity: .55; }
+.sc-pencil path { fill: none; stroke: var(--niebla); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.sc-pencil .again { stroke-width: .7; opacity: .45; }
+.sc-pencil.faint { opacity: .3; }
+.sc-pencil.sc-wave.slow { opacity: .35; }
+.sc-sound path, .sc-thread path { stroke: var(--luz); }
+.sc-words, .sc-letter { font-family: Figtree, system-ui, sans-serif; font-weight: 300; font-size: 10.5px; fill: #dfe3ee; filter: url(#sc-pencil); }
+.sc-letter { opacity: 0; transform-box: fill-box; transform-origin: center; animation: scLetter 8s ease-out infinite both; }
+@keyframes scLetter {
+  0%, 30% { opacity: 0; translate: 0 0; rotate: 0deg; }
+  38% { opacity: .9; }
+  80%, 100% { opacity: 0; translate: 6px -50px; rotate: var(--rot, 10deg); }
+}
+/* Las escenas que no se ven no se animan por detrás. */
+.layer:not(.on) * { animation-play-state: paused; }
+
+/* Botonera de alto fijo: "Seguir" y Google se cruzan en el mismo lugar, así nada de arriba salta. */
+.foot-slot { position: relative; width: min(100%, 320px); height: 60px; }
+.slot-item { position: absolute; top: 0; left: 0; right: 0; margin: 0 auto; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }
+.slot-item.on { opacity: 1; pointer-events: auto; transition: opacity 2.4s ease var(--at, .6s); }
+.foot-slot > button.slot-item { width: fit-content; }
+.skip { transition: opacity 1.6s ease; }
+.skip.gone { opacity: 0; pointer-events: none; }
+.sc-pencil.sc-thread { opacity: .3; }
