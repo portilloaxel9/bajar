@@ -11,7 +11,7 @@ const STARS = Array.from({ length: 22 }, (_, i) => {
   return { x, y, d: 6 + ((i * 37) % 9), o: -((i * 13) % 9) };
 });
 
-type Stage = "dark" | "feel" | "made" | "scenes" | "souls";
+type Stage = "dark" | "tap" | "feel" | "made" | "scenes" | "souls";
 type SceneId = (typeof WELCOME.scenes)[number]["id"];
 
 /**
@@ -36,7 +36,8 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   mySeed: number;
 }) {
   const reduce = useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
-  const [stage, setStage] = useState<Stage>(returning ? "souls" : reduce ? "feel" : "dark");
+  const [stage, setStage] = useState<Stage>(returning ? "souls" : "dark");
+  const [started, setStarted] = useState(false);
   const [scene, setScene] = useState(0);
   const [settled, setSettled] = useState(reduce);
   // El mar viene prendido. Los navegadores no dejan sonar nada antes de que la persona toque
@@ -48,15 +49,22 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   const ambience = useRef<Ambience | null>(null);
   const delay = useMemo(() => `${syncDelaySeconds()}s`, []);
 
-  // Las dos frases del principio, sin apuro. Con movimiento reducido, todo queda a mano.
+  // Tu alma aparece en la oscuridad y espera que la toques.
   useEffect(() => {
     if (returning) return;
+    const t = setTimeout(() => setStage((s) => (s === "dark" ? "tap" : s)), reduce ? 0 : T.selfAppears);
+    return () => clearTimeout(t);
+  }, [reduce, returning]);
+
+  // Después del toque, las dos frases sin apuro, y las escenas.
+  useEffect(() => {
+    if (!started) return;
     const steps: [Stage, number][] = reduce
       ? [["made", 2500], ["scenes", 5000]]
-      : [["feel", T.feel], ["made", T.made], ["scenes", T.scenes]];
-    const timers = steps.map(([s, at]) => setTimeout(() => setStage(s), at));
+      : [["made", T.made - T.feel], ["scenes", T.scenes - T.feel]];
+    const timers = steps.map(([s, at]) => setTimeout(() => setStage((cur) => (cur === "souls" ? cur : s)), at));
     return () => timers.forEach(clearTimeout);
-  }, [reduce, returning]);
+  }, [started, reduce]);
 
   // Cada escena se deja ver un rato antes de ofrecer "Seguir".
   useEffect(() => {
@@ -69,13 +77,21 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   // Al entrar (o al irse), el mar se apaga despacio.
   useEffect(() => () => ambience.current?.fadeOut(4), []);
 
+  // El mar suena desde el primer toque (los navegadores no dejan antes, sin excepciones).
+  // Si ese toque es para apagarlo, no suena.
+  const seaStarted = useRef(false);
+  const startSea = () => {
+    if (seaStarted.current || !seaOn.current) return;
+    seaStarted.current = true;
+    ambience.current ??= new Ambience();
+    ambience.current.play("mar");
+  };
   useEffect(() => {
     const first = (e: Event) => {
       window.removeEventListener("pointerdown", first);
       window.removeEventListener("keydown", first);
-      if ((e.target as Element | null)?.closest?.(".sea-ico") || !seaOn.current) return;
-      ambience.current ??= new Ambience();
-      ambience.current.play("mar");
+      if ((e.target as Element | null)?.closest?.(".sea-ico")) return;
+      startSea();
     };
     window.addEventListener("pointerdown", first);
     window.addEventListener("keydown", first);
@@ -85,9 +101,16 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   const toggleSea = () => {
     ambience.current ??= new Ambience();
     if (sea) ambience.current.fadeOut(3);
-    else ambience.current.play("mar");
+    else { ambience.current.play("mar"); seaStarted.current = true; }
     seaOn.current = !sea;
     setSea(!sea);
+  };
+
+  /** El primer toque: suena el mar y empieza todo. */
+  const begin = () => {
+    startSea();
+    setStarted(true);
+    setStage("feel");
   };
 
   const next = () => {
@@ -129,8 +152,11 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
       <button className="sea-ico" aria-pressed={sea} aria-label={WELCOME.sea} title={WELCOME.sea} onClick={toggleSea}>{Icon.mar}</button>
 
       {/* Un solo escenario: tu alma es el hilo y viaja de una escena a otra; las escenas se superponen al cambiar. */}
-      <div className="stage" aria-hidden="true">
+      <div className="stage">
+        <div className="stage-art" aria-hidden="true">
         <SceneDefs />
+        {/* La misma ventana para las tres escenas: ocupan exactamente el mismo lugar. */}
+        <svg className={"window" + (stage === "scenes" ? " on" : "")} viewBox="0 0 200 200"><circle cx="100" cy="100" r="78" /></svg>
         {WELCOME.scenes.map((s, i) => (
           <div key={s.id} className={"layer" + (stage === "scenes" && scene === i ? " on" : "")}>
             <SceneArt id={s.id} delay={delay} />
@@ -153,9 +179,12 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
             </span>
           );
         })}
+        </div>
+        {stage === "tap" && <button className="tap-soul" onClick={begin} aria-label={WELCOME.tapLabel} />}
       </div>
 
       <div className="words" role="status">
+        <p className={"w1" + (stage === "tap" ? " on" : "")}>{WELCOME.tap}<span className="w2">{WELCOME.tapSoft}</span></p>
         <p className={"w1" + (stage === "feel" ? " on" : "")}>{WELCOME.feel}<span className="w2">{WELCOME.feelSoft}</span></p>
         <p className={"w1" + (stage === "made" ? " on" : "")}>{WELCOME.made}<span className="w2">{WELCOME.madeSoft}</span></p>
         {WELCOME.scenes.map((s, i) => (
@@ -185,10 +214,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   );
 }
 
-/**
- * Lo que comparten las escenas, definido una sola vez en la página:
- * el núcleo de las almas y el "lápiz" (el trazo ondula apenas y tiene grano, como grafito).
- */
+/** Lo que comparten las escenas, definido una sola vez en la página: el núcleo de las almas y la ventana. */
 function SceneDefs() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }}>
@@ -200,82 +226,80 @@ function SceneDefs() {
           <stop offset="1" stopColor="#a9b8ff" stopOpacity="0" />
         </radialGradient>
         <filter id="sc-soft"><feGaussianBlur stdDeviation="2" /></filter>
-        <filter id="sc-pencil" x="-10%" y="-20%" width="120%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="warp" />
-          <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
-          <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3" result="grain" />
-          {/* Grano apenas: grafito suave, no tiza. */}
-          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0 0 0 0.62" result="grainA" />
-          <feComposite in="wobbly" in2="grainA" operator="in" />
-        </filter>
+        <clipPath id="sc-window"><circle cx="100" cy="100" r="77" /></clipPath>
       </defs>
     </svg>
   );
 }
 
-/** Un trazo de lápiz: la línea principal y un segundo trazo apenas corrido, como cuando se repasa a mano. */
-function Pencil({ d, className = "", style }: { d: string; className?: string; style?: React.CSSProperties }) {
-  return (
-    <g className={"sc-pencil " + className} style={style}>
-      <path d={d} />
-      <path d={d} className="again" transform="translate(.7 .5)" />
-    </g>
-  );
-}
+const wave = (y: number, h: number) => `M-80 ${y} q15 -${h} 30 0` + " t30 0".repeat(13);
+const CHAR_W = 5.3;
 
 /**
- * Dibujos a lápiz para contar cada espacio. Las almas de acá son ilustración,
- * no personas: por eso viven dentro de la escena y nunca se cuentan.
+ * Las escenas, con el mismo trazo fino de los íconos y dentro de la misma ventana.
+ * Tu alma (la del escenario) siempre está en el centro; cada escena se arma alrededor.
+ * Las otras almas de acá son ilustración, no personas: nunca se cuentan.
  */
 function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
   return (
     <svg className={"scene scene-" + id} viewBox="0 0 200 200">
-      {id === "apagar" && (
-        <g>
-          {/* Tu alma se recuesta sobre el horizonte (es la del escenario); acá, las olas y el sonido. */}
-          <Pencil d="M30 122 C70 120 130 124 170 121" className="faint sc-bob" />
-          <Pencil d="M-80 142 q15 -7 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" className="sc-wave" />
-          <Pencil d="M-80 158 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" className="sc-wave slow" />
-          <Pencil d="M146 78 q8 14 0 28" className="sc-sound" />
-          <Pencil d="M156 70 q13 22 0 44" className="sc-sound late" />
-        </g>
-      )}
+      <g clipPath="url(#sc-window)">
+        {id === "apagar" && (
+          <g>
+            {/* Tu alma descansa sobre el horizonte; abajo, el mar; a los costados, su sonido. */}
+            <path className="sc-line faint sc-bob" d="M22 128 H178" />
+            <path className="sc-line sc-wave" d={wave(144, 6)} />
+            <path className="sc-line sc-wave slow" d={wave(158, 5)} />
+            <path className="sc-line sc-sound" d="M134 86 q8 14 0 28" />
+            <path className="sc-line sc-sound late" d="M144 78 q13 22 0 44" />
+            <path className="sc-line sc-sound" d="M66 86 q-8 14 0 28" />
+            <path className="sc-line sc-sound late" d="M56 78 q-13 22 0 44" />
+          </g>
+        )}
 
-      {id === "soltar" && (
-        <g>
-          {/* Frases escritas que se deshacen: sus letras se sueltan, suben y se van. */}
-          {WELCOME.released.map((phrase, i) => {
-            // Cada renglón tiene su propio ritmo y arranca ya andando: nunca se reinician todos juntos.
-            const dur = 9 + i * 2.3, start = -i * 3.1;
-            const y = 98 + i * 24, letters = [...phrase].map((ch, k) => ({ ch, k })).filter((l) => l.ch !== " ");
-            const picked = [0, 1, 2, 3, 4].map((n) => letters[Math.floor(((n + 0.5) / 5) * letters.length)]!);
-            return (
-              <g key={phrase} style={{ ["--dur" as string]: `${dur}s` }}>
-                <text className="sc-write sc-words" x="44" y={y} style={{ animationDelay: `${start}s` }}>{phrase}</text>
-                {picked.map((l, n) => (
-                  <text key={n} className="sc-letter" x={44 + l.k * 5.6} y={y}
-                    style={{ animationDelay: `${start + n * 0.3}s`, ["--rot" as string]: `${(n % 2 ? 1 : -1) * (8 + n * 5)}deg` }}>{l.ch}</text>
-                ))}
-              </g>
-            );
-          })}
-        </g>
-      )}
+        {id === "soltar" && (
+          <g>
+            {/* Lo escrito se apaga y sus letras suben hasta tu luz, donde se van. */}
+            {WELCOME.released.map((phrase, i) => {
+              const dur = 9 + i * 2.3, start = -i * 3.1, y = 140 + i * 14;
+              const x0 = 100 - (phrase.length * CHAR_W) / 2;
+              const letters = [...phrase].map((ch, k) => ({ ch, k })).filter((l) => l.ch !== " ");
+              const picked = [0, 1, 2, 3, 4].map((n) => letters[Math.floor(((n + 0.5) / 5) * letters.length)]!);
+              return (
+                <g key={phrase} style={{ ["--dur" as string]: `${dur}s` }}>
+                  <text className="sc-write sc-words" x="100" y={y} textAnchor="middle" style={{ animationDelay: `${start}s` }}>{phrase}</text>
+                  {picked.map((l, n) => {
+                    const x = x0 + l.k * CHAR_W + CHAR_W / 2;
+                    return (
+                      <text key={n} className="sc-letter" x={x} y={y} textAnchor="middle"
+                        style={{ animationDelay: `${start + n * 0.3}s`, ["--tx" as string]: `${(100 - x) * 0.85}px`, ["--ty" as string]: `${(100 - y) * 0.8}px` }}>{l.ch}</text>
+                    );
+                  })}
+                </g>
+              );
+            })}
+          </g>
+        )}
 
-      {id === "compania" && (
-        <g>
-          {/* Almas lejos y cerca; un pulso viaja de una a otra. */}
-          <Pencil d="M62 82 Q100 56 138 72" className="sc-thread" />
-          {/* La primera es tu alma (la del escenario, que viaja hasta ahí); estas son las otras. */}
-          {[[138, 72, 18], [116, 138, 20], [66, 142, 16]].map(([x, y, r], i) => (
-            <g key={i} className="sc-float" style={{ ["--d" as string]: `${17 + i * 4}s`, ["--o" as string]: `${-i * 5}s` }}>
-              <circle className="sc-soul" cx={x} cy={y} r={r} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
-            </g>
-          ))}
-          <circle className="sc-pulse" cx="62" cy="82" r="10" />
-          <circle className="sc-pulse late" cx="138" cy="72" r="10" />
-        </g>
-      )}
+        {id === "compania" && (
+          <g>
+            {/* Otras almas en ronda alrededor de la tuya; de la tuya salen pulsos que las alcanzan. */}
+            {[0, 1, 2, 3, 4].map((i) => {
+              const a = (i / 5) * Math.PI * 2 - Math.PI / 2 + 0.35, x = 100 + Math.cos(a) * 54, y = 100 + Math.sin(a) * 54;
+              return (
+                <g key={i}>
+                  <path className="sc-line sc-thread" d={`M100 100 L${x.toFixed(1)} ${y.toFixed(1)}`} />
+                  <g className="sc-float" style={{ ["--d" as string]: `${17 + i * 3}s`, ["--o" as string]: `${-i * 4}s` }}>
+                    <circle className="sc-soul" cx={x} cy={y} r={11 + (i % 3) * 2} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
+                  </g>
+                </g>
+              );
+            })}
+            <circle className="sc-pulse" cx="100" cy="100" r="22" />
+            <circle className="sc-pulse late" cx="100" cy="100" r="22" />
+          </g>
+        )}
+      </g>
     </svg>
   );
 }
