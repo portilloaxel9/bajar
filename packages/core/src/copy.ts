@@ -43,10 +43,6 @@ export const SOURCE = { label: "Bajar es código abierto", url: "https://github.
 /** Primera vez: invita a quedarse, muestra que hay otras almas y pregunta sin apurar. */
 /** Bienvenida: casi sin palabras. Lo que calma son las almas, no el texto. */
 export const WELCOME = {
-  /** El primer toque: arranca el mar (los navegadores no dejan sonar antes) y empieza todo. */
-  tap: "Cuando quieras, tocá la luz.",
-  tapSoft: "Va a sonar el mar, bajito.",
-  tapLabel: "Tocar la luz para empezar",
   feel: "A veces todo pesa un poco más.",
   feelSoft: "Y está bien que pase.",
   made: "Por eso existe este lugar.",
