@@ -213,7 +213,6 @@ textarea::placeholder { color: var(--faint); }
 .invite-in { opacity: 0; animation: inviteIn 2.5s ease var(--at, 0ms) forwards; }
 @keyframes inviteIn { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .invite-in { opacity: 1; } }
-.invite-line { margin: 0 0 4px; text-align: center; color: var(--niebla); font-size: 15px; }
 
 /* Bienvenida: transiciones orgánicas.
    Tu alma es el hilo: viaja de una escena a otra en vez de desaparecer.
