@@ -55,9 +55,7 @@ export const WELCOME = {
   ],
   next: "Seguir",
   notAlone: "No estás solo.",
-  invite: "Guardá tu luz para volver cuando la necesites.",
   google: "Continuar con Google",
-  googleWhy: "Nunca mostramos tu nombre ni tu mail.",
   googleFailed: "No se pudo ahora. Probá de nuevo en un momento.",
   /** solo en desarrollo, sin backend */
   enterDev: "Entrar",

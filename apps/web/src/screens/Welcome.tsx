@@ -154,10 +154,9 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
         )}
         {soulsIn && (
           <div className="invite invite-in" style={{ ["--at" as string]: `${enterAt}ms` }}>
-            <p className="invite-line">{WELCOME.invite}</p>
             <button className="main" onClick={google} disabled={leaving}>{WELCOME.google}</button>
             {onEnter && <button className="main ghost" onClick={enter} disabled={leaving}>{WELCOME.enterDev}</button>}
-            <p className="small">{googleFailed ? WELCOME.googleFailed : WELCOME.googleWhy}</p>
+            {googleFailed && <p className="small">{WELCOME.googleFailed}</p>}
           </div>
         )}
         {!soulsIn && <button className="link quiet-link" onClick={() => setStage("souls")} disabled={leaving}>{WELCOME.skip}</button>}
