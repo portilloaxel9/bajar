@@ -59,7 +59,8 @@ svg { display: block; }
 .soul b { inset: 0; background: radial-gradient(circle, rgba(169,184,255,.26) 0%, rgba(169,184,255,.1) 32%, transparent 64%); filter: blur(8px); scale: .72; opacity: .6; animation: swell 11s ease-in-out infinite; transition: filter 1.2s; }
 .soul i { inset: 31%; background: var(--core); filter: blur(5px); scale: .85; animation: wander2 13s ease-in-out infinite, flick 4.7s ease-in-out infinite; transition: filter 1.2s; }
 .soul.breathing b { animation: inhalo 10s ease-in-out infinite; }
-.soul.breathing i { animation: incore 10s ease-in-out infinite; }
+/* Respirando, el núcleo igual vaga y titila: la luz nunca queda quieta. */
+.soul.breathing i { animation: incore 10s ease-in-out infinite, wander2 13s ease-in-out infinite, flick 4.7s ease-in-out infinite; }
 .soul.dim { opacity: .5; }
 .soul.home { width: 240px; }
 .soul.home b { scale: 1; opacity: 1; animation: swell 11s ease-in-out infinite, flick 7.3s ease-in-out infinite; }
@@ -207,7 +208,7 @@ textarea::placeholder { color: var(--faint); }
 .sc-pulse { fill: none; stroke: var(--luz); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; animation: scPulse 7s ease-out infinite; }
 .sc-pulse.late { animation-delay: 3.5s; }
 @keyframes scPulse { 0% { scale: .6; opacity: 0; } 15% { opacity: .6; } 65%, 100% { scale: 2.6; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .sc-row { opacity: .55; } }
+
 
 /* Bienvenida: transiciones orgánicas.
    Tu alma es el hilo: viaja de una escena a otra en vez de desaparecer.
@@ -242,19 +243,12 @@ textarea::placeholder { color: var(--faint); }
 /* Escenas a lápiz: el trazo ondula apenas, tiene grano y un segundo trazo corrido, como repasado a mano. */
 .sc-pencil { filter: url(#sc-pencil); opacity: .55; }
 .sc-pencil path { fill: none; stroke: var(--niebla); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.sc-pencil .again { stroke-width: .7; opacity: .45; }
+.sc-pencil .again { stroke-width: .7; opacity: .3; }
 .sc-pencil.faint { opacity: .3; }
 .sc-pencil.sc-wave.slow { opacity: .35; }
 .sc-sound path, .sc-thread path { stroke: var(--luz); }
 .sc-words, .sc-letter { font-family: Figtree, system-ui, sans-serif; font-weight: 300; font-size: 10.5px; fill: #dfe3ee; filter: url(#sc-pencil); }
-.sc-letter { opacity: 0; transform-box: fill-box; transform-origin: center; animation: scLetter 8s ease-out infinite both; }
-@keyframes scLetter {
-  0%, 30% { opacity: 0; translate: 0 0; rotate: 0deg; }
-  38% { opacity: .9; }
-  80%, 100% { opacity: 0; translate: 6px -50px; rotate: var(--rot, 10deg); }
-}
-/* Las escenas que no se ven no se animan por detrás. */
-.layer:not(.on) * { animation-play-state: paused; }
+.sc-letter { opacity: 0; transform-box: fill-box; transform-origin: center; animation: scLetter var(--dur, 10s) ease-out infinite both; }
 
 /* Botonera de alto fijo: "Seguir" y Google se cruzan en el mismo lugar, así nada de arriba salta. */
 .foot-slot { position: relative; width: min(100%, 320px); height: 60px; }
@@ -264,3 +258,30 @@ textarea::placeholder { color: var(--faint); }
 .skip { transition: opacity 1.6s ease; }
 .skip.gone { opacity: 0; pointer-events: none; }
 .sc-pencil.sc-thread { opacity: .3; }
+
+/* Escenas vivas: nada se reinicia de golpe y todo se mueve un poco, a ritmos distintos. */
+.stage { animation: stageDrift 31s ease-in-out infinite; }
+@keyframes stageDrift { 0%, 100% { translate: 0 0; } 33% { translate: 3px -4px; } 66% { translate: -4px 2px; } }
+.sc-bob { animation: scBob 9s ease-in-out infinite; }
+@keyframes scBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 1.5px; } }
+.sc-sound.late { animation-duration: 8.3s; }
+.sc-float { animation: wander var(--d, 19s) ease-in-out infinite var(--o, 0s); }
+/* Soltar: cada renglón se escribe de izquierda a derecha, se apaga y suelta sus letras, a su ritmo. */
+.sc-write { opacity: .6; animation: scWrite var(--dur, 10s) ease-in-out infinite both; }
+@keyframes scWrite {
+  0% { clip-path: inset(0 100% 0 0); opacity: .6; }
+  35% { clip-path: inset(0 0 0 0); opacity: .6; }
+  58% { opacity: .6; }
+  78%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+@keyframes scLetter {
+  0%, 56% { opacity: 0; translate: 0 0; rotate: 0deg; }
+  62% { opacity: .9; }
+  95%, 100% { opacity: 0; translate: 6px -50px; rotate: var(--rot, 10deg); }
+}
+/* Con movimiento reducido nada se desplaza, pero la luz de las almas sigue latiendo apenas (solo brillo). */
+@media (prefers-reduced-motion: reduce) {
+  .sc-write { opacity: .6; }
+  .soul i, .peer i, .sky i, .sc-soul { animation: glow 9s ease-in-out infinite !important; }
+}
+@keyframes glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }

@@ -39,7 +39,10 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   const [stage, setStage] = useState<Stage>(returning ? "souls" : reduce ? "feel" : "dark");
   const [scene, setScene] = useState(0);
   const [settled, setSettled] = useState(reduce);
-  const [sea, setSea] = useState(false);
+  // El mar viene prendido. Los navegadores no dejan sonar nada antes de que la persona toque
+  // algo, así que entra despacio con el primer toque (salvo que ese toque sea para apagarlo).
+  const [sea, setSea] = useState(true);
+  const seaOn = useRef(true);
   const [leaving, setLeaving] = useState(false);
   const [googleFailed, setGoogleFailed] = useState(false);
   const ambience = useRef<Ambience | null>(null);
@@ -66,10 +69,24 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   // Al entrar (o al irse), el mar se apaga despacio.
   useEffect(() => () => ambience.current?.fadeOut(4), []);
 
+  useEffect(() => {
+    const first = (e: Event) => {
+      window.removeEventListener("pointerdown", first);
+      window.removeEventListener("keydown", first);
+      if ((e.target as Element | null)?.closest?.(".sea-ico") || !seaOn.current) return;
+      ambience.current ??= new Ambience();
+      ambience.current.play("mar");
+    };
+    window.addEventListener("pointerdown", first);
+    window.addEventListener("keydown", first);
+    return () => { window.removeEventListener("pointerdown", first); window.removeEventListener("keydown", first); };
+  }, []);
+
   const toggleSea = () => {
     ambience.current ??= new Ambience();
     if (sea) ambience.current.fadeOut(3);
     else ambience.current.play("mar");
+    seaOn.current = !sea;
     setSea(!sea);
   };
 
@@ -185,9 +202,10 @@ function SceneDefs() {
         <filter id="sc-soft"><feGaussianBlur stdDeviation="2" /></filter>
         <filter id="sc-pencil" x="-10%" y="-20%" width="120%" height="140%">
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="warp" />
-          <feDisplacementMap in="SourceGraphic" in2="warp" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
-          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="3" result="grain" />
-          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.25" result="grainA" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
+          <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3" result="grain" />
+          {/* Grano apenas: grafito suave, no tiza. */}
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0 0 0 0.62" result="grainA" />
           <feComposite in="wobbly" in2="grainA" operator="in" />
         </filter>
       </defs>
@@ -215,9 +233,9 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
       {id === "apagar" && (
         <g>
           {/* Tu alma se recuesta sobre el horizonte (es la del escenario); acá, las olas y el sonido. */}
-          <Pencil d="M30 122 C70 120 130 124 170 121" className="faint" />
-          <Pencil d="M-20 142 q15 -7 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" className="sc-wave" />
-          <Pencil d="M-20 158 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" className="sc-wave slow" />
+          <Pencil d="M30 122 C70 120 130 124 170 121" className="faint sc-bob" />
+          <Pencil d="M-80 142 q15 -7 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" className="sc-wave" />
+          <Pencil d="M-80 158 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" className="sc-wave slow" />
           <Pencil d="M146 78 q8 14 0 28" className="sc-sound" />
           <Pencil d="M156 70 q13 22 0 44" className="sc-sound late" />
         </g>
@@ -227,14 +245,16 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
         <g>
           {/* Frases escritas que se deshacen: sus letras se sueltan, suben y se van. */}
           {WELCOME.released.map((phrase, i) => {
+            // Cada renglón tiene su propio ritmo y arranca ya andando: nunca se reinician todos juntos.
+            const dur = 9 + i * 2.3, start = -i * 3.1;
             const y = 98 + i * 24, letters = [...phrase].map((ch, k) => ({ ch, k })).filter((l) => l.ch !== " ");
             const picked = [0, 1, 2, 3, 4].map((n) => letters[Math.floor(((n + 0.5) / 5) * letters.length)]!);
             return (
-              <g key={phrase}>
-                <text className="sc-row sc-words" x="44" y={y} style={{ animationDelay: `${i * 1.6}s` }}>{phrase}</text>
+              <g key={phrase} style={{ ["--dur" as string]: `${dur}s` }}>
+                <text className="sc-write sc-words" x="44" y={y} style={{ animationDelay: `${start}s` }}>{phrase}</text>
                 {picked.map((l, n) => (
                   <text key={n} className="sc-letter" x={44 + l.k * 5.6} y={y}
-                    style={{ animationDelay: `${i * 1.6 + n * 0.22}s`, ["--rot" as string]: `${(n % 2 ? 1 : -1) * (8 + n * 5)}deg` }}>{l.ch}</text>
+                    style={{ animationDelay: `${start + n * 0.3}s`, ["--rot" as string]: `${(n % 2 ? 1 : -1) * (8 + n * 5)}deg` }}>{l.ch}</text>
                 ))}
               </g>
             );
@@ -248,7 +268,9 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
           <Pencil d="M62 82 Q100 56 138 72" className="sc-thread" />
           {/* La primera es tu alma (la del escenario, que viaja hasta ahí); estas son las otras. */}
           {[[138, 72, 18], [116, 138, 20], [66, 142, 16]].map(([x, y, r], i) => (
-            <circle key={i} className="sc-soul" cx={x} cy={y} r={r} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
+            <g key={i} className="sc-float" style={{ ["--d" as string]: `${17 + i * 4}s`, ["--o" as string]: `${-i * 5}s` }}>
+              <circle className="sc-soul" cx={x} cy={y} r={r} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
+            </g>
           ))}
           <circle className="sc-pulse" cx="62" cy="82" r="10" />
           <circle className="sc-pulse late" cx="138" cy="72" r="10" />
