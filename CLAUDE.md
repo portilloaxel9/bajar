@@ -27,7 +27,7 @@ La guía oficial está en `brand/README.md`. Los valores viven en `packages/core
 
 ## Espacios
 
-- **Bienvenida (primera vez):** una presentación de almas casi sin palabras. Primero tu alma aparece sola ("Podés quedarte un rato."), después respiran juntos una vez ("Respirá conmigo.") y de a una llegan las demás almas conectadas de verdad, en un anillo, respirando al mismo ritmo ("No estás solo."). Si no hay nadie, no se inventan almas: el cielo de fondo son estrellas tenues que no respiran. "Entrar" aparece al final; "Entrar directo" y "Hablar con alguien" están siempre. El mar es un ícono opcional y nunca arranca solo. En desarrollo, `?almas=N` simula almas.
+- **Bienvenida (primera vez):** una presentación de almas casi sin palabras. Primero tu alma aparece sola ("Podés quedarte un rato."), después respiran juntos una vez ("Respirá conmigo.") y de a una llegan las demás almas conectadas de verdad, en un anillo, respirando al mismo ritmo ("No estás solo."). Si no hay nadie, no se inventan almas: el cielo de fondo son estrellas tenues que no respiran. Al final la Bienvenida invita a guardar la luz: "Continuar con Google" como acción principal y "Entrar sin cuenta" al lado, del mismo tamaño (nunca escondido). Registrarse nunca es obligatorio, y la Ayuda no queda detrás de la cuenta. "Entrar directo" y "Hablar con alguien" están siempre. El mar es un ícono opcional y nunca arranca solo. En desarrollo, `?almas=N` simula almas.
 - **Inicio:** "bajar", el alma, el tagline, los tres espacios y "Hablar con alguien". Arriba a la derecha está "Tu luz" (cuenta opcional).
 - **Apagar:** modos Respirar (4 s inhalar / 6 s exhalar, con el alma que respira) y Anclar (frases de grounding cada 14 s). Sonidos generados con Web Audio: lluvia, mar, ruido marrón o silencio, que entran despacio. Duración de 1, 5 o 20 minutos, o sin fin, con apagado gradual.
 - **Soltar:** texto que se disuelve. Opción "Mirarlo antes de soltarlo" con tres preguntas de reencuadre.
@@ -44,7 +44,7 @@ packages/core   lógica compartida: breath.ts, copy.ts, help.ts, sky.ts (+ tests
 supabase/       migrations (notes, pending_notes, reports, moderators, note_log, approve_note), seed.sql
 ```
 
-- **Auth:** sesión anónima de Supabase con un toque (`signInAnonymously`). "Tu luz" permite vincular Google, Apple o un link mágico por mail (`linkIdentity` / `updateUser`), siempre de forma opcional.
+- **Auth:** sesión anónima de Supabase con un toque (`signInAnonymously`). Desde la Bienvenida se invita a vincular Google sobre esa sesión (`linkIdentity`, el id no cambia). Si esa cuenta de Google ya tenía su luz en otro dispositivo, vuelve con `identity_already_exists` y se entra con `signInWithOAuth`. El Client ID de Google está en `supabase/config.jsonc`; el secret vive solo en Supabase (`config push` no lo toca porque el archivo no lo declara). "Tu luz" permite vincular Google, Apple o un link mágico por mail (`linkIdentity` / `updateUser`), siempre de forma opcional.
 - **Realtime:** el canal `compania` usa presence (semilla al azar por persona) y broadcast (`pulse`, `note`). Por broadcast solo viajan semillas e ids, nunca el texto: la nota siempre se lee de la tabla moderada.
 - **Límites:** una nota pendiente por persona y tres por día. Las pendientes y los registros se borran a los 30 días.
 - **Sin variables de entorno** la app funciona, pero sin Compañía en vivo (`apps/web/.env.example`).
@@ -70,4 +70,4 @@ Axel trabaja en Windows con PowerShell: no usar `&&` en los comandos que le pase
 2. Sumar una voz suave (TTS) para las frases de Anclar.
 3. Crear `apps/mobile` con Expo, reutilizando `@bajar/core`, y sumar audio en segundo plano y háptica.
 4. Hacer revisión de accesibilidad (contraste, tamaño de texto, lectores de pantalla) y de los protocolos de crisis con asesoramiento profesional local.
-5. Configurar Google y Apple en Supabase para "Tu luz".
+5. Configurar Google en Supabase (lo usa la Bienvenida) y después Apple para "Tu luz".

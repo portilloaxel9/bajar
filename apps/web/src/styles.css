@@ -182,3 +182,8 @@ textarea::placeholder { color: var(--faint); }
 @media (prefers-reduced-motion: reduce) { .peer, .me, .w1.on, .fade-late.on { opacity: 1; } }
 .me-mark { position: absolute; top: 12px; left: 50%; translate: -50% 0; opacity: 0; transition: opacity 3.5s ease; z-index: 1; }
 .me-mark.on { opacity: .7; }
+
+/* Bienvenida: invitación a guardar la luz con Google, sin esconder la otra opción */
+.invite { display: grid; gap: 10px; justify-items: center; width: min(100%, 320px); }
+.invite .main { width: 100%; justify-content: center; }
+.main.ghost { background: transparent; }

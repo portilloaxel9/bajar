@@ -58,7 +58,7 @@ export function App() {
   const enterFromWelcome = async (to: Screen) => { setScreen(to); await session.enter(); };
 
   if (!session.welcomed) {
-    return <main className="app"><Welcome onEnter={enterFromWelcome} others={demoSouls ?? c.others} mySeed={c.mySeed} /></main>;
+    return <main className="app"><Welcome onEnter={enterFromWelcome} onGoogle={session.enterWithGoogle} others={demoSouls ?? c.others} mySeed={c.mySeed} /></main>;
   }
 
   return (
