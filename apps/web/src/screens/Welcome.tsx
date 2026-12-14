@@ -22,12 +22,10 @@ type SceneId = (typeof WELCOME.scenes)[number]["id"];
  * conectadas de verdad y la invitación a guardar la luz, sin obligar.
  * Nunca se inventan almas: las de las escenas son dibujos; las del final, reales.
  */
-export function Welcome({ onEnter, onGoogle, onEmail, others, mySeed }: {
+export function Welcome({ onEnter, onGoogle, others, mySeed }: {
   onEnter: (to: Screen) => Promise<void>;
   /** vincula Google; false si no se pudo (la persona igual puede entrar sin cuenta) */
   onGoogle: () => Promise<boolean>;
-  /** manda el link para guardar la luz con un mail */
-  onEmail: (email: string) => Promise<{ ok: boolean; message: string }>;
   /** semillas de las demás luces conectadas, sin la propia */
   others: number[];
   mySeed: number;
@@ -39,10 +37,6 @@ export function Welcome({ onEnter, onGoogle, onEmail, others, mySeed }: {
   const [sea, setSea] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [googleFailed, setGoogleFailed] = useState(false);
-  const [mailOpen, setMailOpen] = useState(false);
-  const [mail, setMail] = useState("");
-  const [mailMsg, setMailMsg] = useState("");
-  const [mailSent, setMailSent] = useState(false);
   const ambience = useRef<Ambience | null>(null);
   const delay = useMemo(() => `${syncDelaySeconds()}s`, []);
 
@@ -90,14 +84,6 @@ export function Welcome({ onEnter, onGoogle, onEmail, others, mySeed }: {
     if (await onGoogle()) return;
     setLeaving(false);
     setGoogleFailed(true);
-  };
-
-  const sendMail = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!mail.includes("@")) { setMailMsg(WELCOME.mailCheck); return; }
-    const r = await onEmail(mail.trim());
-    setMailMsg(r.message);
-    if (r.ok) setMailSent(true);
   };
 
   // Las almas de ahora, en un anillo suelto alrededor de la tuya.
@@ -160,21 +146,9 @@ export function Welcome({ onEnter, onGoogle, onEmail, others, mySeed }: {
         )}
         {soulsIn && (
           <div className="invite invite-in" style={{ ["--at" as string]: `${enterAt}ms` }}>
-            {!mailOpen && (
-              <>
-                <button className="main" onClick={google} disabled={leaving || googleFailed}>{WELCOME.google}</button>
-                <button className="main ghost" onClick={() => setMailOpen(true)} disabled={leaving}>{WELCOME.mail}</button>
-              </>
-            )}
-            {mailOpen && !mailSent && (
-              <form className="mail-row" onSubmit={sendMail}>
-                <input type="email" inputMode="email" autoComplete="email" placeholder={WELCOME.mailPlaceholder} aria-label={WELCOME.mail}
-                  value={mail} onChange={(e) => setMail(e.target.value)} autoFocus />
-                <button type="submit" className="main" disabled={leaving}>{WELCOME.mailSend}</button>
-              </form>
-            )}
-            <button className="main ghost" onClick={() => enter("home")} disabled={leaving}>{mailSent ? WELCOME.enterNow : WELCOME.enter}</button>
-            <p className="small">{mailMsg || (googleFailed ? WELCOME.googleFailed : WELCOME.googleWhy)}</p>
+            <button className="main" onClick={google} disabled={leaving || googleFailed}>{WELCOME.google}</button>
+            <button className="main ghost" onClick={() => enter("home")} disabled={leaving}>{WELCOME.enter}</button>
+            <p className="small">{googleFailed ? WELCOME.googleFailed : WELCOME.googleWhy}</p>
           </div>
         )}
         {!soulsIn && <button className="link quiet-link" onClick={() => enter("home")} disabled={leaving}>{WELCOME.skip}</button>}

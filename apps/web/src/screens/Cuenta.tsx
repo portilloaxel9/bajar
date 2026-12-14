@@ -1,24 +1,20 @@
 import { useState } from "react";
-import { SOURCE, UI } from "@bajar/core";
+import { SOURCE, UI, WELCOME } from "@bajar/core";
 import { Header } from "../components/ui";
 import type { Session } from "../lib/session";
 
-/** Opcional y sin presión: guardar la luz para usarla en otro dispositivo. */
+/**
+ * Opcional y sin presión: guardar la luz para usarla en otro dispositivo.
+ * Por ahora solo con Google: el mail necesita un SMTP propio y Apple su propia config
+ * (session.linkEmail y linkProvider("apple") quedan listos para cuando estén).
+ */
 export function Cuenta({ onBack, session }: { onBack: () => void; session: Session }) {
-  const [email, setEmail] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const viaEmail = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.includes("@")) { setMsg("Revisá el mail."); return; }
+  const google = async () => {
     setBusy(true);
-    setMsg((await session.linkEmail(email)).message);
-    setBusy(false);
-  };
-  const via = async (p: "google" | "apple") => {
-    setBusy(true);
-    const r = await session.linkProvider(p);
+    const r = await session.linkProvider("google");
     if (r.message) setMsg(r.message);
     setBusy(false);
   };
@@ -33,15 +29,8 @@ export function Cuenta({ onBack, session }: { onBack: () => void; session: Sessi
         <>
           <p className="soft">{UI.cuenta.unlinked}</p>
           <div style={{ width: "100%", display: "grid", gap: 10 }}>
-            <button onClick={() => via("google")} disabled={busy}>Continuar con Google</button>
-            <button onClick={() => via("apple")} disabled={busy}>Continuar con Apple</button>
+            <button onClick={google} disabled={busy}>{WELCOME.google}</button>
           </div>
-          <form onSubmit={viaEmail} className="leave" style={{ alignItems: "center" }}>
-            <input type="email" inputMode="email" autoComplete="email" placeholder="o con tu mail, sin contraseña"
-              value={email} onChange={(e) => setEmail(e.target.value)}
-              style={{ flex: 1, background: "transparent", border: 0, color: "inherit", font: "inherit", fontSize: 16, minHeight: 44 }} />
-            <button type="submit" disabled={busy} aria-label="Enviar link">→</button>
-          </form>
           <p className="small">{msg || UI.cuenta.privacy}</p>
         </>
       )}
