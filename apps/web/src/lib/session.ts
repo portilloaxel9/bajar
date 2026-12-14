@@ -18,6 +18,11 @@ export interface Session {
   welcomed: boolean;
   /** Un solo toque: crea la sesión anónima y entra. */
   enter: () => Promise<void>;
+  /**
+   * Desde la Bienvenida: crea la sesión anónima y le vincula Google (el id no cambia).
+   * Si sale bien, la página se va a Google y vuelve ya adentro. Si no, devuelve false.
+   */
+  enterWithGoogle: () => Promise<boolean>;
   /** Vincula la luz a un mail con link mágico (sin contraseña). */
   linkEmail: (email: string) => Promise<{ ok: boolean; message: string }>;
   /** Vincula la luz a Google o Apple. */
@@ -39,6 +44,16 @@ export function useSession(): Session {
     };
     supabase.auth.getUser().then(({ data }) => apply(data.user));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => apply(s?.user));
+    // Volviendo de Google: si esa cuenta ya tenía su luz (otro dispositivo), se entra con ella.
+    const back = new URLSearchParams(location.hash.slice(1) + "&" + location.search.slice(1));
+    const oauthError = back.get("error_code") ?? back.get("error");
+    if (oauthError) {
+      history.replaceState(null, "", location.pathname);
+      if (oauthError === "identity_already_exists") {
+        void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin } });
+        return () => sub.subscription.unsubscribe();
+      }
+    }
     // Quien ya entró antes recupera su sesión sin volver a tocar nada.
     if (readWelcomed()) void ensureAnonymousSession();
     return () => sub.subscription.unsubscribe();
@@ -49,6 +64,16 @@ export function useSession(): Session {
     setWelcomed(true);
     const id = await ensureAnonymousSession();
     if (id) setUserId(id);
+  };
+
+  const enterWithGoogle = async () => {
+    if (!supabase) return false;
+    // Se marca antes de irse a Google, para que al volver no se repita la Bienvenida.
+    try { localStorage.setItem(WELCOMED_KEY, "1"); } catch { /* sin almacenamiento */ }
+    const id = await ensureAnonymousSession();
+    if (!id) return false;
+    const { error } = await supabase.auth.linkIdentity({ provider: "google", options: { redirectTo: location.origin } });
+    return !error;
   };
 
   const linkEmail = async (address: string) => {
@@ -65,5 +90,5 @@ export function useSession(): Session {
     return { ok: true, message: "" };
   };
 
-  return { userId, isLinked, email, welcomed, enter, linkEmail, linkProvider };
+  return { userId, isLinked, email, welcomed, enter, enterWithGoogle, linkEmail, linkProvider };
 }

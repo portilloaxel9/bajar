@@ -20,8 +20,10 @@ type Stage = "dark" | "self" | "stay" | "breathe" | "souls";
  * almas conectadas, respirando al mismo ritmo. Casi sin palabras.
  * Nunca se inventan almas: solo aparecen las que están de verdad.
  */
-export function Welcome({ onEnter, others, mySeed }: {
+export function Welcome({ onEnter, onGoogle, others, mySeed }: {
   onEnter: (to: Screen) => Promise<void>;
+  /** vincula Google; false si no se pudo (la persona igual puede entrar sin cuenta) */
+  onGoogle: () => Promise<boolean>;
   /** semillas de las demás luces conectadas, sin la propia */
   others: number[];
   mySeed: number;
@@ -31,6 +33,7 @@ export function Welcome({ onEnter, others, mySeed }: {
   const [cue, setCue] = useState("");
   const [sea, setSea] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [googleFailed, setGoogleFailed] = useState(false);
   const ambience = useRef<Ambience | null>(null);
   const delay = useMemo(() => `${syncDelaySeconds()}s`, []);
 
@@ -64,6 +67,14 @@ export function Welcome({ onEnter, others, mySeed }: {
   const enter = async (to: Screen) => {
     setLeaving(true);
     await Promise.all([onEnter(to), new Promise((r) => setTimeout(r, 1100))]);
+  };
+
+  const google = async () => {
+    setLeaving(true);
+    // Si sale bien, la página se va a Google y vuelve ya adentro.
+    if (await onGoogle()) return;
+    setLeaving(false);
+    setGoogleFailed(true);
   };
 
   // Las almas de ahora, en un anillo suelto alrededor de la tuya. Las que llegan tarde también entran suave.
@@ -110,8 +121,11 @@ export function Welcome({ onEnter, others, mySeed }: {
       </div>
 
       <div className="foot">
-        <button className={"main fade-late" + (soulsIn ? " on" : "")} style={{ transitionDelay: soulsIn ? `${enterAt}ms` : "0ms" }}
-          onClick={() => enter("home")} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.enter}</button>
+        <div className={"fade-late invite" + (soulsIn ? " on" : "")} style={{ transitionDelay: soulsIn ? `${enterAt}ms` : "0ms" }}>
+          <button className="main" onClick={google} disabled={leaving || !soulsIn || googleFailed} tabIndex={soulsIn ? 0 : -1}>{WELCOME.google}</button>
+          <button className="main ghost" onClick={() => enter("home")} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.enter}</button>
+          <p className="small">{googleFailed ? WELCOME.googleFailed : WELCOME.googleWhy}</p>
+        </div>
         {!soulsIn && <button className="link quiet-link" onClick={() => enter("home")} disabled={leaving}>{WELCOME.skip}</button>}
         <button className="help-btn quiet-link" onClick={() => enter("ayuda")} disabled={leaving}>{Icon.ayuda}{WELCOME.help}</button>
       </div>
