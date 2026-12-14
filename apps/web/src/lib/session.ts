@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase, ensureAnonymousSession } from "./supabase";
 
+/** Con backend, usar bajar requiere cuenta de Google. Sin backend (desarrollo), se entra igual. */
+export const accountRequired = supabase !== null;
+
 const WELCOMED_KEY = "bajar.welcomed";
 
 function readWelcomed(): boolean {
@@ -12,14 +15,18 @@ function readWelcomed(): boolean {
 export interface Session {
   /** id anónimo o de cuenta; null si no hay backend */
   userId: string | null;
-  /** true si la persona vinculó un mail o un proveedor */
+  /** true si la persona entró con Google (o vinculó un mail o proveedor) */
   isLinked: boolean;
   email: string | null;
+  /** ya vio el onboarding alguna vez */
   welcomed: boolean;
+  /** false hasta saber si hay una sesión guardada: evita mostrar la Bienvenida un instante de más */
+  ready: boolean;
   /** Un solo toque: crea la sesión anónima y entra. */
   enter: () => Promise<void>;
   /**
-   * Desde la Bienvenida: crea la sesión anónima y le vincula Google (el id no cambia).
+   * Entrar con Google. Si había una sesión anónima de antes, se le vincula Google
+   * (el id no cambia); si no, se entra directo con Google.
    * Si sale bien, la página se va a Google y vuelve ya adentro. Si no, devuelve false.
    */
   enterWithGoogle: () => Promise<boolean>;
@@ -34,6 +41,7 @@ export function useSession(): Session {
   const [isLinked, setLinked] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [welcomed, setWelcomed] = useState(readWelcomed);
+  const [ready, setReady] = useState(!supabase);
 
   useEffect(() => {
     if (!supabase) return;
@@ -42,7 +50,7 @@ export function useSession(): Session {
       setLinked(!!u && u.is_anonymous === false);
       setEmail(u?.email ?? null);
     };
-    supabase.auth.getUser().then(({ data }) => apply(data.user));
+    supabase.auth.getUser().then(({ data }) => { apply(data.user); setReady(true); });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => apply(s?.user));
     // Volviendo de Google: si esa cuenta ya tenía su luz (otro dispositivo), se entra con ella.
     const back = new URLSearchParams(location.hash.slice(1) + "&" + location.search.slice(1));
@@ -54,8 +62,6 @@ export function useSession(): Session {
         return () => sub.subscription.unsubscribe();
       }
     }
-    // Quien ya entró antes recupera su sesión sin volver a tocar nada.
-    if (readWelcomed()) void ensureAnonymousSession();
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -68,11 +74,13 @@ export function useSession(): Session {
 
   const enterWithGoogle = async () => {
     if (!supabase) return false;
-    // Se marca antes de irse a Google, para que al volver no se repita la Bienvenida.
+    // Se marca antes de irse a Google: si vuelve sin entrar, no repite todo el onboarding.
     try { localStorage.setItem(WELCOMED_KEY, "1"); } catch { /* sin almacenamiento */ }
-    const id = await ensureAnonymousSession();
-    if (!id) return false;
-    const { error } = await supabase.auth.linkIdentity({ provider: "google", options: { redirectTo: location.origin } });
+    const options = { redirectTo: location.origin };
+    const { data } = await supabase.auth.getSession();
+    const { error } = data.session
+      ? await supabase.auth.linkIdentity({ provider: "google", options })
+      : await supabase.auth.signInWithOAuth({ provider: "google", options });
     return !error;
   };
 
@@ -90,5 +98,5 @@ export function useSession(): Session {
     return { ok: true, message: "" };
   };
 
-  return { userId, isLinked, email, welcomed, enter, enterWithGoogle, linkEmail, linkProvider };
+  return { userId, isLinked, email, welcomed, ready, enter, enterWithGoogle, linkEmail, linkProvider };
 }

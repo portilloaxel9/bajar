@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { WELCOME, WELCOME_TIMING as T, placeLights, syncDelaySeconds, welcomeCompanyLabel } from "@bajar/core";
 import { Icon, Soul } from "../components/ui";
 import { Ambience } from "../lib/audio";
-import type { Screen } from "../App";
 
 /** Como mucho, cuántas almas se dibujan alrededor (el número del texto sí es el real). */
 const MAX_PEERS = 14;
@@ -19,19 +18,25 @@ type SceneId = (typeof WELCOME.scenes)[number]["id"];
  * Primera vez: un onboarding muy calmo.
  * Tu alma aparece sola con dos frases, después tres escenas cuentan lo que se
  * puede hacer (avanzan cuando la persona quiere), y al final llegan las almas
- * conectadas de verdad y la invitación a guardar la luz, sin obligar.
+ * conectadas de verdad y la invitación a entrar con Google (hace falta cuenta;
+ * la Ayuda no).
  * Nunca se inventan almas: las de las escenas son dibujos; las del final, reales.
  */
-export function Welcome({ onEnter, onGoogle, others, mySeed }: {
-  onEnter: (to: Screen) => Promise<void>;
-  /** vincula Google; false si no se pudo (la persona igual puede entrar sin cuenta) */
+export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }: {
+  /** ya vio el onboarding (por ejemplo, volvió de Google sin entrar): va directo al final */
+  returning: boolean;
+  /** entra con Google; false si no se pudo (se puede volver a probar) */
   onGoogle: () => Promise<boolean>;
+  /** la Ayuda se abre siempre, sin cuenta */
+  onHelp: () => void;
+  /** solo sin backend (desarrollo): entrar sin cuenta */
+  onEnter?: () => Promise<void>;
   /** semillas de las demás luces conectadas, sin la propia */
   others: number[];
   mySeed: number;
 }) {
   const reduce = useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
-  const [stage, setStage] = useState<Stage>(reduce ? "feel" : "dark");
+  const [stage, setStage] = useState<Stage>(returning ? "souls" : reduce ? "feel" : "dark");
   const [scene, setScene] = useState(0);
   const [settled, setSettled] = useState(reduce);
   const [sea, setSea] = useState(false);
@@ -42,12 +47,13 @@ export function Welcome({ onEnter, onGoogle, others, mySeed }: {
 
   // Las dos frases del principio, sin apuro. Con movimiento reducido, todo queda a mano.
   useEffect(() => {
+    if (returning) return;
     const steps: [Stage, number][] = reduce
       ? [["made", 2500], ["scenes", 5000]]
       : [["feel", T.feel], ["made", T.made], ["scenes", T.scenes]];
     const timers = steps.map(([s, at]) => setTimeout(() => setStage(s), at));
     return () => timers.forEach(clearTimeout);
-  }, [reduce]);
+  }, [reduce, returning]);
 
   // Cada escena se deja ver un rato antes de ofrecer "Seguir".
   useEffect(() => {
@@ -73,9 +79,10 @@ export function Welcome({ onEnter, onGoogle, others, mySeed }: {
     else setStage("souls");
   };
 
-  const enter = async (to: Screen) => {
+  const enter = async () => {
+    if (!onEnter) return;
     setLeaving(true);
-    await Promise.all([onEnter(to), new Promise((r) => setTimeout(r, 1100))]);
+    await Promise.all([onEnter(), new Promise((r) => setTimeout(r, 1100))]);
   };
 
   const google = async () => {
@@ -130,8 +137,8 @@ export function Welcome({ onEnter, onGoogle, others, mySeed }: {
       )}
 
       <div className="words" role="status">
-        <p className={"w1" + (stage === "feel" ? " on" : "")}>{WELCOME.feel}</p>
-        <p className={"w1" + (stage === "made" ? " on" : "")}>{WELCOME.made}</p>
+        <p className={"w1" + (stage === "feel" ? " on" : "")}>{WELCOME.feel}<span className="w2">{WELCOME.feelSoft}</span></p>
+        <p className={"w1" + (stage === "made" ? " on" : "")}>{WELCOME.made}<span className="w2">{WELCOME.madeSoft}</span></p>
         {WELCOME.scenes.map((s, i) => (
           <p key={s.id} className={"w1" + (stage === "scenes" && scene === i ? " on" : "")}>
             {s.name}<span className="w2">{s.line}</span>
@@ -146,13 +153,14 @@ export function Welcome({ onEnter, onGoogle, others, mySeed }: {
         )}
         {soulsIn && (
           <div className="invite invite-in" style={{ ["--at" as string]: `${enterAt}ms` }}>
-            <button className="main" onClick={google} disabled={leaving || googleFailed}>{WELCOME.google}</button>
-            <button className="main ghost" onClick={() => enter("home")} disabled={leaving}>{WELCOME.enter}</button>
+            <p className="invite-line">{WELCOME.invite}</p>
+            <button className="main" onClick={google} disabled={leaving}>{WELCOME.google}</button>
+            {onEnter && <button className="main ghost" onClick={enter} disabled={leaving}>{WELCOME.enterDev}</button>}
             <p className="small">{googleFailed ? WELCOME.googleFailed : WELCOME.googleWhy}</p>
           </div>
         )}
-        {!soulsIn && <button className="link quiet-link" onClick={() => enter("home")} disabled={leaving}>{WELCOME.skip}</button>}
-        <button className="help-btn quiet-link" onClick={() => enter("ayuda")} disabled={leaving}>{Icon.ayuda}{WELCOME.help}</button>
+        {!soulsIn && <button className="link quiet-link" onClick={() => setStage("souls")} disabled={leaving}>{WELCOME.skip}</button>}
+        <button className="help-btn quiet-link" onClick={onHelp} disabled={leaving}>{Icon.ayuda}{WELCOME.help}</button>
       </div>
     </section>
   );

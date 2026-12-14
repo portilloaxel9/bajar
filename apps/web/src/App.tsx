@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Toast } from "./components/ui";
-import { useSession } from "./lib/session";
+import { accountRequired, useSession } from "./lib/session";
 import { checkModerator, useCompania, type Note } from "./lib/useCompania";
 import { Welcome } from "./screens/Welcome";
 import { Home } from "./screens/Home";
@@ -55,10 +55,19 @@ export function App() {
   const go = (s: Screen) => { setScreen(s); window.scrollTo(0, 0); };
   const home = () => go("home");
 
-  const enterFromWelcome = async (to: Screen) => { setScreen(to); await session.enter(); };
+  // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
+  if (!session.ready) return <main className="app" />;
 
-  if (!session.welcomed) {
-    return <main className="app"><Welcome onEnter={enterFromWelcome} onGoogle={session.enterWithGoogle} others={demoSouls ?? c.others} mySeed={c.mySeed} /></main>;
+  // Para usar bajar hace falta cuenta de Google. La Ayuda nunca: se puede abrir sin cuenta.
+  const gated = accountRequired ? !session.isLinked : !session.welcomed;
+  if (gated) {
+    if (screen === "ayuda") return <main className="app"><Ayuda onBack={home} /></main>;
+    return (
+      <main className="app">
+        <Welcome returning={session.welcomed} onGoogle={session.enterWithGoogle} onHelp={() => go("ayuda")}
+          onEnter={accountRequired ? undefined : session.enter} others={demoSouls ?? c.others} mySeed={c.mySeed} />
+      </main>
+    );
   }
 
   return (
