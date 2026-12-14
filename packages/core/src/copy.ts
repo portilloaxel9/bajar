@@ -72,7 +72,7 @@ export const WELCOME_TIMING = {
   /** la primera escena, después de las dos frases */
   scenes: 11500,
   /** cuánto se deja ver cada escena antes de ofrecer "Seguir" */
-  sceneSettle: 2500,
+  sceneSettle: 3600,
   /** entre una alma real y la siguiente */
   soulStagger: 1400,
   /** después de la última alma */

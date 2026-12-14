@@ -190,13 +190,10 @@ textarea::placeholder { color: var(--faint); }
 
 /* Bienvenida: escenas que cuentan cada espacio (ilustración, no personas) */
 .scene-stage { display: grid; place-items: center; }
-.scene { width: 100%; height: 100%; overflow: visible; animation: sceneIn 2.2s ease-out both; }
-@keyframes sceneIn { from { opacity: 0; } to { opacity: 1; } }
+.scene { width: 100%; height: 100%; overflow: visible; }
 .sc-line { fill: none; stroke: var(--niebla); stroke-width: 1.2; stroke-linecap: round; opacity: .5; }
 .sc-soul { transform-box: fill-box; transform-origin: center; animation: scBreath 10s ease-in-out infinite; }
 @keyframes scBreath { 0% { scale: .82; opacity: .7; } 40% { scale: 1.06; opacity: 1; } 100% { scale: .82; opacity: .7; } }
-.sc-rest { animation: scRest 6s ease-out both; }
-@keyframes scRest { from { translate: 0 -34px; } to { translate: 0 0; } }
 .sc-wave { animation: scWave 10s linear infinite; }
 .sc-wave.slow { animation-duration: 14s; animation-direction: reverse; }
 @keyframes scWave { from { translate: 0 0; } to { translate: -60px 0; } }
@@ -212,8 +209,38 @@ textarea::placeholder { color: var(--faint); }
 .sc-pulse { fill: none; stroke: var(--luz); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; animation: scPulse 7s ease-out infinite; }
 .sc-pulse.late { animation-delay: 3.5s; }
 @keyframes scPulse { 0% { scale: .6; opacity: 0; } 15% { opacity: .6; } 65%, 100% { scale: 2.6; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .scene, .sc-row { opacity: 1; } .sc-row { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .sc-row { opacity: .55; } }
 .invite-in { opacity: 0; animation: inviteIn 2.5s ease var(--at, 0ms) forwards; }
 @keyframes inviteIn { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .invite-in { opacity: 1; } }
 .invite-line { margin: 0 0 4px; text-align: center; color: var(--niebla); font-size: 15px; }
+
+/* Bienvenida: transiciones orgánicas.
+   Tu alma es el hilo: viaja de una escena a otra en vez de desaparecer.
+   Las escenas y los textos se superponen al cambiar (el que sale empieza antes),
+   con curvas suaves y un poco de desenfoque, como algo que se enfoca y se desenfoca. */
+.me { transition: opacity 3.5s ease, translate 4.2s cubic-bezier(.45,.05,.2,1), scale 4.2s cubic-bezier(.45,.05,.2,1); }
+.me[data-at="apagar"] { translate: 0 -4%; scale: .5; }
+.me[data-at="soltar"] { translate: 25% -27%; scale: .3; }
+.me.on[data-at="soltar"] { opacity: .8; }
+.me[data-at="compania"] { translate: -19% -9%; scale: .45; }
+
+.layer { position: absolute; inset: 0; opacity: 0; filter: blur(8px); translate: 0 10px; pointer-events: none;
+  transition: opacity 1.8s ease, filter 1.8s ease, translate 2.6s cubic-bezier(.22,.61,.36,1); }
+.layer.on { opacity: 1; filter: blur(0); translate: 0 0;
+  transition: opacity 2.6s ease 1s, filter 2.6s ease 1s, translate 3.4s cubic-bezier(.22,.61,.36,1) 1s; }
+
+.w1 { filter: blur(4px); translate: 0 6px;
+  transition: opacity 1.4s ease, filter 1.4s ease, translate 1.8s cubic-bezier(.22,.61,.36,1); }
+.w1.on { filter: blur(0); translate: 0 0;
+  transition: opacity 2.2s ease 1.1s, filter 2.2s ease 1.1s, translate 2.6s cubic-bezier(.22,.61,.36,1) 1.1s; }
+.w1 .w2 { opacity: 0; transition: opacity 1.2s ease; }
+.w1.on .w2 { opacity: 1; transition: opacity 2.4s ease 2.4s; }
+
+/* El cielo se corre apenas con cada paso, como una cámara que baja muy despacio. */
+.stars { transition: translate 14s cubic-bezier(.45,.05,.2,1); }
+[data-step="made"] .stars { translate: 0 -6px; }
+[data-step="s0"] .stars { translate: 0 -12px; }
+[data-step="s1"] .stars { translate: 0 -18px; }
+[data-step="s2"] .stars { translate: 0 -24px; }
+[data-step="souls"] .stars { translate: 0 -30px; }

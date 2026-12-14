@@ -96,11 +96,12 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   // Las almas de ahora, en un anillo suelto alrededor de la tuya.
   const peers = placeLights(others, mySeed).filter((l) => !l.isMe).slice(0, MAX_PEERS);
   const soulsIn = stage === "souls";
-  const enterAt = reduce ? 0 : peers.length * T.soulStagger + T.enterAfter;
+  // Tu alma vuelve al centro antes de que lleguen las demás (1,6 s).
+  const enterAt = reduce ? 0 : 1600 + peers.length * T.soulStagger + T.enterAfter;
   const current = WELCOME.scenes[scene]!;
 
   return (
-    <section className={"welcome-v" + (leaving ? " leaving" : "")}>
+    <section className={"welcome-v" + (leaving ? " leaving" : "")} data-step={stage === "scenes" ? `s${scene}` : stage}>
       <div className="stars" aria-hidden="true">
         {STARS.map((s, i) => (
           <i key={i} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, animationDuration: `${s.d}s`, animationDelay: `${s.o}s` }} />
@@ -110,31 +111,31 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
       <img className={"wordmark small me-mark" + (stage === "dark" ? "" : " on")} src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="bajar" />
       <button className="sea-ico" aria-pressed={sea} aria-label={WELCOME.sea} title={WELCOME.sea} onClick={toggleSea}>{Icon.mar}</button>
 
-      {stage === "scenes" ? (
-        <div className="stage scene-stage" aria-hidden="true">
-          <SceneArt key={current.id} id={current.id} delay={delay} />
-        </div>
-      ) : (
-        <div className="stage" aria-hidden="true">
-          <div className={"me" + (stage === "dark" ? "" : " on")}>
-            <Soul breathing delay={delay} />
+      {/* Un solo escenario: tu alma es el hilo y viaja de una escena a otra; las escenas se superponen al cambiar. */}
+      <div className="stage" aria-hidden="true">
+        {WELCOME.scenes.map((s, i) => (
+          <div key={s.id} className={"layer" + (stage === "scenes" && scene === i ? " on" : "")}>
+            <SceneArt id={s.id} delay={delay} />
           </div>
-          {soulsIn && peers.map((l, k) => {
-            // Ángulos parejos alrededor, con un poco de variación para que no sea una figura.
-            const angle = ((k + 0.5) / peers.length + mySeed + (l.y - 0.5) * 0.35 / Math.max(peers.length, 1)) * Math.PI * 2, r = 36 + l.y * 12;
-            return (
-              <span key={l.seed} className="peer"
-                style={{
-                  left: `${50 + Math.cos(angle) * r}%`, top: `${50 + Math.sin(angle) * r}%`,
-                  ["--in" as string]: `${reduce ? 0 : (k * T.soulStagger) / 1000}s`,
-                  ["--d" as string]: `${l.wanderSeconds.toFixed(1)}s`, ["--o" as string]: `${l.wanderOffset.toFixed(1)}s`, ["--r" as string]: l.reverse ? "reverse" : "normal",
-                }}>
-                <i style={{ animationDelay: delay }} />
-              </span>
-            );
-          })}
+        ))}
+        <div className={"me" + (stage === "dark" ? "" : " on")} data-at={stage === "scenes" ? current.id : stage}>
+          <Soul breathing delay={delay} />
         </div>
-      )}
+        {soulsIn && peers.map((l, k) => {
+          // Ángulos parejos alrededor, con un poco de variación para que no sea una figura.
+          const angle = ((k + 0.5) / peers.length + mySeed + (l.y - 0.5) * 0.35 / Math.max(peers.length, 1)) * Math.PI * 2, r = 36 + l.y * 12;
+          return (
+            <span key={l.seed} className="peer"
+              style={{
+                left: `${50 + Math.cos(angle) * r}%`, top: `${50 + Math.sin(angle) * r}%`,
+                ["--in" as string]: `${reduce ? 0 : 1.6 + (k * T.soulStagger) / 1000}s`,
+                ["--d" as string]: `${l.wanderSeconds.toFixed(1)}s`, ["--o" as string]: `${l.wanderOffset.toFixed(1)}s`, ["--r" as string]: l.reverse ? "reverse" : "normal",
+              }}>
+              <i style={{ animationDelay: delay }} />
+            </span>
+          );
+        })}
+      </div>
 
       <div className="words" role="status">
         <p className={"w1" + (stage === "feel" ? " on" : "")}>{WELCOME.feel}<span className="w2">{WELCOME.feelSoft}</span></p>
@@ -185,10 +186,7 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
 
       {id === "apagar" && (
         <g>
-          {/* Un alma que baja y se recuesta sobre el horizonte, con olas que van y vienen. */}
-          <g className="sc-rest">
-            <circle className="sc-soul" cx="100" cy="92" r="30" fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
-          </g>
+          {/* Tu alma se recuesta sobre el horizonte (es la del escenario); acá, las olas y el sonido. */}
           <path className="sc-line" d="M30 122 H170" opacity=".35" />
           <path className="sc-line sc-wave" d="M-20 142 q15 -7 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" />
           <path className="sc-line sc-wave slow" d="M-20 158 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" opacity=".6" />
@@ -215,7 +213,8 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
         <g>
           {/* Almas lejos y cerca; un pulso viaja de una a otra. */}
           <path className="sc-line sc-thread" d="M62 82 Q100 56 138 72" />
-          {[[62, 82, 22], [138, 72, 18], [116, 138, 20], [66, 142, 16]].map(([x, y, r], i) => (
+          {/* La primera es tu alma (la del escenario, que viaja hasta ahí); estas son las otras. */}
+          {[[138, 72, 18], [116, 138, 20], [66, 142, 16]].map(([x, y, r], i) => (
             <circle key={i} className="sc-soul" cx={x} cy={y} r={r} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
           ))}
           <circle className="sc-pulse" cx="62" cy="82" r="10" />
