@@ -13,7 +13,7 @@ Espacio de pausa para momentos de ansiedad, soledad o saturación: sin rachas, m
 
 ## Entrada
 
-Un solo toque en **Entrar** crea una sesión anónima en Supabase. Guardar la luz con Google, Apple o un link por mail es opcional y se hace después, desde el ícono de arriba a la derecha.
+Para usar bajar se entra con Google, al final de una bienvenida corta. Nunca se muestra el nombre ni el mail de nadie. La pantalla de **Ayuda** es la excepción: se abre siempre, sin cuenta.
 
 ## Estructura
 

@@ -43,21 +43,25 @@ export const SOURCE = { label: "Bajar es código abierto", url: "https://github.
 /** Primera vez: invita a quedarse, muestra que hay otras almas y pregunta sin apurar. */
 /** Bienvenida: casi sin palabras. Lo que calma son las almas, no el texto. */
 export const WELCOME = {
-  feel: "Todos sentimos ansiedad a veces.",
-  made: "Creamos bajar para que puedas bajar un rato.",
+  feel: "A veces todo pesa un poco más.",
+  feelSoft: "Y está bien que pase.",
+  made: "Por eso existe este lugar.",
+  madeSoft: "Para bajar un rato, sin tener que hacer nada.",
   /** Lo que se puede hacer, contado con una animación cada uno. */
   scenes: [
-    { id: "apagar", name: "Apagar", line: "Acostate y relajate con un sonido suave." },
-    { id: "soltar", name: "Soltar", line: "Escribí lo que sentís y dejalo ir. No se guarda." },
-    { id: "compania", name: "Compañía", line: "Personas que están pasando lo mismo, cerca tuyo. Sin nombres." },
+    { id: "apagar", name: "Apagar", line: "Acostate. Dejá que el mar respire con vos." },
+    { id: "soltar", name: "Soltar", line: "Escribí lo que te pesa y miralo irse. Nadie lo lee." },
+    { id: "compania", name: "Compañía", line: "Otras personas sienten lo mismo, ahora. Sin nombres, solo compañía." },
   ],
   next: "Seguir",
   notAlone: "No estás solo.",
+  invite: "Guardá tu luz para volver cuando la necesites.",
   google: "Continuar con Google",
-  enter: "Entrar sin cuenta",
-  googleWhy: "Tu luz queda guardada. Nunca mostramos tu nombre.",
-  googleFailed: "No se pudo ahora. Podés guardarla después en Tu luz.",
-  skip: "Entrar directo",
+  googleWhy: "Nunca mostramos tu nombre ni tu mail.",
+  googleFailed: "No se pudo ahora. Probá de nuevo en un momento.",
+  /** solo en desarrollo, sin backend */
+  enterDev: "Entrar",
+  skip: "Saltear",
   sea: "Mar de fondo",
   help: "Hablar con alguien",
 } as const;
