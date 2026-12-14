@@ -113,6 +113,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
 
       {/* Un solo escenario: tu alma es el hilo y viaja de una escena a otra; las escenas se superponen al cambiar. */}
       <div className="stage" aria-hidden="true">
+        <SceneDefs />
         {WELCOME.scenes.map((s, i) => (
           <div key={s.id} className={"layer" + (stage === "scenes" && scene === i ? " on" : "")}>
             <SceneArt id={s.id} delay={delay} />
@@ -149,17 +150,18 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
       </div>
 
       <div className="foot">
-        {stage === "scenes" && (
-          <button className={"main ghost fade-late" + (settled ? " on" : "")} onClick={next} disabled={!settled} tabIndex={settled ? 0 : -1}>{WELCOME.next}</button>
-        )}
-        {soulsIn && (
-          <div className="invite invite-in" style={{ ["--at" as string]: `${enterAt}ms` }}>
-            <button className="main" onClick={google} disabled={leaving}>{WELCOME.google}</button>
-            {onEnter && <button className="main ghost" onClick={enter} disabled={leaving}>{WELCOME.enterDev}</button>}
+        {/* "Seguir" y Google comparten un lugar de alto fijo y se cruzan: nada de arriba salta. */}
+        <div className="foot-slot">
+          <button className={"main ghost slot-item" + (stage === "scenes" && settled ? " on" : "")} onClick={next}
+            disabled={stage !== "scenes" || !settled} tabIndex={stage === "scenes" && settled ? 0 : -1}>{WELCOME.next}</button>
+          <div className={"invite slot-item" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt}ms` }}>
+            <button className="main" onClick={google} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.google}</button>
+            {onEnter && <button className="main ghost" onClick={enter} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.enterDev}</button>}
             {googleFailed && <p className="small">{WELCOME.googleFailed}</p>}
           </div>
-        )}
-        {!soulsIn && <button className="link quiet-link" onClick={() => setStage("souls")} disabled={leaving}>{WELCOME.skip}</button>}
+        </div>
+        <button className={"link quiet-link skip" + (soulsIn ? " gone" : "")} onClick={() => setStage("souls")}
+          disabled={leaving || soulsIn} tabIndex={soulsIn ? -1 : 0}>{WELCOME.skip}</button>
         <button className="help-btn quiet-link" onClick={onHelp} disabled={leaving}>{Icon.ayuda}{WELCOME.help}</button>
       </div>
     </section>
@@ -167,12 +169,12 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
 }
 
 /**
- * Dibujos de línea fina para contar cada espacio. Las almas de acá son ilustración,
- * no personas: por eso viven dentro de la escena y nunca se cuentan.
+ * Lo que comparten las escenas, definido una sola vez en la página:
+ * el núcleo de las almas y el "lápiz" (el trazo ondula apenas y tiene grano, como grafito).
  */
-function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
+function SceneDefs() {
   return (
-    <svg className={"scene scene-" + id} viewBox="0 0 200 200">
+    <svg width="0" height="0" style={{ position: "absolute" }}>
       <defs>
         <radialGradient id="sc-core">
           <stop offset="0" stopColor="#fff" stopOpacity=".95" />
@@ -181,37 +183,69 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
           <stop offset="1" stopColor="#a9b8ff" stopOpacity="0" />
         </radialGradient>
         <filter id="sc-soft"><feGaussianBlur stdDeviation="2" /></filter>
+        <filter id="sc-pencil" x="-10%" y="-20%" width="120%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
+          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="3" result="grain" />
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.25" result="grainA" />
+          <feComposite in="wobbly" in2="grainA" operator="in" />
+        </filter>
       </defs>
+    </svg>
+  );
+}
 
+/** Un trazo de lápiz: la línea principal y un segundo trazo apenas corrido, como cuando se repasa a mano. */
+function Pencil({ d, className = "", style }: { d: string; className?: string; style?: React.CSSProperties }) {
+  return (
+    <g className={"sc-pencil " + className} style={style}>
+      <path d={d} />
+      <path d={d} className="again" transform="translate(.7 .5)" />
+    </g>
+  );
+}
+
+/**
+ * Dibujos a lápiz para contar cada espacio. Las almas de acá son ilustración,
+ * no personas: por eso viven dentro de la escena y nunca se cuentan.
+ */
+function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
+  return (
+    <svg className={"scene scene-" + id} viewBox="0 0 200 200">
       {id === "apagar" && (
         <g>
           {/* Tu alma se recuesta sobre el horizonte (es la del escenario); acá, las olas y el sonido. */}
-          <path className="sc-line" d="M30 122 H170" opacity=".35" />
-          <path className="sc-line sc-wave" d="M-20 142 q15 -7 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" />
-          <path className="sc-line sc-wave slow" d="M-20 158 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" opacity=".6" />
-          <path className="sc-line sc-sound" d="M146 78 q8 14 0 28" />
-          <path className="sc-line sc-sound late" d="M156 70 q13 22 0 44" />
+          <Pencil d="M30 122 C70 120 130 124 170 121" className="faint" />
+          <Pencil d="M-20 142 q15 -7 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" className="sc-wave" />
+          <Pencil d="M-20 158 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" className="sc-wave slow" />
+          <Pencil d="M146 78 q8 14 0 28" className="sc-sound" />
+          <Pencil d="M156 70 q13 22 0 44" className="sc-sound late" />
         </g>
       )}
 
       {id === "soltar" && (
         <g>
-          {/* Renglones que se deshacen en puntitos que suben y se van. */}
-          {[0, 1, 2].map((i) => (
-            <g key={i}>
-              <path className="sc-line sc-row" d={`M48 ${96 + i * 22} H${152 - i * 22}`} style={{ animationDelay: `${i * 1.6}s` }} />
-              {[0, 1, 2, 3, 4].map((k) => (
-                <circle key={k} className="sc-mote" cx={54 + k * (20 - i * 4)} cy={96 + i * 22} r="1.6" style={{ animationDelay: `${i * 1.6 + k * 0.2}s` }} />
-              ))}
-            </g>
-          ))}
+          {/* Frases escritas que se deshacen: sus letras se sueltan, suben y se van. */}
+          {WELCOME.released.map((phrase, i) => {
+            const y = 98 + i * 24, letters = [...phrase].map((ch, k) => ({ ch, k })).filter((l) => l.ch !== " ");
+            const picked = [0, 1, 2, 3, 4].map((n) => letters[Math.floor(((n + 0.5) / 5) * letters.length)]!);
+            return (
+              <g key={phrase}>
+                <text className="sc-row sc-words" x="44" y={y} style={{ animationDelay: `${i * 1.6}s` }}>{phrase}</text>
+                {picked.map((l, n) => (
+                  <text key={n} className="sc-letter" x={44 + l.k * 5.6} y={y}
+                    style={{ animationDelay: `${i * 1.6 + n * 0.22}s`, ["--rot" as string]: `${(n % 2 ? 1 : -1) * (8 + n * 5)}deg` }}>{l.ch}</text>
+                ))}
+              </g>
+            );
+          })}
         </g>
       )}
 
       {id === "compania" && (
         <g>
           {/* Almas lejos y cerca; un pulso viaja de una a otra. */}
-          <path className="sc-line sc-thread" d="M62 82 Q100 56 138 72" />
+          <Pencil d="M62 82 Q100 56 138 72" className="sc-thread" />
           {/* La primera es tu alma (la del escenario, que viaja hasta ahí); estas son las otras. */}
           {[[138, 72, 18], [116, 138, 20], [66, 142, 16]].map(([x, y, r], i) => (
             <circle key={i} className="sc-soul" cx={x} cy={y} r={r} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />

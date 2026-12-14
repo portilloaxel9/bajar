@@ -53,6 +53,8 @@ export const WELCOME = {
     { id: "soltar", name: "Soltar", line: "Escribí lo que te pesa y miralo irse. Nadie lo lee." },
     { id: "compania", name: "Compañía", line: "Otras personas sienten lo mismo, ahora. Sin nombres, solo compañía." },
   ],
+  /** Lo que se escribe y se suelta en la escena de Soltar (ilustración, no se guarda nada). */
+  released: ["no puedo dormir", "todo me pesa", "no paro de pensar"],
   next: "Seguir",
   notAlone: "No estás solo.",
   google: "Continuar con Google",
