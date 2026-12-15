@@ -191,7 +191,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
           <button className={"link quiet-link skip" + (soulsIn ? " gone" : "")} onClick={() => setStage("souls")}
             disabled={leaving || soulsIn} tabIndex={soulsIn ? -1 : 0}>{WELCOME.skip}</button>
           {onEnter && (
-            <button className={"link quiet-link skip slot-item" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt + 600}ms` }}
+            <button className={"main ghost enter slot-item" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt + 600}ms` }}
               onClick={enter} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.enterDev}</button>
           )}
         </div>
