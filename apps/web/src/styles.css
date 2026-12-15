@@ -193,22 +193,48 @@ textarea::placeholder { color: var(--faint); }
 .scene-stage { display: grid; place-items: center; }
 .scene { width: 100%; height: 100%; overflow: visible; }
 .sc-line { fill: none; stroke: var(--niebla); stroke-width: 1.2; stroke-linecap: round; opacity: .5; }
-.sc-soul { transform-box: fill-box; transform-origin: center; animation: scBreath 10s ease-in-out infinite; }
-@keyframes scBreath { 0% { scale: .82; opacity: .7; } 40% { scale: 1.06; opacity: 1; } 100% { scale: .82; opacity: .7; } }
+/* Las almas dibujadas respiran (tamaño) y titilan (brillo) con ritmos distintos, como la tuya. */
+.sc-soul { transform-box: fill-box; transform-origin: center; animation: scBreath 10s ease-in-out infinite, scFlick 7.7s ease-in-out infinite; }
+@keyframes scBreath { 0%, 100% { scale: .84; } 42% { scale: 1.05; } 70% { scale: .95; } }
+@keyframes scFlick { 0%, 100% { opacity: .78; } 27% { opacity: .98; } 46% { opacity: .86; } 71% { opacity: 1; } 88% { opacity: .82; } }
+.sc-drift { animation: scDrift 24s ease-in-out infinite; }
+@keyframes scDrift { 0%, 100% { translate: 0 0; } 23% { translate: 2.5px -3px; } 49% { translate: -1.5px -4.5px; } 74% { translate: -3px 1.5px; } }
+
+/* Apagar: el mar se corre y a la vez sube y baja; tu luz brilla en el agua; el sonido se abre hacia afuera. */
 .sc-wave { animation: scWave 10s linear infinite; }
 .sc-wave.slow { animation-duration: 14s; animation-direction: reverse; }
 @keyframes scWave { from { translate: 0 0; } to { translate: -60px 0; } }
-.sc-sound { stroke: var(--luz); opacity: 0; animation: scSound 7s ease-in-out infinite; }
-.sc-sound.late { animation-delay: 1.4s; }
-@keyframes scSound { 0%, 100% { opacity: 0; } 45% { opacity: .55; } }
-.sc-row { opacity: .55; animation: scRow 8s ease-in-out infinite both; }
-@keyframes scRow { 0% { opacity: 0; } 10%, 35% { opacity: .55; } 55%, 100% { opacity: 0; } }
-.sc-thread { stroke: var(--luz); opacity: .3; stroke-dasharray: 3 6; animation: scThread 8s linear infinite; }
-@keyframes scThread { to { stroke-dashoffset: -90; } }
-/* Soltar: las letras que suelta cada renglón suben y se apagan. */
-.sc-glyph { font-family: Figtree, system-ui, sans-serif; font-weight: 300; font-size: 9px; fill: #dfe3ee; opacity: 0; animation: scMote 8s ease-out infinite both; }
-@keyframes scMote { 0%, 30% { opacity: 0; translate: 0 0; } 38% { opacity: .85; } 75%, 100% { opacity: 0; translate: 4px -46px; } }
-.sc-spark { opacity: 0; }
+.sc-swell { animation: scSwell 9s ease-in-out infinite; }
+.sc-swell.late { animation-duration: 11.5s; animation-delay: -4s; }
+@keyframes scSwell { 0%, 100% { translate: 0 0; } 40% { translate: 0 -2px; } 70% { translate: 0 .8px; } }
+.sc-glint { stroke: var(--luz); opacity: .1; animation: scGlint 7s ease-in-out infinite; }
+@keyframes scGlint { 0%, 100% { opacity: .08; translate: 0 0; } 35% { opacity: .5; translate: 1px 0; } 60% { opacity: .2; translate: -1px 0; } }
+.sc-sound { stroke: var(--luz); opacity: 0; transform-box: view-box; animation: scSound 7s ease-in-out infinite; }
+.sc-sound.late { animation-duration: 8.3s; animation-delay: -3.1s; }
+@keyframes scSound { 0% { opacity: 0; translate: -3px 0; } 45% { opacity: .5; } 100% { opacity: 0; translate: 5px 0; } }
+
+/* Soltar: el renglón se escribe y se borra en el mismo sentido; sus letras suben meciéndose hasta tu luz. */
+.sc-row { opacity: .5; stroke-dasharray: 1 1; stroke-dashoffset: 0; animation: scRow 8.6s cubic-bezier(.45,.05,.4,1) infinite both; }
+@keyframes scRow {
+  0% { stroke-dashoffset: 1; opacity: .5; }
+  24%, 34% { stroke-dashoffset: 0; opacity: .5; }
+  54% { stroke-dashoffset: -1; opacity: .3; }
+  55%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+.sc-glyph { font-family: Figtree, system-ui, sans-serif; font-weight: 300; font-size: 9px; fill: #dfe3ee; opacity: 0;
+  transform-box: fill-box; transform-origin: center; animation: scMote 8.6s ease-in-out infinite both; }
+@keyframes scMote {
+  0%, 33% { opacity: 0; translate: 0 0; scale: 1; filter: blur(0); }
+  40% { opacity: .85; translate: 0 -3px; }
+  58% { opacity: .7; translate: calc(var(--tx) * .4 + var(--sx)) calc(var(--ty) * .45); }
+  76% { opacity: .35; translate: calc(var(--tx) * .8 - var(--sx) * .5) calc(var(--ty) * .82); scale: .7; filter: blur(.3px); }
+  88%, 100% { opacity: 0; translate: var(--tx) var(--ty); scale: .4; filter: blur(1px); }
+}
+
+/* Compañía: el hilo es suave y respira; la chispa y el brillo de llegada van por SMIL, a tiempo entre sí. */
+.sc-thread { stroke: var(--luz); opacity: .25; stroke-dasharray: 1 5; animation: scThread 14s linear infinite, scThreadBreath 9s ease-in-out infinite; }
+@keyframes scThread { to { stroke-dashoffset: -60; } }
+@keyframes scThreadBreath { 0%, 100% { opacity: .18; } 50% { opacity: .34; } }
 
 
 /* Bienvenida: transiciones orgánicas.
@@ -256,8 +282,9 @@ textarea::placeholder { color: var(--faint); }
 .sc-sound.late { animation-duration: 8.3s; }
 /* Con movimiento reducido nada se desplaza, pero la luz de las almas sigue latiendo apenas (solo brillo). */
 @media (prefers-reduced-motion: reduce) {
-  .sc-row { opacity: .55; }
-  .sc-glyph, .sc-spark { display: none; }
+  .sc-row { opacity: .5; }
+  .sc-sound { opacity: .35; }
+  .sc-glyph, .sc-smil { display: none; }
   .soul i, .peer i, .sky i, .sc-soul { animation: glow 9s ease-in-out infinite !important; }
 }
 @keyframes glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
