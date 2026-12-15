@@ -1,4 +1,6 @@
 /** Sonidos generados en el momento: sin archivos, sin red. Siempre entran despacio. */
+import { rainChannels } from "./rain";
+
 export type Sound = "lluvia" | "mar" | "marron" | "silencio";
 
 export class Ambience {
@@ -8,6 +10,7 @@ export class Ambience {
   private lfo: OscillatorNode | null = null;
   private volume = 0.35;
   private fadeTimer: number | undefined;
+  private rain: AudioBuffer | null = null;
 
   private ensure() {
     if (!this.ctx) {
@@ -19,7 +22,7 @@ export class Ambience {
     return { ctx: this.ctx, gain: this.gain! };
   }
 
-  private noise(ctx: AudioContext, kind: "white" | "brown") {
+  private noise(ctx: AudioContext, kind: "brown") {
     const len = ctx.sampleRate * 6;
     const buf = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) {
@@ -27,11 +30,21 @@ export class Ambience {
       let last = 0;
       for (let i = 0; i < len; i++) {
         const w = Math.random() * 2 - 1;
-        if (kind === "white") d[i] = w * 0.35;
-        else { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+        last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2;
       }
     }
     return buf;
+  }
+
+  /** La lluvia se arma una sola vez: colchón lejano y gotas cercanas. */
+  private rainBuffer(ctx: AudioContext) {
+    if (!this.rain) {
+      const [l, r] = rainChannels(ctx.sampleRate);
+      this.rain = ctx.createBuffer(2, l.length, ctx.sampleRate);
+      this.rain.copyToChannel(l, 0);
+      this.rain.copyToChannel(r, 1);
+    }
+    return this.rain;
   }
 
   stop() {
@@ -53,15 +66,10 @@ export class Ambience {
     gain.gain.linearRampToValueAtTime(this.volume, ctx.currentTime + 3);
 
     const src = ctx.createBufferSource();
-    src.buffer = this.noise(ctx, sound === "lluvia" ? "white" : "brown");
+    src.buffer = sound === "lluvia" ? this.rainBuffer(ctx) : this.noise(ctx, "brown");
     src.loop = true;
     let node: AudioNode = src;
 
-    if (sound === "lluvia") {
-      const f = ctx.createBiquadFilter();
-      f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.4;
-      node.connect(f); node = f;
-    }
     if (sound === "mar") {
       const swell = ctx.createGain(); swell.gain.value = 0.55;
       const lfo = ctx.createOscillator(); lfo.frequency.value = 0.09;
@@ -85,7 +93,7 @@ export class Ambience {
   }
 
   /** Apagado gradual al terminar una sesión. */
-  fadeOut(seconds = 8) {
+  fadeOut(seconds = 30) {
     if (!this.ctx || !this.gain) return;
     const g = this.gain.gain, t = this.ctx.currentTime;
     g.cancelScheduledValues(t);

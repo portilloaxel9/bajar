@@ -39,7 +39,7 @@ export function Apagar({ onBack, lit, peers }: { onBack: () => void; lit: boolea
   useEffect(() => {
     if (!running || !minutes) return;
     const t = setTimeout(() => {
-      ambience.fadeOut(8);
+      ambience.fadeOut(30);
       setSound(null);
       setQuiet(false);
       setCue(SESSION_END);
@@ -79,7 +79,7 @@ export function Apagar({ onBack, lit, peers }: { onBack: () => void; lit: boolea
       </div>
       <div className="ctrl under">
         <select aria-label="Duración" value={minutes} onChange={(e) => setMinutes(+e.target.value)}>
-          <option value={1}>1 min</option><option value={5}>5 min</option><option value={20}>20 min</option><option value={0}>Sin fin</option>
+          <option value={10}>10 min</option><option value={20}>20 min</option><option value={30}>30 min</option><option value={60}>1 hora</option><option value={0}>Sin fin</option>
         </select>
         <input className="vol" type="range" min={0} max={1} step={0.01} value={volume} aria-label="Volumen"
           onChange={(e) => { setVolume(+e.target.value); ambience.setVolume(+e.target.value); }} />
