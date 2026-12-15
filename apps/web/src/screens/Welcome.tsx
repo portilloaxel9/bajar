@@ -183,12 +183,18 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
             disabled={stage !== "scenes" || !settled} tabIndex={stage === "scenes" && settled ? 0 : -1}>{WELCOME.next}</button>
           <div className={"invite slot-item" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt}ms` }}>
             <button className="main" onClick={google} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.google}</button>
-            {onEnter && <button className="main ghost" onClick={enter} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.enterDev}</button>}
             {googleFailed && <p className="small">{WELCOME.googleFailed}</p>}
           </div>
         </div>
-        <button className={"link quiet-link skip" + (soulsIn ? " gone" : "")} onClick={() => setStage("souls")}
-          disabled={leaving || soulsIn} tabIndex={soulsIn ? -1 : 0}>{WELCOME.skip}</button>
+        {/* "Saltear" y "Entrar sin cuenta" se cruzan en el mismo lugar. */}
+        <div className="skip-slot">
+          <button className={"link quiet-link skip" + (soulsIn ? " gone" : "")} onClick={() => setStage("souls")}
+            disabled={leaving || soulsIn} tabIndex={soulsIn ? -1 : 0}>{WELCOME.skip}</button>
+          {onEnter && (
+            <button className={"link quiet-link skip slot-item" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt + 600}ms` }}
+              onClick={enter} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.enterDev}</button>
+          )}
+        </div>
         <button className="help-btn quiet-link" onClick={onHelp} disabled={leaving}>{Icon.ayuda}{WELCOME.help}</button>
       </div>
     </section>
@@ -229,8 +235,8 @@ function SceneDefs() {
 /** Una ola larga: el período es de 60, así que al correrse 60 vuelve a empezar sin que se note. */
 const wave = (y: number, h: number) => `M-80 ${y} q15 -${h} 30 0` + " t30 0".repeat(13);
 const THREAD = "M62 82 Q100 56 138 72";
-/** Las letras sueltas de cada renglón (lo escrito que se va). */
-const GLYPHS = ["nopar", "nopue", "todom"];
+/** Separación fija entre letras de Soltar: aire suficiente para que cada letra viaje sola y la frase se siga leyendo. */
+const ADV = 5.6;
 /** Dónde está tu alma en Soltar (arriba a la derecha): hacia ahí suben las letras. */
 const LIGHT = { x: 150, y: 46 };
 /** Las otras almas de Compañía: lugar, tamaño y ritmo propio de cada una. */
@@ -266,20 +272,25 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
 
       {id === "soltar" && (
         <g>
-          {/* Cada renglón se escribe, se borra y suelta sus letras, que suben meciéndose hasta tu luz y se apagan ahí. */}
-          {[0, 1, 2].map((i) => {
-            const dur = `${8.6 + i * 1.7}s`, start = -i * 2.9, y = 96 + i * 22;
+          {/* Cada frase se escribe letra por letra, se queda un momento para leerse y después
+              sus letras se sueltan en el mismo orden y suben meciéndose hasta tu luz.
+              Cada letra va en su propio lugar fijo, así nada se superpone. */}
+          {WELCOME.released.map((phrase, i) => {
+            // Mismo ritmo para las tres y en cascada (de arriba hacia abajo): las letras que suben nunca cruzan una frase que se está leyendo.
+            const dur = 15, start = 1.2 + i * 1.7, y = 104 + i * 24;
+            const x0 = 96 - ((phrase.length - 1) * ADV) / 2;
             return (
-              <g key={i}>
-                <path className="sc-line sc-row" pathLength={1} d={`M48 ${y} H${152 - i * 22}`} style={{ animationDuration: dur, animationDelay: `${start}s` }} />
-                {[...GLYPHS[i]!].map((ch, k) => {
-                  const x = 54 + k * (20 - i * 4);
+              <g key={phrase} style={{ ["--dur" as string]: `${dur}s` }}>
+                {[...phrase].map((ch, k) => {
+                  if (ch === " ") return null;
+                  const x = x0 + k * ADV;
                   return (
-                    <text key={k} className="sc-glyph" x={x} y={y + 3} textAnchor="middle"
+                    <text key={k} className="sc-glyph" x={x.toFixed(1)} y={y} textAnchor="middle"
                       style={{
-                        animationDuration: dur, animationDelay: `${start + k * 0.22}s`,
-                        ["--tx" as string]: `${((LIGHT.x - x) * 0.9).toFixed(1)}px`, ["--ty" as string]: `${((LIGHT.y - y) * 0.9).toFixed(1)}px`,
-                        ["--sx" as string]: `${(k % 2 ? 1 : -1) * (3 + k)}px`,
+                        animationDelay: `${(start + k * 0.14).toFixed(2)}s`,
+                        // Suben hacia tu luz pero cada una por su lado, abiertas en abanico: no se amontonan.
+                        ["--tx" as string]: `${((LIGHT.x - x) * 0.5 + (k - phrase.length / 2) * 1.6).toFixed(1)}px`, ["--ty" as string]: `${((LIGHT.y - y) * 0.7 - (k % 3) * 4).toFixed(1)}px`,
+                        ["--sx" as string]: `${(k % 2 ? 1 : -1) * (2 + (k % 4))}px`,
                       }}>{ch}</text>
                   );
                 })}
