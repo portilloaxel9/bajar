@@ -3,7 +3,7 @@ import { AFTER_RELEASE, LOOK_QUESTIONS, UI } from "@bajar/core";
 import { Header, Icon } from "../components/ui";
 
 /** Todo vive en memoria del componente: nada se guarda ni se envía. */
-export function Soltar({ onBack }: { onBack: () => void }) {
+export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => void }) {
   const [text, setText] = useState("");
   const [answers, setAnswers] = useState(["", "", ""]);
   const [look, setLook] = useState(false);
@@ -57,7 +57,7 @@ export function Soltar({ onBack }: { onBack: () => void }) {
 
   return (
     <section className="view soltar" ref={view}>
-      <Header title={UI.soltar.title} subtitle={UI.soltar.sub} onBack={onBack} />
+      <Header title={UI.soltar.title} subtitle={UI.soltar.sub} onBack={onBack} onHelp={onHelp} />
       <div className="write">
         <div className="box">
           {releasing === null ? (

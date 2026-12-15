@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export function Soul({ variant, breathing, dim, lit, delay }: {
   variant?: "home"; breathing?: boolean; dim?: boolean; lit?: boolean; delay?: string;
@@ -13,16 +13,21 @@ export function Soul({ variant, breathing, dim, lit, delay }: {
   );
 }
 
-export function Header({ title, subtitle, onBack, quietable = true }: {
-  title: string; subtitle: string; onBack: () => void; quietable?: boolean;
+export function Header({ title, subtitle, onBack, onHelp }: {
+  title: string; subtitle: string; onBack: () => void;
+  /** Ayuda a un toque desde cualquier espacio, sin tener que volver a Inicio. */
+  onHelp?: () => void;
 }) {
+  // Al entrar a una pantalla, el foco va a su título: así el lector de pantalla anuncia dónde estás.
+  const h1 = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { h1.current?.focus({ preventScroll: true }); }, []);
   return (
-    <header className={quietable ? "head" : "head"}>
+    <header className="head">
       <button className="back" onClick={onBack} aria-label="Volver">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c3c8d6" strokeWidth="1.6"><path d="m15 5-7 7 7 7" /></svg>
       </button>
-      <div><h1>{title}</h1><p>{subtitle}</p></div>
-      <span />
+      <div><h1 ref={h1} tabIndex={-1}>{title}</h1><p>{subtitle}</p></div>
+      {onHelp ? <button className="back help-top" onClick={onHelp} aria-label="Hablar con alguien">{Icon.ayuda}</button> : <span />}
     </header>
   );
 }

@@ -69,10 +69,28 @@ export function App() {
     } else toast(UI.compania.accompanied);
     try { navigator.vibrate?.(40); } catch { /* sin vibración */ }
   };
-  c.on.onNote = (n) => { toast("Te llegó una nota de alguien"); setScreen("compania"); setTimeout(() => setIncoming(n), 400); };
+  c.on.onNote = (n) => { toast("Te llegó una nota de alguien"); if (screen !== "compania") go("compania"); setTimeout(() => setIncoming(n), 400); };
 
-  const go = (s: Screen) => { setScreen(s); window.scrollTo(0, 0); };
-  const home = () => go("home");
+  // Cada pantalla queda en el historial: el Atrás del celular vuelve, en vez de cerrar bajar.
+  const go = (s: Screen) => {
+    if (s === "home") return back();
+    history.pushState({ bajar: s }, "");
+    setScreen(s); window.scrollTo(0, 0);
+  };
+  const back = () => {
+    if (history.state?.bajar) history.back();
+    else { setScreen("home"); window.scrollTo(0, 0); }
+  };
+  const home = back;
+  const help = () => go("ayuda");
+  useEffect(() => {
+    const pop = (e: PopStateEvent) => { setScreen((e.state?.bajar as Screen | undefined) ?? "home"); window.scrollTo(0, 0); };
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
+  useEffect(() => {
+    document.title = screen === "home" ? "bajar" : `${UI[screen].title} · bajar`;
+  }, [screen]);
 
   // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
   if (!session.ready) return <main className="app" />;
@@ -92,9 +110,9 @@ export function App() {
   return (
     <main className="app">
       {screen === "home" && <Home go={go} lit={lit} />}
-      {screen === "apagar" && <Apagar onBack={home} lit={lit} peers={c.seeds.length} />}
-      {screen === "soltar" && <Soltar onBack={home} />}
-      {screen === "compania" && <Compania onBack={home} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack} />}
+      {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} />}
+      {screen === "soltar" && <Soltar onBack={home} onHelp={help} />}
+      {screen === "compania" && <Compania onBack={home} onHelp={help} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack} />}
       {screen === "ayuda" && <Ayuda onBack={home} />}
       {screen === "cuenta" && <Cuenta onBack={home} session={session} />}
       <Toast text={toastText} action={toastAction} />

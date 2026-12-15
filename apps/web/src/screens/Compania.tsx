@@ -5,8 +5,8 @@ import type { useCompania, Note } from "../lib/useCompania";
 
 type C = ReturnType<typeof useCompania>;
 
-export function Compania({ onBack, c, toast, isModerator, litSelf, incoming, caller, onGiveBack }: {
-  onBack: () => void; c: C; toast: (t: string) => void; isModerator: boolean; litSelf: boolean; incoming: Note | null;
+export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incoming, caller, onGiveBack }: {
+  onBack: () => void; onHelp: () => void; c: C; toast: (t: string) => void; isModerator: boolean; litSelf: boolean; incoming: Note | null;
   /** La luz de quien te acaba de acompañar: tocarla le devuelve la luz. */
   caller: number | null; onGiveBack: (to: number) => void;
 }) {
@@ -66,7 +66,7 @@ export function Compania({ onBack, c, toast, isModerator, litSelf, incoming, cal
 
   return (
     <section className="view">
-      <Header title={UI.compania.title} subtitle={UI.compania.sub} onBack={onBack} />
+      <Header title={UI.compania.title} subtitle={UI.compania.sub} onBack={onBack} onHelp={onHelp} />
       <div className="sky">
         {lights.map((l) => (
           <button key={l.seed}

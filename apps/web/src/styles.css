@@ -6,8 +6,8 @@
   --profundidad: #252b3b;
   --luz: #a9b8ff;
   --niebla: #c3c8d6;
-  --dim: #7a8093;
-  --faint: #4a5064;
+  --dim: #8d93a6;
+  --faint: #7a8093;
   --core: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(228,233,255,.8) 18%, rgba(180,193,255,.45) 45%, rgba(169,184,255,.12) 72%, rgba(169,184,255,0) 100%);
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -50,7 +50,9 @@ svg { display: block; }
 .head h1 { margin: 0; font-weight: 400; font-size: 20px; color: #dfe3ee; }
 .head p { margin: 2px 0 0; font-size: 14px; color: var(--dim); text-wrap: balance; }
 .back { width: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
-.quiet .head, .quiet .ctrl { opacity: .04; }
+.quiet .ctrl, .quiet .head > div { opacity: .04; }
+/* La salida y la Ayuda nunca desaparecen del todo. */
+.quiet .head .back { opacity: .35; transition: opacity 1.2s; }
 .small { font-size: 13px; color: var(--faint); text-align: center; margin: 0; }
 .pres { font-size: 14px; color: var(--dim); text-align: center; min-height: 1.5em; margin: 0; }
 .ctrl { transition: opacity 1.2s; }
@@ -89,7 +91,7 @@ svg { display: block; }
 .sounds button[aria-pressed="true"] { border-color: var(--luz); background: #171c2e; }
 .under { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
 select { appearance: none; padding: 0 36px 0 20px; background: var(--refugio) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c3c8d6' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
-.vol { width: 120px; accent-color: var(--luz); }
+.vol { width: 140px; height: 44px; accent-color: var(--luz); cursor: pointer; } /* zona táctil de 44 px */
 .hint { font-size: 13px; color: var(--faint); text-align: center; max-width: 340px; margin: 0; }
 
 /* soltar */
@@ -309,3 +311,22 @@ textarea::placeholder { color: var(--faint); }
 .main.hold:disabled { opacity: .45; }
 .hold-hint { margin-top: -6px; }
 @media (prefers-reduced-motion: reduce) { .soltar .write .box { transform: none; filter: none; } }
+
+/* ---- Foco y campos ---- */
+/* Los campos de texto no llevan su propio contorno: se ilumina la caja que los contiene,
+   con un borde suave que sigue la curva, en vez de un rectángulo duro adentro. */
+textarea:focus, textarea:focus-visible { outline: none; }
+textarea { caret-color: var(--luz); }
+.box, .leave { transition: border-color .6s, box-shadow .6s; }
+.box:focus-within, .leave:focus-within { border-color: rgba(169, 184, 255, .38); box-shadow: 0 0 28px -14px var(--luz); }
+/* En las preguntas, cada respuesta tiene su línea, que se enciende apenas al escribir. */
+.look textarea { border-bottom: 1px solid var(--profundidad); border-radius: 0; transition: border-color .6s; }
+.look textarea:focus { border-bottom-color: rgba(169, 184, 255, .5); }
+.look:focus-within { border-color: var(--profundidad); box-shadow: none; }
+/* Controles sin regla propia: el mismo anillo de luz que los botones. */
+input[type="range"]:focus-visible { outline: 2px solid var(--luz); outline-offset: 2px; border-radius: 999px; }
+a:focus-visible { outline: 2px solid var(--luz); outline-offset: 3px; border-radius: 6px; }
+/* El título recibe el foco al entrar (para el lector de pantalla), sin dibujar nada. */
+h1[tabindex="-1"]:focus { outline: none; }
+.logo-h { margin: 0; line-height: 0; font-size: inherit; }
+.help-top { color: var(--luz); }

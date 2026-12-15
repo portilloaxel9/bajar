@@ -25,7 +25,7 @@ function remember(v: { sound: Sound; minutes: number }) {
   try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* sin guardado: no pasa nada */ }
 }
 
-export function Apagar({ onBack, lit, peers }: { onBack: () => void; lit: boolean; peers: number }) {
+export function Apagar({ onBack, onHelp, lit, peers }: { onBack: () => void; onHelp: () => void; lit: boolean; peers: number }) {
   const ambience = useRef(new Ambience()).current;
   const [mode, setMode] = useState<"respirar" | "anclar">("respirar");
   const last = useRef(remembered()).current;
@@ -81,7 +81,7 @@ export function Apagar({ onBack, lit, peers }: { onBack: () => void; lit: boolea
 
   return (
     <section className={"view" + (quiet ? " quiet" : "")}>
-      <Header title={UI.apagar.title} subtitle={UI.apagar.sub} onBack={onBack} />
+      <Header title={UI.apagar.title} subtitle={UI.apagar.sub} onBack={onBack} onHelp={onHelp} />
       <Soul breathing={running && mode === "respirar"} dim={mode === "anclar"} lit={lit} delay={delay} />
       {running || cue ? <div className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div> : null}
       {!running && <button className="main start" onClick={() => pick(chosen)}>{Icon[chosen]}{UI.apagar.start}</button>}
