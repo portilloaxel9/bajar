@@ -5,8 +5,10 @@ import type { useCompania, Note } from "../lib/useCompania";
 
 type C = ReturnType<typeof useCompania>;
 
-export function Compania({ onBack, c, toast, isModerator, litSelf, incoming }: {
+export function Compania({ onBack, c, toast, isModerator, litSelf, incoming, caller, onGiveBack }: {
   onBack: () => void; c: C; toast: (t: string) => void; isModerator: boolean; litSelf: boolean; incoming: Note | null;
+  /** La luz de quien te acaba de acompañar: tocarla le devuelve la luz. */
+  caller: number | null; onGiveBack: (to: number) => void;
 }) {
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState<Note | null>(null);
@@ -53,6 +55,7 @@ export function Compania({ onBack, c, toast, isModerator, litSelf, incoming }: {
     if (seed === c.mySeed) return toast("Esta es tu luz");
     if (Date.now() - lastSent.current < 4000) return toast("Ya le llegó tu compañía");
     lastSent.current = Date.now();
+    if (seed === caller) { setLit(seed); setTimeout(() => setLit(null), 2200); return onGiveBack(seed); }
     c.sendPulse(seed);
     setLit(seed); setTimeout(() => setLit(null), 2200);
     toast("Le mandaste compañía a alguien");
@@ -67,9 +70,9 @@ export function Compania({ onBack, c, toast, isModerator, litSelf, incoming }: {
       <div className="sky">
         {lights.map((l) => (
           <button key={l.seed}
-            className={[l.isMe && "me", (lit === l.seed || (l.isMe && litSelf)) && "lit"].filter(Boolean).join(" ")}
+            className={[l.isMe && "me", (lit === l.seed || l.seed === caller || (l.isMe && litSelf)) && "lit"].filter(Boolean).join(" ")}
             style={{ left: `${6 + l.x * 86}%`, top: `${8 + l.y * 78}%`, ["--d" as string]: `${l.wanderSeconds.toFixed(1)}s`, ["--o" as string]: `${l.wanderOffset.toFixed(1)}s`, ["--r" as string]: l.reverse ? "reverse" : "normal" }}
-            aria-label={l.isMe ? "Tu luz" : "Acompañar esta luz"} onClick={() => tap(l.seed)}>
+            aria-label={l.isMe ? "Tu luz" : l.seed === caller ? UI.compania.giveBack : "Acompañar esta luz"} onClick={() => tap(l.seed)}>
             <i style={{ animationDelay: delay }} />
           </button>
         ))}

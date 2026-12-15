@@ -10,13 +10,30 @@ const SOUNDS: { id: Sound; label: string }[] = [
   { id: "silencio", label: "Silencio" },
 ];
 
+/** Lo último que elegiste queda en este dispositivo, para empezar con un toque la próxima vez. */
+const KEY = "bajar.apagar";
+function remembered(): { sound: Sound; minutes: number } {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    return {
+      sound: SOUNDS.some((s) => s.id === v.sound) ? v.sound : "mar",
+      minutes: [0, 10, 20, 30, 60].includes(v.minutes) ? v.minutes : 0,
+    };
+  } catch { return { sound: "mar", minutes: 0 }; }
+}
+function remember(v: { sound: Sound; minutes: number }) {
+  try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* sin guardado: no pasa nada */ }
+}
+
 export function Apagar({ onBack, lit, peers }: { onBack: () => void; lit: boolean; peers: number }) {
   const ambience = useRef(new Ambience()).current;
   const [mode, setMode] = useState<"respirar" | "anclar">("respirar");
+  const last = useRef(remembered()).current;
   const [sound, setSound] = useState<Sound | null>(null);
-  const [minutes, setMinutes] = useState(0);
+  const [chosen, setChosen] = useState<Sound>(last.sound);
+  const [minutes, setMinutes] = useState(last.minutes);
   const [volume, setVolume] = useState(0.35);
-  const [cue, setCue] = useState("Elegí un sonido para empezar");
+  const [cue, setCue] = useState("");
   const [quiet, setQuiet] = useState(false);
   const [delay, setDelay] = useState("0s");
   const running = sound !== null;
@@ -59,13 +76,15 @@ export function Apagar({ onBack, lit, peers }: { onBack: () => void; lit: boolea
 
   useEffect(() => () => ambience.stop(), [ambience]);
 
-  const pick = (s: Sound) => { ambience.play(s); setSound(s); };
+  const pick = (s: Sound) => { ambience.play(s); setSound(s); setChosen(s); remember({ sound: s, minutes }); };
+  const pickMinutes = (m: number) => { setMinutes(m); remember({ sound: chosen, minutes: m }); };
 
   return (
     <section className={"view" + (quiet ? " quiet" : "")}>
       <Header title={UI.apagar.title} subtitle={UI.apagar.sub} onBack={onBack} />
       <Soul breathing={running && mode === "respirar"} dim={mode === "anclar"} lit={lit} delay={delay} />
-      <div className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div>
+      {running || cue ? <div className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div> : null}
+      {!running && <button className="main start" onClick={() => pick(chosen)}>{Icon[chosen]}{UI.apagar.start}</button>}
       <p className="pres ctrl">{breathingWithLabel(peers)}</p>
       <div className="ctrl modes">
         {(["respirar", "anclar"] as const).map((m) => (
@@ -74,11 +93,11 @@ export function Apagar({ onBack, lit, peers }: { onBack: () => void; lit: boolea
       </div>
       <div className="ctrl sounds">
         {SOUNDS.map((s) => (
-          <button key={s.id} aria-pressed={sound === s.id} onClick={() => pick(s.id)}>{Icon[s.id]}{s.label}</button>
+          <button key={s.id} aria-pressed={(sound ?? chosen) === s.id} onClick={() => pick(s.id)}>{Icon[s.id]}{s.label}</button>
         ))}
       </div>
       <div className="ctrl under">
-        <select aria-label="Duración" value={minutes} onChange={(e) => setMinutes(+e.target.value)}>
+        <select aria-label="Duración" value={minutes} onChange={(e) => pickMinutes(+e.target.value)}>
           <option value={10}>10 min</option><option value={20}>20 min</option><option value={30}>30 min</option><option value={60}>1 hora</option><option value={0}>Sin fin</option>
         </select>
         <input className="vol" type="range" min={0} max={1} step={0.01} value={volume} aria-label="Volumen"

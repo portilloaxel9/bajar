@@ -27,8 +27,15 @@ export function Header({ title, subtitle, onBack, quietable = true }: {
   );
 }
 
-export function Toast({ text }: { text: string | null }) {
-  return <div className={"toast" + (text ? " show" : "")} role="status">{text}</div>;
+export type ToastAction = { label: string; onClick: () => void };
+
+export function Toast({ text, action }: { text: string | null; action?: ToastAction | null }) {
+  return (
+    <div className={"toast" + (text ? " show" : "") + (text && action ? " act" : "")} role="status">
+      {text}
+      {text && action && <button onClick={action.onClick}>{action.label}</button>}
+    </div>
+  );
 }
 
 const s = { fill: "none", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round" as const };

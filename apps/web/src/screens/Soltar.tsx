@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AFTER_RELEASE, LOOK_QUESTIONS, UI } from "@bajar/core";
 import { Header, Icon } from "../components/ui";
 
@@ -10,6 +10,8 @@ export function Soltar({ onBack }: { onBack: () => void }) {
   const [releasing, setReleasing] = useState<string | null>(null);
   const [after, setAfter] = useState("");
   const out = useRef<HTMLDivElement>(null);
+  const view = useRef<HTMLElement>(null);
+  const hold = useRef<{ start: number; raf: number } | null>(null);
 
   const release = () => {
     const all = [text, ...answers].map((t) => t.trim()).filter(Boolean).join("\n\n");
@@ -30,13 +32,36 @@ export function Soltar({ onBack }: { onBack: () => void }) {
     }, 6000);
   };
 
+  // Soltar es un gesto: se mantiene apretado (~1 s) y lo escrito se va levantando.
+  // Tirar lo escrito, y no solo tocar un botón, es lo que ayuda a soltarlo.
+  const HOLD_MS = 1100;
+  const setHold = (p: number) => view.current?.style.setProperty("--hold", p.toFixed(3));
+  const stopHold = () => { if (hold.current) cancelAnimationFrame(hold.current.raf); hold.current = null; };
+  const startHold = () => {
+    if (releasing !== null || !hasText) return;
+    stopHold();
+    const h = { start: performance.now(), raf: 0 };
+    hold.current = h;
+    const step = (t: number) => {
+      const p = Math.min(1, (t - h.start) / HOLD_MS);
+      setHold(p);
+      if (p >= 1) { stopHold(); setHold(0); try { navigator.vibrate?.(20); } catch { /* sin vibración */ } release(); return; }
+      h.raf = requestAnimationFrame(step);
+    };
+    h.raf = requestAnimationFrame(step);
+  };
+  const endHold = () => { if (!hold.current) return; stopHold(); setHold(0); };
+  useEffect(() => stopHold, []);
+  const hasText = [text, ...answers].some((t) => t.trim());
+  const noAssist = { spellCheck: false, autoCorrect: "off", autoCapitalize: "sentences", autoComplete: "off" } as const;
+
   return (
-    <section className="view">
+    <section className="view soltar" ref={view}>
       <Header title={UI.soltar.title} subtitle={UI.soltar.sub} onBack={onBack} />
       <div className="write">
         <div className="box">
           {releasing === null ? (
-            <textarea className="main-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={UI.soltar.placeholder} />
+            <textarea className="main-text" {...noAssist} value={text} onChange={(e) => setText(e.target.value)} placeholder={UI.soltar.placeholder} />
           ) : (
             <div className="out" ref={out} aria-hidden="true">
               {[...releasing].map((ch, i) => (ch === "\n" ? <br key={i} /> : <span key={i}>{ch === " " ? " " : ch}</span>))}
@@ -50,12 +75,19 @@ export function Soltar({ onBack }: { onBack: () => void }) {
           <div className="look box">
             {LOOK_QUESTIONS.map((q, i) => (
               <label key={q}>{q}
-                <textarea rows={2} value={answers[i]} onChange={(e) => setAnswers(answers.map((a, j) => (j === i ? e.target.value : a)))} />
+                <textarea rows={2} {...noAssist} value={answers[i]} onChange={(e) => setAnswers(answers.map((a, j) => (j === i ? e.target.value : a)))} />
               </label>
             ))}
           </div>
         )}
-        <button className="main" onClick={release} disabled={releasing !== null}>{Icon.chispa}Soltar</button>
+        <button className="main hold" disabled={releasing !== null || !hasText} aria-describedby="hold-hint"
+          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); startHold(); }}
+          onPointerUp={endHold} onPointerCancel={endHold} onLostPointerCapture={endHold}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={(e) => { if (e.detail === 0) release(); /* con teclado, alcanza con Enter */ }}>
+          {Icon.chispa}Soltar
+        </button>
+        {releasing === null && hasText && <p className="small hold-hint" id="hold-hint">{UI.soltar.hold}</p>}
         <p className="after">{after}</p>
         <p className="small">{UI.soltar.privacy}</p>
       </div>

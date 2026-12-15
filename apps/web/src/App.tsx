@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Toast } from "./components/ui";
+import { UI } from "@bajar/core";
+import { Toast, type ToastAction } from "./components/ui";
 import { accountRequired, useSession } from "./lib/session";
 import { checkModerator, useCompania, type Note } from "./lib/useCompania";
 import { Welcome } from "./screens/Welcome";
@@ -28,6 +29,9 @@ export function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [isModerator, setModerator] = useState(false);
   const [toastText, setToastText] = useState<string | null>(null);
+  const [toastAction, setToastAction] = useState<ToastAction | null>(null);
+  const [caller, setCaller] = useState<number | null>(null);
+  const callerTimer = useRef<number>();
   const [lit, setLit] = useState(false);
   const [incoming, setIncoming] = useState<Note | null>(null);
   const toastTimer = useRef<number>();
@@ -36,18 +40,33 @@ export function App() {
 
   useEffect(() => { void checkModerator(session.userId).then(setModerator); }, [session.userId]);
 
-  const toast = (t: string) => {
+  const toast = (t: string, action: ToastAction | null = null) => {
     setToastText(t);
+    setToastAction(action);
     window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToastText(null), 3800);
+    toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, action ? 8000 : 3800);
+  };
+
+  /** Devolver la luz a quien te acompañó: un solo toque, sin saber quién es. */
+  const giveBack = (to: number) => {
+    c.sendPulse(to, true);
+    setCaller(null);
+    toast(UI.compania.givenBack);
   };
 
   // Alguien te acompaña, o te llega una nota que viajó hasta vos.
-  c.on.onPulse = () => {
+  c.on.onPulse = (from, back) => {
     if (Date.now() - lastPulse.current < 3000) return;
     lastPulse.current = Date.now();
     setLit(true); setTimeout(() => setLit(false), 2500);
-    toast("Alguien te está acompañando");
+    if (back) toast(UI.compania.returned);
+    else if (from !== null) {
+      // Su luz queda encendida un rato en Compañía, para devolvérsela también desde ahí.
+      setCaller(from);
+      window.clearTimeout(callerTimer.current);
+      callerTimer.current = window.setTimeout(() => setCaller(null), 8000);
+      toast(UI.compania.accompanied, { label: UI.compania.giveBack, onClick: () => giveBack(from) });
+    } else toast(UI.compania.accompanied);
     try { navigator.vibrate?.(40); } catch { /* sin vibración */ }
   };
   c.on.onNote = (n) => { toast("Te llegó una nota de alguien"); setScreen("compania"); setTimeout(() => setIncoming(n), 400); };
@@ -75,10 +94,10 @@ export function App() {
       {screen === "home" && <Home go={go} lit={lit} />}
       {screen === "apagar" && <Apagar onBack={home} lit={lit} peers={c.seeds.length} />}
       {screen === "soltar" && <Soltar onBack={home} />}
-      {screen === "compania" && <Compania onBack={home} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} />}
+      {screen === "compania" && <Compania onBack={home} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack} />}
       {screen === "ayuda" && <Ayuda onBack={home} />}
       {screen === "cuenta" && <Cuenta onBack={home} session={session} />}
-      <Toast text={toastText} />
+      <Toast text={toastText} action={toastAction} />
     </main>
   );
 }

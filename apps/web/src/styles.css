@@ -144,6 +144,9 @@ textarea::placeholder { color: var(--faint); }
 /* toast */
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 999px; padding: 10px 20px; font-size: 14px; color: #dfe3ee; opacity: 0; pointer-events: none; transition: opacity .8s, transform .8s; z-index: 9; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* Con acción (Devolver la luz): se puede tocar y el botón va al lado del texto. */
+.toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; }
+.toast.act button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--profundidad); background: transparent; color: #a9b8ff; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
 
 /* bienvenida */
 .intro-text { text-align: center; display: grid; gap: 6px; }
@@ -297,3 +300,12 @@ textarea::placeholder { color: var(--faint); }
 
 /* Las tres escenas ocupan el mismo lugar, sin bordes dibujados. */
 .stage-art { position: absolute; inset: 0; }
+
+/* Soltar: mientras se mantiene apretado, lo escrito se levanta y se aclara. */
+.soltar { --hold: 0; }
+.soltar .write .box { transform: translateY(calc(var(--hold) * -18px)); opacity: calc(1 - var(--hold) * .45); filter: blur(calc(var(--hold) * 1.5px)); }
+.main.hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  background: linear-gradient(90deg, rgba(169, 184, 255, .22) calc(var(--hold) * 100%), transparent 0) var(--refugio); }
+.main.hold:disabled { opacity: .45; }
+.hold-hint { margin-top: -6px; }
+@media (prefers-reduced-motion: reduce) { .soltar .write .box { transform: none; filter: none; } }

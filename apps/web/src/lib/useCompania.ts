@@ -22,7 +22,7 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   const [reports, setReports] = useState<Report[]>([]);
   const [live, setLive] = useState(false);
   const channel = useRef<RealtimeChannel | null>(null);
-  const handlers = useRef<{ onPulse?: () => void; onNote?: (n: Note) => void }>({});
+  const handlers = useRef<{ onPulse?: (from: number | null, back: boolean) => void; onNote?: (n: Note) => void }>({});
 
   // Solo quien entró aparece como luz. Antes de entrar (en la Bienvenida) solo se mira.
   const userRef = useRef(userId);
@@ -39,7 +39,10 @@ export function useCompania(userId: string | null, isModerator: boolean) {
       setSeeds(all.length ? all : [mySeed]);
     });
     ch.on("broadcast", { event: "pulse" }, ({ payload }) => {
-      if (payload && typeof payload.to === "number" && payload.to === mySeed) handlers.current.onPulse?.();
+      if (!payload || typeof payload.to !== "number" || payload.to !== mySeed) return;
+      // Quien acompaña viaja solo como semilla: así se le puede devolver la luz, sin saber quién es.
+      const from = typeof payload.from === "number" && payload.from !== mySeed ? payload.from : null;
+      handlers.current.onPulse?.(from, payload.back === true);
     });
     ch.on("broadcast", { event: "note" }, async ({ payload }) => {
       if (!payload || payload.to !== mySeed || typeof payload.id !== "string" || !supabase) return;
@@ -80,8 +83,9 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   }, [isModerator]);
   useEffect(() => { void loadQueue(); }, [loadQueue]);
 
-  const sendPulse = (to: number) => {
-    void channel.current?.send({ type: "broadcast", event: "pulse", payload: { to } });
+  /** `back`: es una luz devuelta, y esa ya no se puede devolver (así no rebota sin fin). */
+  const sendPulse = (to: number, back = false) => {
+    void channel.current?.send({ type: "broadcast", event: "pulse", payload: { to, from: mySeed, back } });
   };
 
   const leaveNote = async (body: string): Promise<string> => {
