@@ -13,7 +13,7 @@ Espacio de pausa para momentos de ansiedad, soledad o saturación: sin rachas, m
 
 ## Entrada
 
-Para usar bajar se entra con Google, al final de una bienvenida corta. Nunca se muestra el nombre ni el mail de nadie. La pantalla de **Ayuda** es la excepción: se abre siempre, sin cuenta.
+Para usar bajar se entra con Google, al final de una bienvenida corta (por ahora, mientras se prueba, también se puede entrar sin cuenta). Nunca se muestra el nombre ni el mail de nadie. La pantalla de **Ayuda** es la excepción: se abre siempre, sin cuenta.
 
 ## Estructura
 

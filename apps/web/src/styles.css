@@ -213,22 +213,17 @@ textarea::placeholder { color: var(--faint); }
 .sc-sound.late { animation-duration: 8.3s; animation-delay: -3.1s; }
 @keyframes scSound { 0% { opacity: 0; translate: -3px 0; } 45% { opacity: .5; } 100% { opacity: 0; translate: 5px 0; } }
 
-/* Soltar: el renglón se escribe y se borra en el mismo sentido; sus letras suben meciéndose hasta tu luz. */
-.sc-row { opacity: .5; stroke-dasharray: 1 1; stroke-dashoffset: 0; animation: scRow 8.6s cubic-bezier(.45,.05,.4,1) infinite both; }
-@keyframes scRow {
-  0% { stroke-dashoffset: 1; opacity: .5; }
-  24%, 34% { stroke-dashoffset: 0; opacity: .5; }
-  54% { stroke-dashoffset: -1; opacity: .3; }
-  55%, 100% { stroke-dashoffset: -1; opacity: 0; }
-}
+/* Soltar: cada letra entra suave, la frase se queda para leerse y después cada letra sube meciéndose hasta tu luz. */
 .sc-glyph { font-family: Figtree, system-ui, sans-serif; font-weight: 300; font-size: 9px; fill: #dfe3ee; opacity: 0;
-  transform-box: fill-box; transform-origin: center; animation: scMote 8.6s ease-in-out infinite both; }
+  transform-box: fill-box; transform-origin: center; animation: scMote var(--dur, 10s) ease-in-out infinite both; }
 @keyframes scMote {
-  0%, 33% { opacity: 0; translate: 0 0; scale: 1; filter: blur(0); }
-  40% { opacity: .85; translate: 0 -3px; }
-  58% { opacity: .7; translate: calc(var(--tx) * .4 + var(--sx)) calc(var(--ty) * .45); }
-  76% { opacity: .35; translate: calc(var(--tx) * .8 - var(--sx) * .5) calc(var(--ty) * .82); scale: .7; filter: blur(.3px); }
-  88%, 100% { opacity: 0; translate: var(--tx) var(--ty); scale: .4; filter: blur(1px); }
+  0% { opacity: 0; translate: 0 1.5px; scale: 1; }
+  5% { opacity: .78; translate: 0 0; }
+  50% { opacity: .78; translate: 0 0; scale: 1; }
+  57% { opacity: .85; translate: 0 -4px; }
+  68% { opacity: .5; translate: calc(var(--tx) * .4 + var(--sx)) calc(var(--ty) * .45); scale: .85; }
+  78% { opacity: .18; translate: calc(var(--tx) * .75 - var(--sx) * .5) calc(var(--ty) * .78); scale: .65; }
+  84%, 100% { opacity: 0; translate: var(--tx) var(--ty); scale: .5; }
 }
 
 /* Compañía: el hilo es suave y respira; la chispa y el brillo de llegada van por SMIL, a tiempo entre sí. */
@@ -274,6 +269,8 @@ textarea::placeholder { color: var(--faint); }
 .slot-item.on { opacity: 1; pointer-events: auto; transition: opacity 2.4s ease var(--at, .6s); }
 .foot-slot > button.slot-item { width: fit-content; }
 .skip { transition: opacity 1.6s ease; }
+.skip-slot { position: relative; display: grid; justify-items: center; }
+.skip-slot > .slot-item { width: fit-content; }
 .skip.gone { opacity: 0; pointer-events: none; }
 
 /* Escenas vivas: nada se reinicia de golpe y todo se mueve un poco, a ritmos distintos. */
@@ -282,9 +279,9 @@ textarea::placeholder { color: var(--faint); }
 .sc-sound.late { animation-duration: 8.3s; }
 /* Con movimiento reducido nada se desplaza, pero la luz de las almas sigue latiendo apenas (solo brillo). */
 @media (prefers-reduced-motion: reduce) {
-  .sc-row { opacity: .5; }
   .sc-sound { opacity: .35; }
-  .sc-glyph, .sc-smil { display: none; }
+  .sc-glyph { opacity: .7; }
+  .sc-smil { display: none; }
   .soul i, .peer i, .sky i, .sc-soul { animation: glow 9s ease-in-out infinite !important; }
 }
 @keyframes glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }

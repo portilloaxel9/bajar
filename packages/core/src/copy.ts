@@ -60,7 +60,7 @@ export const WELCOME = {
   google: "Continuar con Google",
   googleFailed: "No se pudo ahora. Probá de nuevo en un momento.",
   /** solo en desarrollo, sin backend */
-  enterDev: "Entrar",
+  enterDev: "Entrar sin cuenta",
   skip: "Saltear",
   sea: "Mar de fondo",
   help: "Hablar con alguien",

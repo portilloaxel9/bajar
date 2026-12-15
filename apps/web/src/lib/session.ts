@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { supabase, ensureAnonymousSession } from "./supabase";
 
-/** Con backend, usar bajar requiere cuenta de Google. Sin backend (desarrollo), se entra igual. */
-export const accountRequired = supabase !== null;
+/**
+ * Por ahora, mientras se prueba, se puede entrar sin cuenta (con una luz anónima) y Google queda como opción.
+ * Para volver a pedir cuenta, cambiar esto a `supabase !== null`.
+ */
+export const accountRequired = false;
 
 const WELCOMED_KEY = "bajar.welcomed";
 
