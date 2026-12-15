@@ -73,5 +73,6 @@ export const Icon: Record<string, ReactNode> = {
   marron: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M5 10v4M9 7v10M13 9v6M17 5v14M21 10v4" /></svg>,
   silencio: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M4 9h3l5-4v14l-5-4H4ZM16 9l5 6M21 9l-5 6" /></svg>,
   enviar: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a9b8ff" strokeWidth="1.6" strokeLinejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4Z" /></svg>,
+  contar: <svg width="18" height="18" viewBox="0 0 24 24" {...s}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>,
   chispa: <svg width="18" height="18" viewBox="0 0 24 24" fill="#a9b8ff"><circle cx="8" cy="15" r="1.6" /><circle cx="14" cy="9" r="1.2" opacity=".7" /><circle cx="18" cy="4" r=".9" opacity=".45" /></svg>,
 };

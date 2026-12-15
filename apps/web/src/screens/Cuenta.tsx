@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SOURCE, UI, WELCOME } from "@bajar/core";
-import { Header } from "../components/ui";
+import { Header, Icon } from "../components/ui";
 import type { Session } from "../lib/session";
 
 /**
@@ -34,7 +34,7 @@ export function Cuenta({ onBack, session, onContar }: { onBack: () => void; sess
           <p className="small">{msg || UI.cuenta.privacy}</p>
         </>
       )}
-      <button className="link contar-entry" onClick={onContar}>{UI.cuenta.situation}</button>
+      <button className="contar-btn" onClick={onContar}>{Icon.contar}<span>{UI.cuenta.situation}</span></button>
       <a className="small source-link" href={SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto" }}>{SOURCE.label}</a>
     </section>
   );

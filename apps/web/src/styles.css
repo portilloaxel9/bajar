@@ -420,6 +420,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 .topic { min-height: 44px; font-size: 15px; padding: 0 18px; }
 .topic:disabled { opacity: .4; cursor: default; }
 .topic.harm { background: transparent; border-color: rgba(169, 184, 255, .3); color: #dfe3ee; }
-.contar-entry { align-self: center; font-size: 14px; color: var(--dim); text-align: center; text-wrap: balance; }
+.contar-btn { align-self: center; display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
+  min-height: 44px; padding: 8px 18px; font-size: 14px; color: var(--dim); text-align: left; text-wrap: balance;
+  background: transparent; border: 1px solid var(--line, #252b3b); box-shadow: none; }
+.contar-btn svg { flex: none; color: #a9b8ff; opacity: .85; }
+.contar-btn:hover, .contar-btn:focus-visible { color: #dfe3ee; border-color: rgba(169, 184, 255, .35); }
 .clear-topics { align-self: center; }
 .note-topic { width: 100%; min-height: 44px; font-size: 14px; color: var(--dim); }

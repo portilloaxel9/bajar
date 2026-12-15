@@ -19,8 +19,9 @@ export function Home({ go, lit, topics }: { go: (s: Screen) => void; lit: boolea
       <Soul variant="home" lit={lit} />
       <p className="tag">{TAGLINE}</p>
       {/* Contar lo que pasa es opcional: una entrada tranquila, nunca un pedido. */}
-      <button className="link quiet-link contar-entry" onClick={() => go("contar")}>
-        {topics.length ? UI.contar.entrySet + topics.map(topicLabel).join(", ").toLowerCase() : UI.contar.entry}
+      {/* Personalizar: un botón a la vista, sin pedir nada. */}
+      <button className="contar-btn" onClick={() => go("contar")}>
+        {Icon.contar}<span>{topics.length ? UI.contar.entrySet + topics.map(topicLabel).join(", ").toLowerCase() : UI.contar.entry}</span>
       </button>
       <nav className="spaces">
         {spaces.map((s) => (
