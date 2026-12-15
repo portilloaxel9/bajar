@@ -195,7 +195,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   );
 }
 
-/** Lo que comparten las escenas, definido una sola vez en la página: el núcleo de las almas. */
+/** Lo que comparten las escenas, definido una sola vez en la página: el núcleo de las almas y el desvanecido de los costados. */
 function SceneDefs() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }}>
@@ -206,31 +206,59 @@ function SceneDefs() {
           <stop offset=".6" stopColor="#b4c1ff" stopOpacity=".3" />
           <stop offset="1" stopColor="#a9b8ff" stopOpacity="0" />
         </radialGradient>
+        <radialGradient id="sc-halo">
+          <stop offset="0" stopColor="#a9b8ff" stopOpacity=".35" />
+          <stop offset="1" stopColor="#a9b8ff" stopOpacity="0" />
+        </radialGradient>
         <filter id="sc-soft"><feGaussianBlur stdDeviation="2" /></filter>
+        {/* El mar no tiene puntas: se pierde despacio hacia los costados. */}
+        <linearGradient id="sc-fade-x-g" gradientUnits="userSpaceOnUse" x1="0" x2="200" y1="0" y2="0">
+          <stop offset=".04" stopColor="#fff" stopOpacity="0" />
+          <stop offset=".3" stopColor="#fff" />
+          <stop offset=".7" stopColor="#fff" />
+          <stop offset=".96" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id="sc-fade-x" maskUnits="userSpaceOnUse" x="-40" y="0" width="280" height="200">
+          <rect x="-40" width="280" height="200" fill="url(#sc-fade-x-g)" />
+        </mask>
       </defs>
     </svg>
   );
 }
 
-/** Una ola larga: el período es de 60, así que al correrse 60 vuelve a empezar sin que se note, y nunca se ve su punta. */
+/** Una ola larga: el período es de 60, así que al correrse 60 vuelve a empezar sin que se note. */
 const wave = (y: number, h: number) => `M-80 ${y} q15 -${h} 30 0` + " t30 0".repeat(13);
 const THREAD = "M62 82 Q100 56 138 72";
 /** Las letras sueltas de cada renglón (lo escrito que se va). */
 const GLYPHS = ["nopar", "nopue", "todom"];
+/** Dónde está tu alma en Soltar (arriba a la derecha): hacia ahí suben las letras. */
+const LIGHT = { x: 150, y: 46 };
+/** Las otras almas de Compañía: lugar, tamaño y ritmo propio de cada una. */
+const KIN = [
+  { x: 138, y: 72, r: 18, breath: 10, delay: -2.1, wander: 23, w: -5 },
+  { x: 116, y: 138, r: 20, breath: 12.4, delay: -7.3, wander: 29, w: -17 },
+  { x: 66, y: 142, r: 16, breath: 11.1, delay: -4.6, wander: 26, w: -9 },
+];
 
 /**
  * Las ilustraciones de cada escena. Tu alma (la del escenario) viaja a su lugar en cada una;
  * las otras almas de acá son dibujo, no personas: nunca se cuentan.
+ * Todo respira a su propio ritmo y nada empieza ni termina de golpe.
  */
 function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
   return (
     <svg className={"scene scene-" + id} viewBox="0 0 200 200">
       {id === "apagar" && (
         <g>
-          {/* Tu alma se recuesta sobre el horizonte; acá, las olas y el sonido. */}
-          <path className="sc-line" d="M30 122 H170" opacity=".35" />
-          <path className="sc-line sc-wave" d={wave(142, 7)} />
-          <path className="sc-line sc-wave slow" d={wave(158, 6)} opacity=".6" />
+          {/* Tu alma se recuesta sobre el horizonte; su luz se refleja en el agua y el sonido se abre hacia afuera. */}
+          <g mask="url(#sc-fade-x)">
+            <path className="sc-line" d="M10 122 H190" opacity=".35" />
+            <g className="sc-swell"><path className="sc-line sc-wave" d={wave(142, 7)} /></g>
+            <g className="sc-swell late"><path className="sc-line sc-wave slow" d={wave(158, 6)} opacity=".6" /></g>
+          </g>
+          {[[92, 108, 131], [95, 105, 137], [97, 103, 150]].map(([x1, x2, y], i) => (
+            <path key={i} className="sc-line sc-glint" d={`M${x1} ${y} H${x2}`} style={{ animationDelay: `${-i * 2.3}s`, animationDuration: `${6.5 + i * 1.7}s` }} />
+          ))}
           <path className="sc-line sc-sound" d="M146 78 q8 14 0 28" />
           <path className="sc-line sc-sound late" d="M156 70 q13 22 0 44" />
         </g>
@@ -238,16 +266,23 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
 
       {id === "soltar" && (
         <g>
-          {/* Renglones que se apagan y sueltan sus letras, que suben hasta tu luz y se van. Cada uno a su ritmo. */}
+          {/* Cada renglón se escribe, se borra y suelta sus letras, que suben meciéndose hasta tu luz y se apagan ahí. */}
           {[0, 1, 2].map((i) => {
-            const dur = `${8 + i * 1.7}s`, start = -i * 2.9;
+            const dur = `${8.6 + i * 1.7}s`, start = -i * 2.9, y = 96 + i * 22;
             return (
               <g key={i}>
-                <path className="sc-line sc-row" d={`M48 ${96 + i * 22} H${152 - i * 22}`} style={{ animationDuration: dur, animationDelay: `${start}s` }} />
-                {[...GLYPHS[i]!].map((ch, k) => (
-                  <text key={k} className="sc-glyph" x={54 + k * (20 - i * 4)} y={96 + i * 22 + 3} textAnchor="middle"
-                    style={{ animationDuration: dur, animationDelay: `${start + k * 0.2}s` }}>{ch}</text>
-                ))}
+                <path className="sc-line sc-row" pathLength={1} d={`M48 ${y} H${152 - i * 22}`} style={{ animationDuration: dur, animationDelay: `${start}s` }} />
+                {[...GLYPHS[i]!].map((ch, k) => {
+                  const x = 54 + k * (20 - i * 4);
+                  return (
+                    <text key={k} className="sc-glyph" x={x} y={y + 3} textAnchor="middle"
+                      style={{
+                        animationDuration: dur, animationDelay: `${start + k * 0.22}s`,
+                        ["--tx" as string]: `${((LIGHT.x - x) * 0.9).toFixed(1)}px`, ["--ty" as string]: `${((LIGHT.y - y) * 0.9).toFixed(1)}px`,
+                        ["--sx" as string]: `${(k % 2 ? 1 : -1) * (3 + k)}px`,
+                      }}>{ch}</text>
+                  );
+                })}
               </g>
             );
           })}
@@ -256,17 +291,21 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
 
       {id === "compania" && (
         <g>
-          {/* Tu alma (la del escenario) está en la punta del hilo; por él viaja una chispa de luz hasta las otras. */}
+          {/* Tu alma (la del escenario) está en la punta del hilo; por él viaja una chispa, y el alma que la recibe se enciende un poco. */}
           <path className="sc-line sc-thread" d={THREAD} />
-          {[[138, 72, 18], [116, 138, 20], [66, 142, 16]].map(([x, y, r], i) => (
-            <circle key={i} className="sc-soul" cx={x} cy={y} r={r} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
+          <circle cx={KIN[0]!.x} cy={KIN[0]!.y} r="30" fill="url(#sc-halo)" className="sc-smil" opacity="0">
+            <animate attributeName="opacity" dur="7s" begin="-1.2s" repeatCount="indefinite" values="0;0;.9;0" keyTimes="0;.52;.66;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;.4 0 .2 1" />
+          </circle>
+          {KIN.map((k, i) => (
+            <g key={i} className="sc-drift" style={{ animationDuration: `${k.wander}s`, animationDelay: `${k.w}s` }}>
+              <circle className="sc-soul" cx={k.x} cy={k.y} r={k.r} fill="url(#sc-core)" filter="url(#sc-soft)"
+                style={{ animationDuration: `${k.breath}s, ${k.breath * 0.77}s`, animationDelay: `${k.delay}s, ${k.delay * 1.3}s` }} />
+            </g>
           ))}
-          {[0, 1].map((i) => (
-            <circle key={i} className="sc-spark" r="4" fill="url(#sc-core)">
-              <animateMotion dur="6s" begin={`${-i * 3.4}s`} repeatCount="indefinite" path={THREAD} keyPoints="0;1;1" keyTimes="0;.6;1" calcMode="linear" />
-              <animate attributeName="opacity" dur="6s" begin={`${-i * 3.4}s`} repeatCount="indefinite" values="0;.9;.9;0;0" keyTimes="0;.12;.48;.6;1" />
-            </circle>
-          ))}
+          <circle className="sc-spark sc-smil" r="4" fill="url(#sc-core)" opacity="0">
+            <animateMotion dur="7s" begin="-1.2s" repeatCount="indefinite" path={THREAD} keyPoints="0;1;1" keyTimes="0;.6;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1" />
+            <animate attributeName="opacity" dur="7s" begin="-1.2s" repeatCount="indefinite" values="0;.9;.9;0;0" keyTimes="0;.15;.5;.62;1" />
+          </circle>
         </g>
       )}
     </svg>
