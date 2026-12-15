@@ -44,8 +44,8 @@ En la app, el alma tiene la misma estética que la b: un cuerpo de luz lavanda l
 | Profundidad | `#252B3B` | Bordes y capas. |
 | Luz | `#A9B8FF` | Las almas, el foco y una sola acción. Como mucho, el 5%. |
 | Niebla | `#C3C8D6` | Texto principal. |
-| Tenue | `#7A8093` | Texto secundario. |
-| Sombra | `#4A5064` | Lo que casi no tiene que verse. |
+| Tenue | `#8D93A6` | Texto secundario (4,5:1 sobre Noche y Refugio). |
+| Sombra | `#7A8093` | Pistas y notas: lo más tenue que todavía se lee. |
 
 La Luz nunca se usa de fondo. No usamos colores de alerta, pasteles, neones ni gradientes violetas. Estos valores también viven en `packages/core/src/brand.ts`.
 

@@ -207,11 +207,13 @@ function SceneDefs() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }}>
       <defs>
-        <radialGradient id="sc-core">
+        {/* Las almas dibujadas, con la estética de la b: cuerpo lavanda lleno y brillo abajo a la derecha. */}
+        <radialGradient id="sc-core" fx=".6" fy=".64">
           <stop offset="0" stopColor="#fff" stopOpacity=".95" />
-          <stop offset=".25" stopColor="#e4e9ff" stopOpacity=".75" />
-          <stop offset=".6" stopColor="#b4c1ff" stopOpacity=".3" />
-          <stop offset="1" stopColor="#a9b8ff" stopOpacity="0" />
+          <stop offset=".22" stopColor="#dce3ff" stopOpacity=".95" />
+          <stop offset=".5" stopColor="#b0beff" stopOpacity=".9" />
+          <stop offset=".72" stopColor="#a0b0ff" stopOpacity=".55" />
+          <stop offset="1" stopColor="#96a6ff" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="sc-halo">
           <stop offset="0" stopColor="#a9b8ff" stopOpacity=".35" />

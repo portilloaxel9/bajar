@@ -1,9 +1,5 @@
 import { useId } from "react";
-import { syncDelaySeconds } from "@bajar/core";
-
-/** La forma de la b de bajar (en un cuadro de 100): un palo que baja y se curva en la panza, sin unión. */
-export const B_PATH =
-  "M20 21.5 A11.5 11.5 0 0 1 43 21.5 L43 40 C47.5 37.2 52.3 35.6 57.5 35.6 C72.2 35.6 84 47.4 84 62.6 C84 77.2 72.4 89 57.6 89 C46.2 89 36.6 85.4 29.4 78.6 C23.2 72.8 20 65.6 20 57.4 Z";
+import { LOGO_B_PATH as B_PATH, syncDelaySeconds } from "@bajar/core";
 
 /**
  * La b de la marca, llena de luz lavanda.
