@@ -140,8 +140,6 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
       <div className="stage">
         <div className="stage-art" aria-hidden="true">
         <SceneDefs />
-        {/* La misma ventana para las tres escenas: ocupan exactamente el mismo lugar. */}
-        <svg className={"window" + (stage === "scenes" ? " on" : "")} viewBox="0 0 200 200"><circle cx="100" cy="100" r="78" /></svg>
         {WELCOME.scenes.map((s, i) => (
           <div key={s.id} className={"layer" + (stage === "scenes" && scene === i ? " on" : "")}>
             <SceneArt id={s.id} delay={delay} />
@@ -209,7 +207,14 @@ function SceneDefs() {
           <stop offset="1" stopColor="#a9b8ff" stopOpacity="0" />
         </radialGradient>
         <filter id="sc-soft"><feGaussianBlur stdDeviation="2" /></filter>
-        <clipPath id="sc-window"><circle cx="100" cy="100" r="77" /></clipPath>
+        {/* Sin bordes dibujados: cada escena se desvanece suave hacia la oscuridad. */}
+        <radialGradient id="sc-fade-g">
+          <stop offset=".55" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <mask id="sc-window" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+          <rect width="200" height="200" fill="url(#sc-fade-g)" />
+        </mask>
       </defs>
     </svg>
   );
@@ -226,7 +231,7 @@ const CHAR_W = 5.3;
 function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
   return (
     <svg className={"scene scene-" + id} viewBox="0 0 200 200">
-      <g clipPath="url(#sc-window)">
+      <g mask="url(#sc-window)">
         {id === "apagar" && (
           <g>
             {/* Tu alma descansa sobre el horizonte; abajo, el mar; a los costados, su sonido. */}
@@ -266,7 +271,7 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
 
         {id === "compania" && (
           <g>
-            {/* Otras almas en ronda alrededor de la tuya; de la tuya salen pulsos que las alcanzan. */}
+            {/* Otras almas alrededor de la tuya; de la tuya salen chispas de luz que las alcanzan. */}
             {[0, 1, 2, 3, 4].map((i) => {
               const a = (i / 5) * Math.PI * 2 - Math.PI / 2 + 0.35, x = 100 + Math.cos(a) * 54, y = 100 + Math.sin(a) * 54;
               return (
@@ -275,11 +280,11 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
                   <g className="sc-float" style={{ ["--d" as string]: `${17 + i * 3}s`, ["--o" as string]: `${-i * 4}s` }}>
                     <circle className="sc-soul" cx={x} cy={y} r={11 + (i % 3) * 2} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
                   </g>
+                  <circle className="sc-spark" cx="100" cy="100" r="3.5" fill="url(#sc-core)"
+                    style={{ ["--tx" as string]: `${(x - 100).toFixed(1)}px`, ["--ty" as string]: `${(y - 100).toFixed(1)}px`, animationDelay: `${-i * 2.9}s` }} />
                 </g>
               );
             })}
-            <circle className="sc-pulse" cx="100" cy="100" r="22" />
-            <circle className="sc-pulse late" cx="100" cy="100" r="22" />
           </g>
         )}
       </g>
