@@ -1,13 +1,20 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { startSoul } from "../lib/soulLight";
 
-export function Soul({ variant, breathing, dim, lit, delay }: {
+/**
+ * El alma: una luz viva dibujada en canvas (ver lib/soulLight.ts).
+ * `delay` ya no hace falta (la respiración lee el reloj compartido); se acepta para no romper llamadas.
+ */
+export function Soul({ variant, breathing, dim, lit }: {
   variant?: "home"; breathing?: boolean; dim?: boolean; lit?: boolean; delay?: string;
 }) {
-  const cls = ["soul", variant, breathing && "breathing", dim && "dim", lit && "lit"].filter(Boolean).join(" ");
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const state = useRef({ breathing: !!breathing, dim: !!dim, lit: !!lit, home: variant === "home" });
+  state.current = { breathing: !!breathing, dim: !!dim, lit: !!lit, home: variant === "home" };
+  useEffect(() => (canvas.current ? startSoul(canvas.current, () => state.current) : undefined), []);
   return (
-    <div className={cls} aria-hidden="true" style={delay ? { ["--sync" as string]: delay } : undefined}>
-      <b />
-      <i />
+    <div className={["soul", variant].filter(Boolean).join(" ")} aria-hidden="true">
+      <canvas ref={canvas} />
     </div>
   );
 }
