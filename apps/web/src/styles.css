@@ -383,3 +383,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .view, .adjust:not([hidden]) > * { animation-name: fadeIn; }
 }
+
+/* Luces chicas: canvas vivo (MiniSoul). El tamaño deja lugar al halo, que se apaga sin borde. */
+.mini { display: block; width: 64px; height: 64px; pointer-events: none; }
+.sky button .mini { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.peer .mini { position: absolute; left: -32px; top: -32px; }

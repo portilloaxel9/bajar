@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WELCOME, WELCOME_TIMING as T, placeLights, syncDelaySeconds, welcomeCompanyLabel } from "@bajar/core";
-import { Icon, Soul } from "../components/ui";
+import { Icon, Soul, MiniSoul } from "../components/ui";
 import { Ambience } from "../lib/audio";
 
 /** Como mucho, cuántas almas se dibujan alrededor (el número del texto sí es el real). */
@@ -158,7 +158,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
                 ["--in" as string]: `${reduce ? 0 : 1.6 + (k * T.soulStagger) / 1000}s`,
                 ["--d" as string]: `${l.wanderSeconds.toFixed(1)}s`, ["--o" as string]: `${l.wanderOffset.toFixed(1)}s`, ["--r" as string]: l.reverse ? "reverse" : "normal",
               }}>
-              <i style={{ animationDelay: delay }} />
+              <MiniSoul />
             </span>
           );
         })}

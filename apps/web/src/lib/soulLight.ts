@@ -40,7 +40,11 @@ function breathK(now: number) {
   return b.phase === "inhale" ? -Math.cos(Math.PI * b.progress) : Math.cos(Math.PI * b.progress);
 }
 
-export interface SoulState { breathing: boolean; dim: boolean; lit: boolean; home: boolean; }
+export interface SoulState {
+  breathing: boolean; dim: boolean; lit: boolean; home: boolean;
+  /** Luz chica (Compañía, Bienvenida): las mismas capas, más simples. `me` la hace un poco mayor. */
+  small?: boolean; me?: boolean;
+}
 
 export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
   const ctx = canvas.getContext("2d");
@@ -63,7 +67,8 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
   resize();
 
   /** Caída gaussiana muestreada: la luz se apaga sin dejar borde. */
-  const FALL = Array.from({ length: 13 }, (_, i) => { const o = i / 12; return [o, Math.exp(-4.6 * o * o)] as const; });
+  // 32 tramos: con menos, cada quiebre de la curva se ve como un aro (bandas de Mach).
+  const FALL = Array.from({ length: 33 }, (_, i) => { const o = i / 32; return [o, Math.exp(-4.6 * o * o)] as const; });
   /**
    * Una nube de luz sin borde. Nunca es un círculo perfecto: apenas ovalada (sx, sy) y girada (rot),
    * y esa forma cambia con el ruido.
@@ -111,6 +116,19 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
       const e = still ? 0 : 0.09 * fbm(t * sp, seed + 300 + n * 17);
       return [1 + e, 1 - e, still ? 0 : Math.PI * fbm(t * sp * 0.4, seed + 500 + n * 19)] as const;
     };
+
+    if (st.small) {
+      // Luz chica: halo, una nube y núcleo. Encendida (te acompañan), crece y brilla más.
+      const grow = (1 + 0.75 * glow) * (st.me ? 1.22 : 1);
+      const sk = 0.14 * k * breathScale;
+      blob(cx, cy, S * 0.46 * (0.8 + sk) * Math.min(1.08, grow), "140,156,255", (0.2 + 0.08 * k) * bright, ...shape(0, 0.07));
+      blob(cx + drift * S * 0.04 * fbm(t * 0.13, seed + 40), cy + drift * S * 0.04 * fbm(t * 0.11, seed + 70),
+        S * 0.24 * (1 + sk) * grow, "180,192,255", (0.34 + 0.1 * k) * bright, ...shape(1, 0.1));
+      const cf = 0.84 + 0.16 * fbm(t * 1.2, seed + 91);
+      blob(cx, cy, S * 0.12 * (1 + sk) * grow, "248,249,255", 0.78 * bright * cf, ...shape(2, 0.16));
+      ctx.globalCompositeOperation = "source-over";
+      return;
+    }
 
     // Halo: grande y muy tenue, crece al inhalar. Termina bien adentro del lienzo: sin borde.
     const haloR = S * 0.44 * (0.86 + 0.05 * fbm(t * 0.11, seed + 5) + 0.1 * k * breathScale);

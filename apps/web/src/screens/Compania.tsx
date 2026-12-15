@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { UI, NOTE_MAX_LENGTH, placeLights, presenceLabel, syncDelaySeconds } from "@bajar/core";
-import { Header, Icon } from "../components/ui";
+import { Header, Icon, MiniSoul } from "../components/ui";
 import type { useCompania, Note } from "../lib/useCompania";
 
 type C = ReturnType<typeof useCompania>;
@@ -83,7 +83,7 @@ export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incom
             className={[l.isMe && "me", (lit === l.seed || l.seed === caller || (l.isMe && litSelf)) && "lit"].filter(Boolean).join(" ")}
             style={{ left: `${6 + l.x * 86}%`, top: `${8 + l.y * 78}%`, ["--d" as string]: `${l.wanderSeconds.toFixed(1)}s`, ["--o" as string]: `${l.wanderOffset.toFixed(1)}s`, ["--r" as string]: l.reverse ? "reverse" : "normal" }}
             aria-label={l.isMe ? "Tu luz" : l.seed === caller ? UI.compania.giveBack : "Acompañar esta luz"} onClick={() => tap(l.seed)}>
-            <i style={{ animationDelay: delay }} />
+            <MiniSoul me={l.isMe} lit={lit === l.seed || l.seed === caller || (l.isMe && litSelf)} />
           </button>
         ))}
       </div>

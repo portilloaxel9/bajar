@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { startSoul } from "../lib/soulLight";
+import { startSoul, type SoulState } from "../lib/soulLight";
 
 /**
  * El alma: una luz viva dibujada en canvas (ver lib/soulLight.ts).
@@ -17,6 +17,15 @@ export function Soul({ variant, breathing, dim, lit }: {
       <canvas ref={canvas} />
     </div>
   );
+}
+
+/** Una luz chica viva (Compañía, Bienvenida): respira con el reloj compartido y titila con su propio ruido. */
+export function MiniSoul({ lit, me }: { lit?: boolean; me?: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const state = useRef<SoulState>({ breathing: true, dim: false, lit: !!lit, home: false, small: true, me: !!me });
+  state.current = { breathing: true, dim: false, lit: !!lit, home: false, small: true, me: !!me };
+  useEffect(() => (canvas.current ? startSoul(canvas.current, () => state.current) : undefined), []);
+  return <canvas className="mini" ref={canvas} aria-hidden="true" />;
 }
 
 export function Header({ title, subtitle, onBack, onHelp }: {
