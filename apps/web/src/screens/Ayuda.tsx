@@ -10,7 +10,7 @@ export function Ayuda({ onBack }: { onBack: () => void }) {
       <p className="soft">{UI.ayuda.body}</p>
       <div className="lines">
         {HELP_LINES_AR.map((l) => (
-          <a className="line" key={l.tel} href={`tel:${l.tel}`}>
+          <a className="line" key={l.tel} href={`tel:${l.tel}`} aria-label={`${l.label}, ${l.detail}. ${UI.ayuda.call} ${l.number}`}>
             <span>{l.label}<br />{l.detail}</span><b>{l.number}</b>
           </a>
         ))}

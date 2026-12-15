@@ -115,7 +115,10 @@ export function App() {
       {screen === "compania" && <Compania onBack={home} onHelp={help} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack} />}
       {screen === "ayuda" && <Ayuda onBack={home} />}
       {screen === "cuenta" && <Cuenta onBack={home} session={session} />}
-      <Toast text={toastText} action={toastAction} />
+      <Toast text={toastText} action={toastAction} onHold={(h) => {
+        window.clearTimeout(toastTimer.current);
+        if (!h) toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, 4000);
+      }} />
     </main>
   );
 }

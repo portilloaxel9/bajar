@@ -78,9 +78,9 @@ export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incom
         ))}
       </div>
       <p className="pres">{c.live ? presenceLabel(lights.length) : UI.compania.offline}</p>
-      <p className="small">{UI.compania.tap}</p>
+      {c.live && lights.length > 1 && <p className="small">{UI.compania.tap}</p>}
       <div className={"card" + (arrive ? " arrive" : "")} ref={card}>
-        <p className="note" style={{ opacity: visible ? 1 : 0 }}>{current.body}</p>
+        <p className="note" aria-live="polite" style={{ opacity: visible ? 1 : 0 }}>{current.body}</p>
         <p className="from">{current.author === "alguien" ? "de alguien que también estuvo acá" : "de bajar"}</p>
         <div className="acts">
           <button onClick={next}>Otra nota</button>
@@ -88,7 +88,7 @@ export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incom
         </div>
       </div>
       <div className="leave">
-        <textarea rows={1} maxLength={NOTE_MAX_LENGTH} value={mine} onChange={(e) => setMine(e.target.value)} placeholder={UI.compania.notePlaceholder} />
+        <textarea rows={1} aria-label={UI.compania.noteLabel} maxLength={NOTE_MAX_LENGTH} value={mine} onChange={(e) => setMine(e.target.value)} placeholder={UI.compania.notePlaceholder} />
         <button onClick={leave} aria-label="Enviar nota">{Icon.enviar}</button>
       </div>
       <p className="small">{sent}</p>

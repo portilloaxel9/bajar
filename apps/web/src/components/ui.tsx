@@ -34,9 +34,12 @@ export function Header({ title, subtitle, onBack, onHelp }: {
 
 export type ToastAction = { label: string; onClick: () => void };
 
-export function Toast({ text, action }: { text: string | null; action?: ToastAction | null }) {
+export function Toast({ text, action, onHold }: { text: string | null; action?: ToastAction | null; onHold?: (held: boolean) => void }) {
+  // Mientras el aviso tiene el foco o el puntero encima, no se cierra: hay tiempo para tocar la acción.
+  const hold = (h: boolean) => () => onHold?.(h);
   return (
-    <div className={"toast" + (text ? " show" : "") + (text && action ? " act" : "")} role="status">
+    <div className={"toast" + (text ? " show" : "") + (text && action ? " act" : "")} role="status"
+      onFocus={hold(true)} onBlur={hold(false)} onPointerEnter={hold(true)} onPointerLeave={hold(false)}>
       {text}
       {text && action && <button onClick={action.onClick}>{action.label}</button>}
     </div>

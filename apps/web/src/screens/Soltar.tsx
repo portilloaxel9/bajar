@@ -11,6 +11,8 @@ export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => v
   const [after, setAfter] = useState("");
   const out = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const released = useRef(false);
   const hold = useRef<{ start: number; raf: number } | null>(null);
 
   const release = () => {
@@ -26,6 +28,7 @@ export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => v
         s.style.filter = "blur(6px)";
       });
     }));
+    released.current = true;
     setTimeout(() => {
       setReleasing(null);
       setAfter(AFTER_RELEASE[Math.floor(Math.random() * AFTER_RELEASE.length)]!);
@@ -52,6 +55,10 @@ export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => v
   };
   const endHold = () => { if (!hold.current) return; stopHold(); setHold(0); };
   useEffect(() => stopHold, []);
+  // Después de soltar, el foco vuelve al campo vacío: si querés, podés soltar otra cosa.
+  useEffect(() => {
+    if (releasing === null && released.current) { released.current = false; field.current?.focus({ preventScroll: true }); }
+  }, [releasing]);
   const hasText = [text, ...answers].some((t) => t.trim());
   const noAssist = { spellCheck: false, autoCorrect: "off", autoCapitalize: "sentences", autoComplete: "off" } as const;
 
@@ -61,7 +68,7 @@ export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => v
       <div className="write">
         <div className="box">
           {releasing === null ? (
-            <textarea className="main-text" {...noAssist} value={text} onChange={(e) => setText(e.target.value)} placeholder={UI.soltar.placeholder} />
+            <textarea className="main-text" ref={field} aria-label={UI.soltar.label} {...noAssist} value={text} onChange={(e) => setText(e.target.value)} placeholder={UI.soltar.placeholder} />
           ) : (
             <div className="out" ref={out} aria-hidden="true">
               {[...releasing].map((ch, i) => (ch === "\n" ? <br key={i} /> : <span key={i}>{ch === " " ? " " : ch}</span>))}
@@ -69,7 +76,7 @@ export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => v
           )}
         </div>
         {releasing === null && (
-          <button className="link" onClick={() => setLook(!look)}>{look ? "Ocultar preguntas" : "Mirarlo antes de soltarlo"}</button>
+          <button className="link look-toggle" aria-expanded={look} onClick={() => setLook(!look)}>{look ? "Ocultar preguntas" : "Mirarlo antes de soltarlo"}</button>
         )}
         {look && (
           <div className="look box">

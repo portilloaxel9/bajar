@@ -35,6 +35,7 @@ export function Apagar({ onBack, onHelp, lit, peers }: { onBack: () => void; onH
   const [volume, setVolume] = useState(0.35);
   const [cue, setCue] = useState("");
   const [quiet, setQuiet] = useState(false);
+  const [adjust, setAdjust] = useState(false);
   const [delay, setDelay] = useState("0s");
   const running = sound !== null;
 
@@ -83,9 +84,20 @@ export function Apagar({ onBack, onHelp, lit, peers }: { onBack: () => void; onH
     <section className={"view" + (quiet ? " quiet" : "")}>
       <Header title={UI.apagar.title} subtitle={UI.apagar.sub} onBack={onBack} onHelp={onHelp} />
       <Soul breathing={running && mode === "respirar"} dim={mode === "anclar"} lit={lit} delay={delay} />
-      {running || cue ? <div className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div> : null}
-      {!running && <button className="main start" onClick={() => pick(chosen)}>{Icon[chosen]}{UI.apagar.start}</button>}
+      {/* Empezar y la frase ocupan el mismo lugar: al arrancar, nada salta. */}
+      <div className={"lead" + (mode === "anclar" ? " long" : "")}>
+        {running
+          ? <div className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div>
+          : <button className="main start" onClick={() => pick(chosen)}>{Icon[chosen]}{UI.apagar.start}</button>}
+      </div>
+      {!running && cue && <p className="pres">{cue}</p>}
       <p className="pres ctrl">{breathingWithLabel(peers)}</p>
+      {/* Mientras suena, el botón guarda su lugar (invisible) para que nada salte. */}
+      <button className={"link adjust-toggle" + (running ? " held" : "")} aria-expanded={running || adjust} aria-controls="ajustes"
+        onClick={() => setAdjust(!adjust)} tabIndex={running ? -1 : 0} aria-hidden={running || undefined}>
+        {adjust ? UI.apagar.hideAdjust : UI.apagar.adjust}
+      </button>
+      <div id="ajustes" className={"adjust" + (running || adjust ? " open" : "")} hidden={!running && !adjust}>
       <div className="ctrl modes">
         {(["respirar", "anclar"] as const).map((m) => (
           <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{m === "respirar" ? "Respirar" : "Anclar"}</button>
@@ -102,6 +114,7 @@ export function Apagar({ onBack, onHelp, lit, peers }: { onBack: () => void; onH
         </select>
         <input className="vol" type="range" min={0} max={1} step={0.01} value={volume} aria-label="Volumen"
           onChange={(e) => { setVolume(+e.target.value); ambience.setVolume(+e.target.value); }} />
+      </div>
       </div>
       <p className="hint ctrl">{UI.apagar.hint}</p>
     </section>

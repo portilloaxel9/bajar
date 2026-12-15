@@ -101,8 +101,8 @@ export function breathingWithLabel(count: number): string {
  * Una idea por línea, y solo las líneas que hacen falta.
  */
 export const UI = {
-  apagar: { title: "Apagar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar" },
-  soltar: { title: "Soltar", sub: "Escribí lo que te pesa.", placeholder: "Acá podés soltarlo…", privacy: "No se guarda.", hold: "Mantené apretado para soltarlo." },
+  apagar: { title: "Apagar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar", adjust: "Ajustar", hideAdjust: "Listo" },
+  soltar: { title: "Soltar", sub: "Escribí lo que te pesa.", placeholder: "Acá podés soltarlo…", privacy: "No se guarda.", hold: "Mantené apretado para soltarlo.", label: "Lo que te pesa" },
   compania: {
     title: "Compañía",
     sub: "Acá también hay alguien.",
@@ -114,8 +114,10 @@ export const UI = {
     offline: "Las luces en vivo no están disponibles ahora.",
     notePlaceholder: "Una nota anónima para alguien…",
     noteInfo: "Anónima. La leemos antes de que llegue a alguien.",
+    noteLabel: "Nota anónima",
   },
   ayuda: {
+    call: "Llamar al",
     title: "Ayuda",
     sub: "Personas reales, para escucharte.",
     body: "No tenés que atravesarlo solo. No hace falta una emergencia para llamar.",

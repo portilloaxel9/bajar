@@ -34,7 +34,7 @@ export function Cuenta({ onBack, session }: { onBack: () => void; session: Sessi
           <p className="small">{msg || UI.cuenta.privacy}</p>
         </>
       )}
-      <a className="small" href={SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto" }}>{SOURCE.label}</a>
+      <a className="small source-link" href={SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto" }}>{SOURCE.label}</a>
     </section>
   );
 }
