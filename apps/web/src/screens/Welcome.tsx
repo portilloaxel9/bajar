@@ -195,7 +195,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
   );
 }
 
-/** Lo que comparten las escenas, definido una sola vez en la página: el núcleo de las almas y la ventana. */
+/** Lo que comparten las escenas, definido una sola vez en la página: el núcleo de las almas. */
 function SceneDefs() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }}>
@@ -207,87 +207,68 @@ function SceneDefs() {
           <stop offset="1" stopColor="#a9b8ff" stopOpacity="0" />
         </radialGradient>
         <filter id="sc-soft"><feGaussianBlur stdDeviation="2" /></filter>
-        {/* Sin bordes dibujados: cada escena se desvanece suave hacia la oscuridad. */}
-        <radialGradient id="sc-fade-g">
-          <stop offset=".55" stopColor="#fff" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
-        <mask id="sc-window" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
-          <rect width="200" height="200" fill="url(#sc-fade-g)" />
-        </mask>
       </defs>
     </svg>
   );
 }
 
+/** Una ola larga: el período es de 60, así que al correrse 60 vuelve a empezar sin que se note, y nunca se ve su punta. */
 const wave = (y: number, h: number) => `M-80 ${y} q15 -${h} 30 0` + " t30 0".repeat(13);
-const CHAR_W = 5.3;
+const THREAD = "M62 82 Q100 56 138 72";
+/** Las letras sueltas de cada renglón (lo escrito que se va). */
+const GLYPHS = ["nopar", "nopue", "todom"];
 
 /**
- * Las escenas, con el mismo trazo fino de los íconos y dentro de la misma ventana.
- * Tu alma (la del escenario) siempre está en el centro; cada escena se arma alrededor.
- * Las otras almas de acá son ilustración, no personas: nunca se cuentan.
+ * Las ilustraciones de cada escena. Tu alma (la del escenario) viaja a su lugar en cada una;
+ * las otras almas de acá son dibujo, no personas: nunca se cuentan.
  */
 function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
   return (
     <svg className={"scene scene-" + id} viewBox="0 0 200 200">
-      <g mask="url(#sc-window)">
-        {id === "apagar" && (
-          <g>
-            {/* Tu alma descansa sobre el horizonte; abajo, el mar; a los costados, su sonido. */}
-            <path className="sc-line faint sc-bob" d="M22 128 H178" />
-            <path className="sc-line sc-wave" d={wave(144, 6)} />
-            <path className="sc-line sc-wave slow" d={wave(158, 5)} />
-            <path className="sc-line sc-sound" d="M134 86 q8 14 0 28" />
-            <path className="sc-line sc-sound late" d="M144 78 q13 22 0 44" />
-            <path className="sc-line sc-sound" d="M66 86 q-8 14 0 28" />
-            <path className="sc-line sc-sound late" d="M56 78 q-13 22 0 44" />
-          </g>
-        )}
+      {id === "apagar" && (
+        <g>
+          {/* Tu alma se recuesta sobre el horizonte; acá, las olas y el sonido. */}
+          <path className="sc-line" d="M30 122 H170" opacity=".35" />
+          <path className="sc-line sc-wave" d={wave(142, 7)} />
+          <path className="sc-line sc-wave slow" d={wave(158, 6)} opacity=".6" />
+          <path className="sc-line sc-sound" d="M146 78 q8 14 0 28" />
+          <path className="sc-line sc-sound late" d="M156 70 q13 22 0 44" />
+        </g>
+      )}
 
-        {id === "soltar" && (
-          <g>
-            {/* Lo escrito se apaga y sus letras suben hasta tu luz, donde se van. */}
-            {WELCOME.released.map((phrase, i) => {
-              const dur = 9 + i * 2.3, start = -i * 3.1, y = 140 + i * 14;
-              const x0 = 100 - (phrase.length * CHAR_W) / 2;
-              const letters = [...phrase].map((ch, k) => ({ ch, k })).filter((l) => l.ch !== " ");
-              const picked = [0, 1, 2, 3, 4].map((n) => letters[Math.floor(((n + 0.5) / 5) * letters.length)]!);
-              return (
-                <g key={phrase} style={{ ["--dur" as string]: `${dur}s` }}>
-                  <text className="sc-write sc-words" x="100" y={y} textAnchor="middle" style={{ animationDelay: `${start}s` }}>{phrase}</text>
-                  {picked.map((l, n) => {
-                    const x = x0 + l.k * CHAR_W + CHAR_W / 2;
-                    return (
-                      <text key={n} className="sc-letter" x={x} y={y} textAnchor="middle"
-                        style={{ animationDelay: `${start + n * 0.3}s`, ["--tx" as string]: `${(100 - x) * 0.85}px`, ["--ty" as string]: `${(100 - y) * 0.8}px` }}>{l.ch}</text>
-                    );
-                  })}
-                </g>
-              );
-            })}
-          </g>
-        )}
+      {id === "soltar" && (
+        <g>
+          {/* Renglones que se apagan y sueltan sus letras, que suben hasta tu luz y se van. Cada uno a su ritmo. */}
+          {[0, 1, 2].map((i) => {
+            const dur = `${8 + i * 1.7}s`, start = -i * 2.9;
+            return (
+              <g key={i}>
+                <path className="sc-line sc-row" d={`M48 ${96 + i * 22} H${152 - i * 22}`} style={{ animationDuration: dur, animationDelay: `${start}s` }} />
+                {[...GLYPHS[i]!].map((ch, k) => (
+                  <text key={k} className="sc-glyph" x={54 + k * (20 - i * 4)} y={96 + i * 22 + 3} textAnchor="middle"
+                    style={{ animationDuration: dur, animationDelay: `${start + k * 0.2}s` }}>{ch}</text>
+                ))}
+              </g>
+            );
+          })}
+        </g>
+      )}
 
-        {id === "compania" && (
-          <g>
-            {/* Otras almas alrededor de la tuya; de la tuya salen chispas de luz que las alcanzan. */}
-            {[0, 1, 2, 3, 4].map((i) => {
-              const a = (i / 5) * Math.PI * 2 - Math.PI / 2 + 0.35, x = 100 + Math.cos(a) * 54, y = 100 + Math.sin(a) * 54;
-              return (
-                <g key={i}>
-                  <path className="sc-line sc-thread" d={`M100 100 L${x.toFixed(1)} ${y.toFixed(1)}`} />
-                  <g className="sc-float" style={{ ["--d" as string]: `${17 + i * 3}s`, ["--o" as string]: `${-i * 4}s` }}>
-                    <circle className="sc-soul" cx={x} cy={y} r={11 + (i % 3) * 2} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
-                  </g>
-                  <circle className="sc-spark" cx="100" cy="100" r="3.5" fill="url(#sc-core)"
-                    style={{ ["--tx" as string]: `${(x - 100).toFixed(1)}px`, ["--ty" as string]: `${(y - 100).toFixed(1)}px`, animationDelay: `${-i * 2.9}s` }} />
-                </g>
-              );
-            })}
-          </g>
-        )}
-      </g>
+      {id === "compania" && (
+        <g>
+          {/* Tu alma (la del escenario) está en la punta del hilo; por él viaja una chispa de luz hasta las otras. */}
+          <path className="sc-line sc-thread" d={THREAD} />
+          {[[138, 72, 18], [116, 138, 20], [66, 142, 16]].map(([x, y, r], i) => (
+            <circle key={i} className="sc-soul" cx={x} cy={y} r={r} fill="url(#sc-core)" filter="url(#sc-soft)" style={{ animationDelay: delay }} />
+          ))}
+          {[0, 1].map((i) => (
+            <circle key={i} className="sc-spark" r="4" fill="url(#sc-core)">
+              <animateMotion dur="6s" begin={`${-i * 3.4}s`} repeatCount="indefinite" path={THREAD} keyPoints="0;1;1" keyTimes="0;.6;1" calcMode="linear" />
+              <animate attributeName="opacity" dur="6s" begin={`${-i * 3.4}s`} repeatCount="indefinite" values="0;.9;.9;0;0" keyTimes="0;.12;.48;.6;1" />
+            </circle>
+          ))}
+        </g>
+      )}
     </svg>
   );
 }
