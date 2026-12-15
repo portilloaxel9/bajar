@@ -1,4 +1,5 @@
 import { TAGLINE } from "@bajar/core";
+import { LogoB } from "../components/LogoB";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
 
@@ -12,7 +13,7 @@ export function Home({ go, lit }: { go: (s: Screen) => void; lit: boolean }) {
     <section className="view home-view">
       <div style={{ width: "100%", display: "grid", gridTemplateColumns: "64px 1fr 64px", alignItems: "center" }}>
         <span />
-        <h1 className="logo-h"><img className="wordmark" src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="bajar" /></h1>
+        <h1 className="logo-h lockup"><LogoB size={30} animated /><img className="wordmark" src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="bajar" /></h1>
         <button className="back your-light" onClick={() => go("cuenta")}>{Icon.cuenta}<span>Tu luz</span></button>
       </div>
       <Soul variant="home" lit={lit} />

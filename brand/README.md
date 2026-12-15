@@ -19,14 +19,21 @@ La marca no explica: acompaña. Cada pieza tiene que bajar el volumen, no subirl
 - No lo estires, no lo inclines y no le pongas sombras, contornos ni gradientes.
 - Nunca va en mayúsculas ni con otra tipografía.
 
-## Isotipo: el alma
+## Isotipo: la b
 
-`isotipo.svg` es un núcleo claro y difuso con un halo lavanda, sin borde. No es un sol, ni una luna, ni un botón: es una presencia.
+`isotipo.svg` es la b de bajar: una sola forma que baja y se apoya (el palo se curva en la panza, sin unión), llena de luz lavanda. El color cae en diagonal, más profundo arriba a la izquierda y más claro abajo a la derecha, con un brillo interno en la panza, un reflejo tenue que baja por el palo y un halo suave alrededor.
 
-- Funciona solo, como ícono, avatar o pantalla de carga, o junto al logotipo.
-- Siempre va sobre Noche.
-- En pantalla se mueve: respira (4 s inhalar, 6 s exhalar), vaga despacio y titila apenas. Impreso queda quieto.
-- Nunca es una bola sólida, ni niebla sin núcleo.
+`logo.svg` es el logo completo: la b a la altura de las ascendentes, y la palabra.
+
+- La b sola es el ícono de app, el favicon y el avatar. Tamaño mínimo: 24 px.
+- Alrededor, libre, al menos el ancho del palo de la b.
+- A una tinta: lavanda sobre Noche, o Noche sobre claro para impresiones, sin brillo.
+- No la estires, no la inclines, no la contornees y nunca uses la Luz de fondo.
+- En pantalla, la b se enciende despacio (se aclara desde un desenfoque) y después respira con el alma: su brillo interno y su halo laten con el mismo reloj (componente `LogoB`).
+
+## El alma
+
+En la app, el alma tiene la misma estética que la b: un cuerpo de luz lavanda lleno, con el brillo interno abajo a la derecha, un reflejo tenue arriba a la izquierda, su resplandor y un halo sin borde. Respira, vaga y titila con ruido suave. Nunca es un disco duro: su borde siempre se apaga.
 
 ## Color
 

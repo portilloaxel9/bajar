@@ -1,14 +1,10 @@
 /**
- * La luz del alma, dibujada en un canvas.
+ * La luz del alma, dibujada en un canvas, con la estética de la b de la marca.
  *
- * Antes era un círculo difuminado con ciclos de CSS: se repetían y el halo tenía un borde visible.
- * Ahora cada parte de la luz se mueve con ruido suave (Perlin, de una dimensión): nunca repite
- * igual y nunca cambia de golpe. Las capas se suman (mezcla aditiva), como la luz real:
- * donde se superponen, brillan más.
- *
- *  - Halo: grande, muy tenue, sin borde (se apaga con una curva gaussiana).
- *  - Resplandor: tres nubes de luz que orbitan apenas alrededor del centro, cada una a su ritmo.
- *  - Núcleo: claro, chico, que vaga y titila.
+ * Es un cuerpo de luz lavanda, lleno, con un brillo interno abajo a la derecha (como la panza de la b)
+ * y un reflejo tenue arriba a la izquierda, rodeado de un resplandor y un halo sin borde.
+ * Cada parte se mueve con ruido suave (Perlin, de una dimensión): nunca repite igual y nunca
+ * cambia de golpe. La forma no es un círculo perfecto: se estira y gira apenas con el ruido.
  *
  * La respiración sigue el reloj compartido (breathAt) y entra y sale despacio: nada salta.
  */
@@ -84,6 +80,24 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
     ctx.restore();
   };
 
+  /** Un cuerpo de luz lleno: parejo por dentro y con un borde que se apaga suave, nunca duro. */
+  const BODY = [[0, 1], [0.45, 0.97], [0.66, 0.9], [0.8, 0.66], [0.9, 0.32], [0.96, 0.1], [1, 0]] as const;
+  const orb = (x: number, y: number, r: number, a: number, sx = 1, sy = 1, rot = 0) => {
+    if (a <= 0.001 || r <= 0) return;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy);
+    // El color cae en diagonal, como en la b: más profundo arriba a la izquierda, más claro abajo a la derecha.
+    const g = ctx.createRadialGradient(r * 0.12, r * 0.14, 0, 0, 0, r);
+    const tint = (o: number) => {
+      const t = Math.min(1, o / 0.8);
+      return [Math.round(214 - 58 * t), Math.round(222 - 50 * t), 255];
+    };
+    for (const [o, m] of BODY) { const [cr, cg, cb] = tint(o); g.addColorStop(o, `rgba(${cr},${cg},${cb},${(a * m).toFixed(4)})`); }
+    ctx.fillStyle = g;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+  };
+
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (!onScreen || document.hidden) { last = now; return; }
@@ -117,39 +131,30 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
       return [1 + e, 1 - e, still ? 0 : Math.PI * fbm(t * sp * 0.4, seed + 500 + n * 19)] as const;
     };
 
-    if (st.small) {
-      // Luz chica: halo, una nube y núcleo. Encendida (te acompañan), crece y brilla más.
-      const grow = (1 + 0.75 * glow) * (st.me ? 1.22 : 1);
-      const sk = 0.14 * k * breathScale;
-      blob(cx, cy, S * 0.46 * (0.8 + sk) * Math.min(1.08, grow), "140,156,255", (0.2 + 0.08 * k) * bright, ...shape(0, 0.07));
-      blob(cx + drift * S * 0.04 * fbm(t * 0.13, seed + 40), cy + drift * S * 0.04 * fbm(t * 0.11, seed + 70),
-        S * 0.24 * (1 + sk) * grow, "180,192,255", (0.34 + 0.1 * k) * bright, ...shape(1, 0.1));
-      const cf = 0.84 + 0.16 * fbm(t * 1.2, seed + 91);
-      blob(cx, cy, S * 0.12 * (1 + sk) * grow, "248,249,255", 0.78 * bright * cf, ...shape(2, 0.16));
-      ctx.globalCompositeOperation = "source-over";
-      return;
-    }
+    const shapeOf = (n: number, sp: number) => shape(n, sp);
+    const grow = st.small ? (1 + 0.7 * glow) * (st.me ? 1.22 : 1) : (st.home ? 1.08 : 1);
+    const sk = (st.small ? 0.12 : 0.1) * k * breathScale;
 
-    // Halo: grande y muy tenue, crece al inhalar. Termina bien adentro del lienzo: sin borde.
-    const haloR = S * 0.44 * (0.86 + 0.05 * fbm(t * 0.11, seed + 5) + 0.1 * k * breathScale);
-    blob(cx, cy, haloR, "140,156,255", (0.17 + 0.07 * k) * bright, ...shape(0, 0.05));
+    // Halo: grande y muy tenue, sin borde. Crece al inhalar.
+    const haloR = S * (st.small ? 0.46 : 0.44) * (0.86 + 0.05 * fbm(t * 0.11, seed + 5) + sk) * (st.small ? Math.min(1.08, grow) : 1);
+    blob(cx, cy, haloR, "140,156,255", (st.small ? 0.2 : 0.14) * (1 + 0.4 * k) * bright, ...shapeOf(0, 0.05));
 
-    // Resplandor: tres nubes que orbitan el centro a su ritmo (ninguna órbita se repite igual).
-    for (let n = 0; n < 3; n++) {
-      const sp = 0.05 + n * 0.023;
-      const ox = drift * S * 0.05 * fbm(t * sp, seed + 40 + n * 9);
-      const oy = drift * S * 0.05 * fbm(t * sp * 1.13, seed + 70 + n * 7);
-      const r = S * (0.2 + 0.025 * fbm(t * 0.2, seed + n * 13) + 0.04 * k * breathScale) * (st.home ? 1.08 : 1);
-      blob(cx + ox, cy + oy, r, n === 1 ? "190,200,255" : "160,176,255", (0.2 + 0.07 * k) * bright, ...shape(n + 1, 0.08 + n * 0.03));
-    }
+    // Resplandor: la luz que el cuerpo derrama alrededor (como el halo de la b).
+    const R = S * (st.small ? 0.15 : 0.19) * (1 + 0.04 * fbm(t * 0.3, seed + 151) + sk) * grow;
+    blob(cx, cy, R * 1.9, "169,184,255", (0.3 + 0.08 * k) * bright, ...shapeOf(1, 0.09));
 
-    // Núcleo: claro y difuso, nunca un disco: dos capas que vagan y titilan con su propio ruido.
-    const coreFlick = 0.86 + 0.14 * fbm(t * 1.1, seed + 91);
-    const kx = cx + drift * S * 0.018 * fbm(t * 0.16, seed + 101);
-    const ky = cy + drift * S * 0.018 * fbm(t * 0.14, seed + 131);
-    const coreR = S * (0.11 + 0.012 * fbm(t * 0.35, seed + 151) + 0.016 * k * breathScale) * (st.home ? 1.1 : 1);
-    blob(kx, ky, coreR * 2.1, "205,214,255", 0.42 * bright * coreFlick, ...shape(5, 0.12));
-    blob(kx, ky, coreR, "246,247,255", 0.62 * bright * coreFlick, ...shape(6, 0.17));
+    // Cuerpo: lleno de luz lavanda, apenas ovalado y girando con el ruido.
+    const [sx, sy, rot] = shapeOf(2, st.small ? 0.14 : 0.1);
+    ctx.globalCompositeOperation = "source-over";
+    orb(cx, cy, R, Math.min(1, 0.92 * bright), sx, sy, rot);
+
+    // Brillo interno, abajo a la derecha (como la panza de la b): titila con su propio ruido.
+    ctx.globalCompositeOperation = "screen";
+    const coreFlick = 0.82 + 0.18 * fbm(t * 1.1, seed + 91);
+    const hx = cx + R * (0.26 + 0.06 * fbm(t * 0.2, seed + 101)), hy = cy + R * (0.3 + 0.06 * fbm(t * 0.18, seed + 131));
+    blob(hx, hy, R * 0.78, "255,255,255", 0.62 * bright * coreFlick, ...shapeOf(3, 0.15));
+    // Reflejo tenue arriba a la izquierda: le da volumen, como el brillo del palo de la b.
+    blob(cx - R * 0.36, cy - R * 0.4, R * 0.5, "235,239,255", 0.16 * bright, ...shapeOf(4, 0.12));
     ctx.globalCompositeOperation = "source-over";
   };
 

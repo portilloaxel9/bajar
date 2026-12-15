@@ -77,10 +77,10 @@ export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => v
       const sway = (Math.random() - 0.5) * 26;
       const rot = (Math.random() - 0.5) * 34;
       anims.push(el.animate([
-        { transform: "translate(0, 0) rotate(0deg)", opacity: 1, filter: "blur(0px)" },
-        { transform: `translate(${sway}px, ${-dy * 0.3}px) rotate(${rot * 0.3}deg)`, opacity: 0.9, filter: "blur(0px)", offset: 0.35 },
-        { transform: `translate(${dx * 0.7}px, ${-dy * 0.7}px) rotate(${rot * 0.7}deg)`, opacity: 0.3, filter: "blur(2px)", offset: 0.7 },
-        { transform: `translate(${dx}px, ${-dy}px) rotate(${rot}deg)`, opacity: 0, filter: "blur(5px)" },
+        { transform: "translate(0, 0) rotate(0deg)", opacity: 1, filter: "blur(0px)", color: "#c3c8d6", textShadow: "0 0 0 rgba(169,184,255,0)" },
+        { transform: `translate(${sway}px, ${-dy * 0.3}px) rotate(${rot * 0.3}deg)`, opacity: 0.95, filter: "blur(0px)", color: "#dfe5ff", textShadow: "0 0 10px rgba(169,184,255,.75)", offset: 0.35 },
+        { transform: `translate(${dx * 0.7}px, ${-dy * 0.7}px) rotate(${rot * 0.7}deg)`, opacity: 0.3, filter: "blur(2px)", color: "#a9b8ff", textShadow: "0 0 14px rgba(169,184,255,.6)", offset: 0.7 },
+        { transform: `translate(${dx}px, ${-dy}px) rotate(${rot}deg)`, opacity: 0, filter: "blur(5px)", color: "#a9b8ff", textShadow: "0 0 18px rgba(169,184,255,0)" },
       ], {
         duration: FLIGHT_MS * (0.85 + Math.random() * 0.3),
         delay: (i / n) * WAVE_MS + Math.random() * 220,

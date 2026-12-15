@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { UI } from "@bajar/core";
 import { Toast, type ToastAction } from "./components/ui";
+import { LogoB } from "./components/LogoB";
 import { accountRequired, useSession } from "./lib/session";
 import { checkModerator, useCompania, type Note } from "./lib/useCompania";
 import { Welcome } from "./screens/Welcome";
@@ -93,7 +94,8 @@ export function App() {
   }, [screen]);
 
   // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
-  if (!session.ready) return <main className="app" />;
+  // Mientras se sabe si hay sesión: la b se enciende despacio, sola, en la noche.
+  if (!session.ready) return <main className="app loading"><LogoB size={72} animated label="bajar" /></main>;
 
   // Para usar bajar hace falta cuenta de Google. La Ayuda nunca: se puede abrir sin cuenta.
   const gated = accountRequired ? !session.isLinked : !session.welcomed;

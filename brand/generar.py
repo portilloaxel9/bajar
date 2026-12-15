@@ -7,6 +7,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 brand, public = root / "brand", root / "apps/web/public"
 iso = (brand / "isotipo.svg").read_text()
 logo = (brand / "logotipo.svg").read_text()
+lockup = (brand / "logo.svg").read_text()
 woff = pathlib.Path(glob.glob(str(root / "node_modules/.pnpm/@fontsource+figtree@*/node_modules/@fontsource/figtree/files/figtree-latin-300-normal.woff"))[0])
 font = "data:font/woff;base64," + base64.b64encode(woff.read_bytes()).decode()
 NOCHE = "#07080c"
@@ -21,10 +22,9 @@ def icon(size, scale):
     return page(f'<div style="position:absolute;left:{o}px;top:{o}px;width:{s}px;height:{s}px">{iso.replace("<svg ", f"<svg width={s} height={s} ")}</div>', size, size)
 
 og = page(f"""
-<div style="position:absolute;inset:0;background:radial-gradient(90% 80% at 30% 50%,#0f1324 0%,{NOCHE} 70%)"></div>
-<div style="position:absolute;left:80px;top:65px;width:500px;height:500px">{iso.replace('<svg ', '<svg width=500 height=500 ')}</div>
-<div style="position:absolute;left:600px;top:236px;width:430px">{logo.replace('<svg ', '<svg width=430 ')}</div>
-<div style="position:absolute;left:604px;top:430px;font:300 34px F;letter-spacing:.03em;color:#7a8093">no tenés que hacer nada</div>
+<div style="position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 30%,#10142a 0%,{NOCHE} 70%)"></div>
+<div style="position:absolute;left:250px;top:180px;width:700px">{lockup.replace('<svg ', '<svg width=700 ')}</div>
+<div style="position:absolute;left:0;right:0;top:440px;text-align:center;font:300 34px F;letter-spacing:.03em;color:#8d93a6">no tenés que hacer nada</div>
 """, 1200, 630)
 
 jobs = [
@@ -49,8 +49,9 @@ Image.open(public / "og.png").convert("RGB").save(public / "og.jpg", quality=88)
 (public / "og.png").unlink()
 
 # Favicon: el isotipo sobre la noche, en SVG.
-fav = iso.replace('<circle cx="256" cy="256" r="250"', f'<rect width="512" height="512" rx="112" fill="{NOCHE}"/><circle cx="256" cy="256" r="250"')
+fav = iso.replace("</defs>", f'</defs>\n  <rect width="512" height="512" rx="112" fill="{NOCHE}"/>', 1)
 (public / "favicon.svg").write_text(fav)
 # El logotipo que usa la app.
 (public / "logotipo.svg").write_text(logo)
+(public / "logo.svg").write_text(lockup)
 print("listo")
