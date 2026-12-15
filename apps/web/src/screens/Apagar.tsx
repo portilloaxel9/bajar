@@ -36,14 +36,14 @@ export function Apagar({ onBack, onHelp, lit, peers }: { onBack: () => void; onH
   const [cue, setCue] = useState("");
   const [quiet, setQuiet] = useState(false);
   const [adjust, setAdjust] = useState(false);
-  const [delay, setDelay] = useState("0s");
+  // El reloj de respiración se fija una vez: el alma ya respira en fase cuando empieza a hacerlo.
+  const [delay] = useState(() => `${syncDelaySeconds()}s`);
   const running = sound !== null;
 
   // Texto de la respiración o del anclaje
   useEffect(() => {
     if (!running) return;
     if (mode === "respirar") {
-      setDelay(`${syncDelaySeconds()}s`);
       const t = setInterval(() => setCue(BREATH_CUE[breathAt().phase]), 250);
       return () => clearInterval(t);
     }
@@ -87,10 +87,10 @@ export function Apagar({ onBack, onHelp, lit, peers }: { onBack: () => void; onH
       {/* Empezar y la frase ocupan el mismo lugar: al arrancar, nada salta. */}
       <div className={"lead" + (mode === "anclar" ? " long" : "")}>
         {running
-          ? <div className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div>
+          ? <div key={cue} className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div>
           : <button className="main start" onClick={() => pick(chosen)}>{Icon[chosen]}{UI.apagar.start}</button>}
       </div>
-      {!running && cue && <p className="pres">{cue}</p>}
+      {!running && cue && <p className="pres fade-in">{cue}</p>}
       <p className="pres ctrl">{breathingWithLabel(peers)}</p>
       {/* Mientras suena, el botón guarda su lugar (invisible) para que nada salte. */}
       <button className={"link adjust-toggle" + (running ? " held" : "")} aria-expanded={running || adjust} aria-controls="ajustes"

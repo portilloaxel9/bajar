@@ -30,26 +30,36 @@ export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incom
     setVisible(false);
     const f = fly.current, r = card.current?.getBoundingClientRect();
     if (!f || !r || matchMedia("(prefers-reduced-motion: reduce)").matches) { setTimeout(() => { setShown(n); setVisible(true); }, 500); return; }
-    f.style.transition = "none";
-    f.style.left = `${Math.random() < 0.5 ? -20 : innerWidth + 20}px`;
-    f.style.top = `${innerHeight * (0.15 + Math.random() * 0.3)}px`;
-    f.style.opacity = "0";
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      f.style.transition = "";
-      f.style.opacity = "1";
-      f.style.left = `${r.left + r.width / 2 - 5}px`;
-      f.style.top = `${r.top + r.height / 2 - 5}px`;
-    }));
+    // Vuela como una luciérnaga: por una curva, con un vaivén que se calma al llegar.
+    const fromLeft = Math.random() < 0.5;
+    const x0 = fromLeft ? -20 : innerWidth + 20, y0 = innerHeight * (0.15 + Math.random() * 0.3);
+    const x3 = r.left + r.width / 2, y3 = r.top + r.height / 2;
+    const x1 = x0 + (x3 - x0) * 0.3 + (fromLeft ? 40 : -40), y1 = y0 - 60 - Math.random() * 60;
+    const x2 = x3 + (fromLeft ? -60 : 60), y2 = y3 - 90 - Math.random() * 50;
+    const bez = (a: number, b: number, c: number, d: number, t: number) =>
+      (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+    const phase = Math.random() * 6;
+    const steps = 24;
+    const frames = Array.from({ length: steps + 1 }, (_, k) => {
+      const t = k / steps;
+      const wob = Math.sin(t * 9 + phase) * 10 * (1 - t); // el vaivén se apaga al llegar
+      return {
+        transform: `translate(${bez(x0, x1, x2, x3, t) - 11}px, ${bez(y0, y1, y2, y3, t) - 11 + wob}px)`,
+        opacity: t < 0.12 ? t / 0.12 : t > 0.9 ? (1 - t) / 0.1 : 1,
+      };
+    });
+    const dur = 2600;
+    f.animate(frames, { duration: dur, easing: "cubic-bezier(.45, .05, .35, 1)", fill: "forwards" });
     setTimeout(() => {
-      f.style.opacity = "0";
       setShown(n); setVisible(true); setArrive(true);
       setTimeout(() => setArrive(false), 1800);
-    }, 2500);
+    }, dur - 250);
   };
 
   useEffect(() => { if (incoming) land(incoming); }, [incoming]);
 
-  const next = () => { const i = idx + 1; setIdx(i); land(c.notes[i % c.notes.length]!); };
+  // La nota que se ve se queda fija mientras se apaga; la nueva llega con la luciérnaga.
+  const next = () => { setShown(current); const i = idx + 1; setIdx(i); land(c.notes[i % c.notes.length]!); };
 
   const tap = (seed: number) => {
     if (seed === c.mySeed) return toast("Esta es tu luz");

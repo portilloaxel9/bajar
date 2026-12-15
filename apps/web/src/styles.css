@@ -58,13 +58,22 @@ svg { display: block; }
 .ctrl { transition: opacity 1.2s; }
 
 /* alma */
-.soul { width: min(68vw, 260px); aspect-ratio: 1; position: relative; animation: wander 23s ease-in-out infinite; transition: opacity 1.5s; }
+/* La respiración no reemplaza las animaciones del alma (eso la hacía saltar): se suma encima.
+   --k va de -1 (exhalado) a 1 (inhalado) con el reloj compartido, siempre andando;
+   --amp dice cuánto respira (0 quieta, 1 respirando) y entra y sale despacio. */
+@property --k { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --amp { syntax: "<number>"; inherits: true; initial-value: 0; }
+@keyframes breathK { 0% { --k: -1; } 40% { --k: 1; } 100% { --k: -1; } }
+.soul { --amp: 0; width: min(68vw, 260px); aspect-ratio: 1; position: relative;
+  animation: wander 23s ease-in-out infinite, breathK 10s ease-in-out infinite var(--sync, 0s);
+  transition: opacity 1.5s, --amp 2.6s cubic-bezier(.45, 0, .25, 1); }
+.soul.breathing { --amp: 1; }
 .soul i, .soul b { position: absolute; border-radius: 50%; }
-.soul b { inset: 0; background: radial-gradient(circle, rgba(169,184,255,.26) 0%, rgba(169,184,255,.1) 32%, transparent 64%); filter: blur(8px); scale: .72; opacity: .6; animation: swell 11s ease-in-out infinite; transition: filter 1.2s; }
-.soul i { inset: 31%; background: var(--core); filter: blur(5px); scale: .85; animation: wander2 13s ease-in-out infinite, flick 4.7s ease-in-out infinite; transition: filter 1.2s; }
-.soul.breathing b { animation: inhalo 10s ease-in-out infinite; }
+.soul b { inset: 0; background: radial-gradient(circle, rgba(169,184,255,.26) 0%, rgba(169,184,255,.1) 32%, transparent 64%); filter: blur(8px); scale: .72; animation: swell 11s ease-in-out infinite; transition: filter 1.2s;
+  transform: scale(calc(1 + .34 * var(--k) * var(--amp))); opacity: calc(.62 + .32 * var(--k) * var(--amp)); }
 /* Respirando, el núcleo igual vaga y titila: la luz nunca queda quieta. */
-.soul.breathing i { animation: incore 10s ease-in-out infinite, wander2 13s ease-in-out infinite, flick 4.7s ease-in-out infinite; }
+.soul i { inset: 31%; background: var(--core); filter: blur(5px); scale: .85; animation: wander2 13s ease-in-out infinite, flick 4.7s ease-in-out infinite; transition: filter 1.2s;
+  transform: scale(calc(1 + .13 * var(--k) * var(--amp))); }
 .soul.dim { opacity: .5; }
 .soul.home { width: 240px; }
 .soul.home b { scale: 1; opacity: 1; animation: swell 11s ease-in-out infinite, flick 7.3s ease-in-out infinite; }
@@ -99,9 +108,12 @@ select { appearance: none; padding: 0 36px 0 20px; background: var(--refugio) ur
 .box { background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 22px; padding: 16px; }
 textarea { width: 100%; resize: none; background: transparent; border: 0; color: var(--niebla); font: 300 17px/1.7 Figtree, system-ui, sans-serif; padding: 0; }
 textarea::placeholder { color: var(--faint); }
-.main-text { min-height: 34vh; }
-.out { min-height: 34vh; font-size: 17px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; pointer-events: none; }
-.out span { display: inline-block; transition: transform 4s ease-out, opacity 4s ease-out, filter 4s ease-out; }
+.main-text { display: block; height: 34vh; } /* block: sin el hueco de línea que hacía saltar el botón */
+/* Las letras arrancan exactamente donde estaba el texto: misma letra, mismo interlineado, palabras enteras. */
+.out { height: 34vh; overflow: hidden; font: 300 17px/1.7 Figtree, system-ui, sans-serif; color: var(--niebla); pointer-events: none; overflow-wrap: anywhere; }
+.out-line { display: block; white-space: pre-wrap; }
+.out-word { display: inline-block; white-space: nowrap; }
+.out-ch { display: inline-block; will-change: transform, opacity; }
 .link { align-self: flex-start; background: none; border: 0; padding: 0 2px; color: var(--dim); font-size: 14px; }
 .look { display: flex; flex-direction: column; gap: 14px; }
 .look label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--dim); }
@@ -132,7 +144,7 @@ textarea::placeholder { color: var(--faint); }
 .mod-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--profundidad); }
 .mod-row p { margin: 0; flex: 1; }
 .mod-row button { min-height: 36px; font-size: 13px; padding: 0 12px; }
-.fly { position: fixed; width: 22px; height: 22px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--core); filter: blur(2.5px); pointer-events: none; opacity: 0; z-index: 8; transition: left 2.4s cubic-bezier(.4,0,.2,1), top 2.4s cubic-bezier(.3,.6,.4,1), opacity .6s; }
+.fly { position: fixed; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--core); filter: blur(2.5px); pointer-events: none; opacity: 0; z-index: 8; will-change: transform, opacity; }
 
 /* ayuda */
 .two { position: relative; width: 90px; height: 70px; }
@@ -299,6 +311,8 @@ textarea::placeholder { color: var(--faint); }
   .sc-glyph { opacity: .7; }
   .sc-smil { display: none; }
   .soul i, .peer i, .sky i, .sc-soul { animation: glow 9s ease-in-out infinite !important; }
+  /* Respirando con movimiento reducido: el halo solo late en brillo, sin crecer. */
+  .soul b, .soul i { transform: none; }
 }
 @keyframes glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
 
@@ -306,13 +320,24 @@ textarea::placeholder { color: var(--faint); }
 .stage-art { position: absolute; inset: 0; }
 
 /* Soltar: mientras se mantiene apretado, lo escrito se levanta y se aclara. */
-.soltar { --hold: 0; }
-.soltar .write .box { transform: translateY(calc(var(--hold) * -18px)); opacity: calc(1 - var(--hold) * .45); filter: blur(calc(var(--hold) * 1.5px)); }
+/* --hold va de 0 a 1 mientras se mantiene apretado. Registrada, puede volver a 0 con transición:
+   si soltás antes, o cuando terminó de irse todo, la caja baja despacio en vez de caer de golpe. */
+@property --hold { syntax: "<number>"; inherits: true; initial-value: 0; }
+.soltar { --hold: 0; transition: --hold 1.2s cubic-bezier(.22, .61, .36, 1); }
+.soltar.holding { transition: none; }
+.soltar .main-box { transform: translateY(calc(var(--hold) * -12px));
+  box-shadow: 0 calc(var(--hold) * 18px) calc(var(--hold) * 40px) calc(var(--hold) * -18px) rgba(169, 184, 255, .35); }
+.soltar .main-text { opacity: calc(1 - var(--hold) * .15); }
+/* Lo demás no se saca del lugar mientras se suelta: se apaga, y vuelve después. */
+.calm-hide { transition: opacity 1.6s ease, filter 1.6s ease; }
+.releasing .calm-hide { opacity: 0; filter: blur(3px); pointer-events: none; }
+.hold-hint { opacity: 0; transition: opacity .8s ease; }
+.hold-hint.on { opacity: 1; }
 .main.hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   background: linear-gradient(90deg, rgba(169, 184, 255, .22) calc(var(--hold) * 100%), transparent 0) var(--refugio); }
 .main.hold:disabled { opacity: .45; }
 .hold-hint { margin-top: -6px; }
-@media (prefers-reduced-motion: reduce) { .soltar .write .box { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .soltar .main-box { transform: none; } }
 
 /* ---- Foco y campos ---- */
 /* Los campos de texto no llevan su propio contorno: se ilumina la caja que los contiene,
@@ -357,3 +382,20 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Tu luz: el link tiene zona táctil completa. */
 .source-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
 .adjust-toggle.held { visibility: hidden; }
+
+/* ---- Movimiento ----
+   Todo lo que aparece entra despacio y desacelerando (ease-out): nada se corta ni salta. */
+@keyframes softIn { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* Cada pantalla entra apenas, sin el corte seco de un cambio de página. */
+.view { animation: softIn .7s cubic-bezier(.22, .61, .36, 1) backwards; }
+/* "Inhalá" / "Exhalá" y las frases de Anclar se funden en vez de reemplazarse. */
+.cue { animation: fadeIn 1.1s ease-out backwards; }
+.fade-in { animation: fadeIn 1.4s ease-out backwards; }
+/* Los ajustes de Apagar se despliegan de a uno. (backwards: no pisa la opacidad del modo quieto.) */
+.adjust:not([hidden]) > * { animation: softIn .8s cubic-bezier(.22, .61, .36, 1) backwards; }
+.adjust:not([hidden]) > :nth-child(2) { animation-delay: .08s; }
+.adjust:not([hidden]) > :nth-child(3) { animation-delay: .16s; }
+@media (prefers-reduced-motion: reduce) {
+  .view, .adjust:not([hidden]) > * { animation-name: fadeIn; }
+}

@@ -24,6 +24,7 @@ La guía oficial está en `brand/README.md`. Los valores viven en `packages/core
 - **Las luces son "almas":** núcleo claro y difuso con halo lavanda, sin borde definido. Se mueven de forma orgánica (vagan por recorridos irregulares, titilan suave y respiran). Nunca son bolas sólidas ni niebla sin núcleo.
 - **Movimiento:** lento (4–10 s), nada que parpadee, siempre respetando `prefers-reduced-motion`. Las animaciones en bucle no se reinician de golpe: cada parte tiene su ritmo y arranca ya andando.
 - **La luz del alma nunca queda quieta:** aunque respire, el núcleo vaga y titila. Con movimiento reducido no se desplaza, pero su brillo late apenas (solo opacidad).
+- **Animaciones sin cortes:** nada se reemplaza de golpe. La respiración del alma se suma con propiedades registradas (`--k` sigue el reloj compartido, `--amp` entra y sale en 2,6 s), nunca cambiando la animación. Las frases se funden, cada pantalla entra con un fundido corto y, mientras algo se va, lo demás se apaga en su lugar (no se saca del DOM). En Soltar, las letras salen en ola por palabras enteras, con WAAPI, y la caja vuelve cuando terminó la última. La luciérnaga vuela por una curva con vaivén.
 - **Voz:** español rioplatense, con voseo, frases cortas y verbos suaves ("Respirá. Todo baja.", "Podés quedarte un rato."). Nada motivacional, clínico ni de urgencia.
 - **Iconos:** SVG de línea fina. Sin emojis.
 

@@ -4,11 +4,10 @@ export function Soul({ variant, breathing, dim, lit, delay }: {
   variant?: "home"; breathing?: boolean; dim?: boolean; lit?: boolean; delay?: string;
 }) {
   const cls = ["soul", variant, breathing && "breathing", dim && "dim", lit && "lit"].filter(Boolean).join(" ");
-  const style = delay ? { animationDelay: delay } : undefined;
   return (
-    <div className={cls} aria-hidden="true">
-      <b style={breathing ? style : undefined} />
-      <i style={breathing ? style : undefined} />
+    <div className={cls} aria-hidden="true" style={delay ? { ["--sync" as string]: delay } : undefined}>
+      <b />
+      <i />
     </div>
   );
 }
