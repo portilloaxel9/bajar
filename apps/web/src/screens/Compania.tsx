@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { UI, NOTE_MAX_LENGTH, placeLights, presenceLabel, syncDelaySeconds } from "@bajar/core";
+import { UI, NOTE_MAX_LENGTH, placeLights, presenceLabel, syncDelaySeconds, TOPICS, sortNotesFor, type TopicId } from "@bajar/core";
 import { Header, Icon, MiniSoul } from "../components/ui";
 import type { useCompania, Note } from "../lib/useCompania";
 
 type C = ReturnType<typeof useCompania>;
 
-export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incoming, caller, onGiveBack }: {
-  onBack: () => void; onHelp: () => void; c: C; toast: (t: string) => void; isModerator: boolean; litSelf: boolean; incoming: Note | null;
+export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, litSelf, incoming, caller, onGiveBack }: {
+  onBack: () => void; onHelp: () => void; topics?: TopicId[]; c: C; toast: (t: string) => void; isModerator: boolean; litSelf: boolean; incoming: Note | null;
   /** La luz de quien te acaba de acompañar: tocarla le devuelve la luz. */
   caller: number | null; onGiveBack: (to: number) => void;
 }) {
@@ -23,7 +23,10 @@ export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incom
   const lastSent = useRef(0);
   const lights = placeLights(c.seeds, c.mySeed);
   const delay = `${syncDelaySeconds()}s`;
-  const current = shown ?? c.notes[idx % c.notes.length]!;
+  // Primero las notas escritas para quien pasa por lo mismo; después, todas las demás.
+  const notes = sortNotesFor(c.notes, topics);
+  const current = shown ?? notes[idx % notes.length]!;
+  const [noteTopic, setNoteTopic] = useState<string>("");
 
   /** Una nota entra como luciérnaga desde un borde. */
   const land = (n: Note) => {
@@ -59,7 +62,7 @@ export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incom
   useEffect(() => { if (incoming) land(incoming); }, [incoming]);
 
   // La nota que se ve se queda fija mientras se apaga; la nueva llega con la luciérnaga.
-  const next = () => { setShown(current); const i = idx + 1; setIdx(i); land(c.notes[i % c.notes.length]!); };
+  const next = () => { setShown(current); const i = idx + 1; setIdx(i); land(notes[i % notes.length]!); };
 
   const tap = (seed: number) => {
     if (seed === c.mySeed) return toast("Esta es tu luz");
@@ -71,7 +74,7 @@ export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incom
     toast("Le mandaste compañía a alguien");
   };
 
-  const leave = async () => { const m = await c.leaveNote(mine); if (m) { setSent(m); if (m.startsWith("Gracias")) setMine(""); } };
+  const leave = async () => { const m = await c.leaveNote(mine, noteTopic || null); if (m) { setSent(m); if (m.startsWith("Gracias")) setMine(""); } };
   const report = async () => { setRepLabel(await c.report(current)); setTimeout(() => setRepLabel("Reportar"), 3000); };
 
   return (
@@ -101,6 +104,10 @@ export function Compania({ onBack, onHelp, c, toast, isModerator, litSelf, incom
         <textarea rows={1} aria-label={UI.compania.noteLabel} maxLength={NOTE_MAX_LENGTH} value={mine} onChange={(e) => setMine(e.target.value)} placeholder={UI.compania.notePlaceholder} />
         <button onClick={leave} aria-label="Enviar nota">{Icon.enviar}</button>
       </div>
+      <select className="note-topic" aria-label={UI.contar.notePick} value={noteTopic} onChange={(e) => setNoteTopic(e.target.value)}>
+        <option value="">{UI.contar.noteAny}</option>
+        {TOPICS.map((t) => <option key={t.id} value={t.id}>{UI.contar.notePick} {t.label.toLowerCase()}</option>)}
+      </select>
       <p className="small">{sent}</p>
 
       {isModerator && (

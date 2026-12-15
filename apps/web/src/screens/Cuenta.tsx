@@ -8,7 +8,7 @@ import type { Session } from "../lib/session";
  * Por ahora solo con Google: el mail necesita un SMTP propio y Apple su propia config
  * (session.linkEmail y linkProvider("apple") quedan listos para cuando estén).
  */
-export function Cuenta({ onBack, session }: { onBack: () => void; session: Session }) {
+export function Cuenta({ onBack, session, onContar }: { onBack: () => void; session: Session; onContar: () => void }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -34,6 +34,7 @@ export function Cuenta({ onBack, session }: { onBack: () => void; session: Sessi
           <p className="small">{msg || UI.cuenta.privacy}</p>
         </>
       )}
+      <button className="link contar-entry" onClick={onContar}>{UI.cuenta.situation}</button>
       <a className="small source-link" href={SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto" }}>{SOURCE.label}</a>
     </section>
   );

@@ -3,7 +3,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { HOUSE_NOTES, NOTE_MAX_LENGTH, newSeed } from "@bajar/core";
 import { supabase } from "./supabase";
 
-export interface Note { id: string; body: string; author: "bajar" | "alguien"; }
+export interface Note { id: string; body: string; author: "bajar" | "alguien"; topic?: string | null; }
 export interface Pending { id: string; body: string; }
 export interface Report { id: string; note_id: string; body: string; }
 
@@ -65,7 +65,11 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   // Notas publicadas
   const loadNotes = useCallback(async () => {
     if (!supabase) return;
-    const { data } = await supabase.from("notes").select("id, body, author").order("created_at", { ascending: false }).limit(200);
+    // Con el tema, si la migración ya está aplicada; si no, como antes.
+    const withTopic = await supabase.from("notes").select("id, body, author, topic").order("created_at", { ascending: false }).limit(200);
+    const data: Note[] | null = withTopic.error
+      ? ((await supabase.from("notes").select("id, body, author").order("created_at", { ascending: false }).limit(200)).data as Note[] | null)
+      : (withTopic.data as Note[] | null);
     if (data?.length) setNotes([...data].sort(() => Math.random() - 0.5) as Note[]);
   }, []);
   useEffect(() => { void loadNotes(); }, [loadNotes]);
@@ -88,11 +92,14 @@ export function useCompania(userId: string | null, isModerator: boolean) {
     void channel.current?.send({ type: "broadcast", event: "pulse", payload: { to, from: mySeed, back } });
   };
 
-  const leaveNote = async (body: string): Promise<string> => {
+  /** `topic`: opcional, para alguien que pasa por algo puntual. La nota sigue siendo anónima. */
+  const leaveNote = async (body: string, topic: string | null = null): Promise<string> => {
     const text = body.trim().slice(0, NOTE_MAX_LENGTH);
     if (!text) return "";
     if (!supabase || !userId) return "No se pudo enviar ahora. Probá más tarde.";
-    const { error } = await supabase.from("pending_notes").insert({ body: text });
+    let { error } = await supabase.from("pending_notes").insert(topic ? { body: text, topic } : { body: text });
+    // Sin la migración aplicada todavía, la nota se manda igual, sin tema.
+    if (error && topic && error.code !== "P0001") ({ error } = await supabase.from("pending_notes").insert({ body: text }));
     if (error) return error.code === "P0001" ? error.message : "No se pudo enviar ahora. Probá más tarde.";
     return "Gracias. La leemos antes de que le llegue a alguien.";
   };

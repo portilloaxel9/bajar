@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AFTER_RELEASE, LOOK_QUESTIONS, UI } from "@bajar/core";
+import { AFTER_RELEASE, LOOK_QUESTIONS, UI, soltarFor, type TopicId } from "@bajar/core";
 import { Header, Icon } from "../components/ui";
 
 /** Cuánto hay que mantener apretado, y cuánto tarda todo en irse. */
@@ -26,7 +26,9 @@ function Letters({ text }: { text: string }) {
 }
 
 /** Todo vive en memoria del componente: nada se guarda ni se envía. */
-export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => void }) {
+export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; onHelp: () => void; topics?: TopicId[] }) {
+  // El disparador y las preguntas, a medida de lo que le pasa (si lo contó).
+  const own = soltarFor(topics, { placeholder: UI.soltar.placeholder, questions: LOOK_QUESTIONS });
   const [text, setText] = useState("");
   const [answers, setAnswers] = useState(["", "", ""]);
   const [look, setLook] = useState(false);
@@ -137,7 +139,7 @@ export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => v
         <div className="box main-box">
           {releasing === null ? (
             <textarea className="main-text" ref={field} aria-label={UI.soltar.label} {...noAssist} value={text}
-              onChange={(e) => { setText(e.target.value); if (after) setAfter(""); }} placeholder={UI.soltar.placeholder} />
+              onChange={(e) => { setText(e.target.value); if (after) setAfter(""); }} placeholder={own.placeholder} />
           ) : (
             <div className="out" ref={out} aria-hidden="true"><Letters text={releasing} /></div>
           )}
@@ -148,7 +150,7 @@ export function Soltar({ onBack, onHelp }: { onBack: () => void; onHelp: () => v
         </button>
         {look && (
           <div className="look box calm-hide">
-            {LOOK_QUESTIONS.map((q, i) => (
+            {own.questions.map((q, i) => (
               <label key={q}>{q}
                 <textarea rows={2} {...noAssist} value={answers[i]} readOnly={busy}
                   onChange={(e) => setAnswers(answers.map((a, j) => (j === i ? e.target.value : a)))} />

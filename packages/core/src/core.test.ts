@@ -49,3 +49,30 @@ describe("welcomeCompanyLabel", () => {
     expect(welcomeCompanyLabel(4)).toBe("Hay 4 almas acá, bajando con vos.");
   });
 });
+
+import { anchorsFor, cleanTopics, soltarFor, sortNotesFor, MAX_TOPICS } from "./situation";
+
+describe("situación", () => {
+  it("solo deja temas conocidos, sin repetir y como mucho tres", () => {
+    expect(cleanTopics(["duelo", "x", "duelo", "soledad", "ansiedad", "insomnio"])).toEqual(["duelo", "soledad", "ansiedad"]);
+    expect(cleanTopics(null)).toEqual([]);
+    expect(cleanTopics(["duelo", "soledad", "ansiedad", "pareja"]).length).toBe(MAX_TOPICS);
+  });
+  it("intercala las frases del tema con las de siempre", () => {
+    const a = anchorsFor(["duelo"], ["b1", "b2", "b3"]);
+    expect(a[1]).toBe("b1");
+    expect(a).toContain("b3");
+    expect(a.length).toBe(5);
+    expect(anchorsFor([], ["b1"])).toEqual(["b1"]);
+  });
+  it("Soltar usa el disparador del primer tema", () => {
+    const base = { placeholder: "base", questions: ["q1", "q2", "q3"] };
+    expect(soltarFor(["separacion"], base).placeholder).toBe("Lo que más extraño es…");
+    expect(soltarFor([], base)).toEqual(base);
+  });
+  it("las notas del tema van primero, sin perder las otras", () => {
+    const notes = [{ id: 1, topic: null }, { id: 2, topic: "duelo" }, { id: 3, topic: "soledad" }];
+    expect(sortNotesFor(notes, ["soledad"]).map((n) => n.id)).toEqual([3, 1, 2]);
+    expect(sortNotesFor(notes, []).length).toBe(3);
+  });
+});

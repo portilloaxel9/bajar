@@ -414,3 +414,12 @@ h1[tabindex="-1"]:focus { outline: none; }
 }
 .main:not(.ghost):not(.hold):hover, .sp button:hover { border-color: rgba(169, 184, 255, .42); }
 .main.hold { border-color: rgba(169, 184, 255, .26); box-shadow: inset 0 1px 0 rgba(223, 229, 255, .08), 0 0 26px -14px var(--luz); }
+
+/* ---- Contar lo que pasa ---- */
+.topics { width: 100%; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.topic { min-height: 44px; font-size: 15px; padding: 0 18px; }
+.topic:disabled { opacity: .4; cursor: default; }
+.topic.harm { background: transparent; border-color: rgba(169, 184, 255, .3); color: #dfe3ee; }
+.contar-entry { align-self: center; font-size: 14px; color: var(--dim); text-align: center; text-wrap: balance; }
+.clear-topics { align-self: center; }
+.note-topic { width: 100%; min-height: 44px; font-size: 14px; color: var(--dim); }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { UI, ANCHORS, ANCHOR_INTERVAL_MS, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@bajar/core";
+import { UI, ANCHORS, ANCHOR_INTERVAL_MS, anchorsFor, type TopicId, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@bajar/core";
 import { Header, Icon, Soul } from "../components/ui";
 import { Ambience, type Sound } from "../lib/audio";
 
@@ -25,7 +25,7 @@ function remember(v: { sound: Sound; minutes: number }) {
   try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* sin guardado: no pasa nada */ }
 }
 
-export function Apagar({ onBack, onHelp, lit, peers }: { onBack: () => void; onHelp: () => void; lit: boolean; peers: number }) {
+export function Apagar({ onBack, onHelp, lit, peers, topics = [] }: { onBack: () => void; onHelp: () => void; lit: boolean; peers: number; topics?: TopicId[] }) {
   const ambience = useRef(new Ambience()).current;
   const [mode, setMode] = useState<"respirar" | "anclar">("respirar");
   const last = useRef(remembered()).current;
@@ -48,10 +48,12 @@ export function Apagar({ onBack, onHelp, lit, peers }: { onBack: () => void; onH
       return () => clearInterval(t);
     }
     let i = 0;
-    setCue(ANCHORS[0]!);
-    const t = setInterval(() => { i++; setCue(ANCHORS[i % ANCHORS.length]!); }, ANCHOR_INTERVAL_MS);
+    // Anclar habla también de lo que le pasa, si lo contó (una frase del tema, una de siempre).
+    const anchors = anchorsFor(topics, ANCHORS);
+    setCue(anchors[0]!);
+    const t = setInterval(() => { i++; setCue(anchors[i % anchors.length]!); }, ANCHOR_INTERVAL_MS);
     return () => clearInterval(t);
-  }, [running, mode]);
+  }, [running, mode, topics]);
 
   // Duración y apagado gradual
   useEffect(() => {

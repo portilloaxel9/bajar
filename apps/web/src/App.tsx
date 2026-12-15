@@ -11,8 +11,10 @@ import { Soltar } from "./screens/Soltar";
 import { Compania } from "./screens/Compania";
 import { Ayuda } from "./screens/Ayuda";
 import { Cuenta } from "./screens/Cuenta";
+import { Contar } from "./screens/Contar";
+import { useSituation } from "./lib/useSituation";
 
-export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "cuenta";
+export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "cuenta" | "contar";
 
 /**
  * Solo en desarrollo (?almas=6) o en una demo armada con VITE_DEMO=1: simula almas
@@ -38,6 +40,8 @@ export function App() {
   const toastTimer = useRef<number>();
   const lastPulse = useRef(0);
   const c = useCompania(session.userId, isModerator);
+  // Lo que a la persona le está pasando, si lo contó: personaliza Apagar, Soltar y Compañía.
+  const sit = useSituation(session.userId);
 
   useEffect(() => { void checkModerator(session.userId).then(setModerator); }, [session.userId]);
 
@@ -111,12 +115,13 @@ export function App() {
 
   return (
     <main className="app">
-      {screen === "home" && <Home go={go} lit={lit} />}
-      {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} />}
-      {screen === "soltar" && <Soltar onBack={home} onHelp={help} />}
-      {screen === "compania" && <Compania onBack={home} onHelp={help} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack} />}
+      {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} />}
+      {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} />}
+      {screen === "soltar" && <Soltar onBack={home} onHelp={help} topics={sit.topics} />}
+      {screen === "compania" && <Compania onBack={home} onHelp={help} topics={sit.topics} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack} />}
       {screen === "ayuda" && <Ayuda onBack={home} />}
-      {screen === "cuenta" && <Cuenta onBack={home} session={session} />}
+      {screen === "cuenta" && <Cuenta onBack={home} session={session} onContar={() => go("contar")} />}
+      {screen === "contar" && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} />}
       <Toast text={toastText} action={toastAction} onHold={(h) => {
         window.clearTimeout(toastTimer.current);
         if (!h) toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, 4000);

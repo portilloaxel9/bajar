@@ -1,9 +1,9 @@
-import { TAGLINE } from "@bajar/core";
+import { TAGLINE, UI, topicLabel, type TopicId } from "@bajar/core";
 import { LogoB } from "../components/LogoB";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
 
-export function Home({ go, lit }: { go: (s: Screen) => void; lit: boolean }) {
+export function Home({ go, lit, topics }: { go: (s: Screen) => void; lit: boolean; topics: TopicId[] }) {
   const spaces: { id: Screen; label: string }[] = [
     { id: "apagar", label: "Apagar" },
     { id: "soltar", label: "Soltar" },
@@ -18,6 +18,10 @@ export function Home({ go, lit }: { go: (s: Screen) => void; lit: boolean }) {
       </div>
       <Soul variant="home" lit={lit} />
       <p className="tag">{TAGLINE}</p>
+      {/* Contar lo que pasa es opcional: una entrada tranquila, nunca un pedido. */}
+      <button className="link quiet-link contar-entry" onClick={() => go("contar")}>
+        {topics.length ? UI.contar.entrySet + topics.map(topicLabel).join(", ").toLowerCase() : UI.contar.entry}
+      </button>
       <nav className="spaces">
         {spaces.map((s) => (
           <div className="sp" key={s.id}>
