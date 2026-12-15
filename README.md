@@ -6,7 +6,7 @@ Espacio de pausa para momentos de ansiedad, soledad o saturación: sin rachas, m
 
 ## Espacios
 
-- **Apagar:** un alma de luz que respira (4 s inhalar, 6 s exhalar), con lluvia, mar, ruido marrón o silencio. También tiene el modo **Anclar** y duraciones de 10, 20 o 30 minutos, 1 hora o sin fin.
+- **Descansar:** un alma de luz que respira (4 s inhalar, 6 s exhalar), con lluvia, mar, ruido marrón o silencio. También tiene el modo **Anclar** y duraciones de 10, 20 o 30 minutos, 1 hora o sin fin.
 - **Soltar:** escribís lo que te pesa y se disuelve. Nunca se guarda ni se envía.
 - **Compañía:** luces de las personas conectadas que respiran juntas. Podés tocar una para acompañarla. Las notas anónimas se moderan antes de publicarse y viajan a una sola persona.
 - **Ayuda:** líneas reales y siempre visibles, sin pago ni registro.

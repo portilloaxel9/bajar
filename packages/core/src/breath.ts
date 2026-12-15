@@ -1,7 +1,7 @@
 /**
  * Reloj de respiración compartido.
  * Todas las personas respiran con el mismo ciclo, anclado a la hora del sistema,
- * así las luces de Compañía y el alma de Apagar quedan sincronizadas sin servidor.
+ * así las luces de Compañía y el alma de Descansar quedan sincronizadas sin servidor.
  */
 export const INHALE_MS = 4000;
 export const EXHALE_MS = 6000;

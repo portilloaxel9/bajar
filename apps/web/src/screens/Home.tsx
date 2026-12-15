@@ -5,7 +5,7 @@ import type { Screen } from "../App";
 
 export function Home({ go, lit, topics }: { go: (s: Screen) => void; lit: boolean; topics: TopicId[] }) {
   const spaces: { id: Screen; label: string }[] = [
-    { id: "apagar", label: "Apagar" },
+    { id: "apagar", label: "Descansar" },
     { id: "soltar", label: "Soltar" },
     { id: "compania", label: "Compañía" },
   ];

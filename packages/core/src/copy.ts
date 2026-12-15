@@ -49,7 +49,7 @@ export const WELCOME = {
   madeSoft: "Para bajar un rato, sin tener que hacer nada.",
   /** Lo que se puede hacer, contado con una animación cada uno. */
   scenes: [
-    { id: "apagar", name: "Apagar", line: "Acostate. Dejá que el mar respire con vos." },
+    { id: "apagar", name: "Descansar", line: "Acostate. Dejá que el mar respire con vos." },
     { id: "soltar", name: "Soltar", line: "Escribí lo que te pesa y miralo irse. Nadie lo lee." },
     { id: "compania", name: "Compañía", line: "Otras personas sienten lo mismo, ahora. Sin nombres, solo compañía." },
   ],
@@ -101,7 +101,7 @@ export function breathingWithLabel(count: number): string {
  * Una idea por línea, y solo las líneas que hacen falta.
  */
 export const UI = {
-  apagar: { title: "Apagar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar", adjust: "Ajustar", hideAdjust: "Listo" },
+  apagar: { title: "Descansar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar", adjust: "Ajustar", hideAdjust: "Listo" },
   soltar: { title: "Soltar", sub: "Escribí lo que te pesa.", placeholder: "Acá podés soltarlo…", privacy: "No se guarda.", hold: "Mantené apretado para soltarlo.", label: "Lo que te pesa" },
   compania: {
     title: "Compañía",

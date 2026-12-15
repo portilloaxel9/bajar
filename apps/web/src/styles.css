@@ -209,7 +209,7 @@ textarea::placeholder { color: var(--faint); }
 .sc-drift { animation: scDrift 24s ease-in-out infinite; }
 @keyframes scDrift { 0%, 100% { translate: 0 0; } 23% { translate: 2.5px -3px; } 49% { translate: -1.5px -4.5px; } 74% { translate: -3px 1.5px; } }
 
-/* Apagar: el mar se corre y a la vez sube y baja; tu luz brilla en el agua; el sonido se abre hacia afuera. */
+/* Descansar: el mar se corre y a la vez sube y baja; tu luz brilla en el agua; el sonido se abre hacia afuera. */
 .sc-wave { animation: scWave 10s linear infinite; }
 .sc-wave.slow { animation-duration: 14s; animation-direction: reverse; }
 @keyframes scWave { from { translate: 0 0; } to { translate: -60px 0; } }
@@ -350,7 +350,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Inicio: "Tu luz" con su palabra, chica. */
 .your-light { width: 64px; display: flex; flex-direction: column; gap: 2px; align-items: center; color: var(--dim); }
 .your-light span { font-size: 11px; letter-spacing: .02em; }
-/* Apagar: Empezar y la frase comparten lugar; los ajustes se despliegan aparte. */
+/* Descansar: Empezar y la frase comparten lugar; los ajustes se despliegan aparte. */
 /* Siempre del alto de una frase de Anclar (dos renglones): cambiar de modo no mueve nada. */
 .lead { min-height: 5.2em; display: grid; place-items: center; width: 100%; }
 .adjust { display: contents; }
@@ -378,7 +378,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* "Inhalá" / "Exhalá" y las frases de Anclar se funden en vez de reemplazarse. */
 .cue { animation: fadeIn 1.1s ease-out backwards; }
 .fade-in { animation: fadeIn 1.4s ease-out backwards; }
-/* Los ajustes de Apagar se despliegan de a uno. (backwards: no pisa la opacidad del modo quieto.) */
+/* Los ajustes de Descansar se despliegan de a uno. (backwards: no pisa la opacidad del modo quieto.) */
 .adjust:not([hidden]) > * { animation: softIn .8s cubic-bezier(.22, .61, .36, 1) backwards; }
 .adjust:not([hidden]) > :nth-child(2) { animation-delay: .08s; }
 .adjust:not([hidden]) > :nth-child(3) { animation-delay: .16s; }
