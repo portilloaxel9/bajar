@@ -77,7 +77,7 @@ describe("situación", () => {
   });
 });
 
-describe("luces de bajar", () => {
+describe("luces de quieto", () => {
   it("completan el cielo y dejan lugar a la gente real", () => {
     const now = Date.UTC(2026, 11, 16, 12);
     expect(houseLights(now, 0).length).toBeGreaterThan(0);

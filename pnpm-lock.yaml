@@ -10,12 +10,12 @@ importers:
 
   apps/web:
     dependencies:
-      '@bajar/core':
-        specifier: workspace:*
-        version: link:../../packages/core
       '@fontsource/figtree':
         specifier: ^5.3.1
         version: 5.3.1
+      '@quieto/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@supabase/supabase-js':
         specifier: ^2.45.0
         version: 2.120.0
@@ -2156,7 +2156,7 @@ snapshots:
 
   '@babel/helper-annotate-as-pure@7.29.17':
     dependencies:
-      '@babel/types': 7.29.18
+      '@babel/types': 7.29.20
 
   '@babel/helper-compilation-targets@7.29.17':
     dependencies:
@@ -2203,7 +2203,7 @@ snapshots:
     dependencies:
       '@babel/helper-skip-transparent-expression-wrappers': 7.29.17
       '@babel/traverse': 7.29.20
-      '@babel/types': 7.29.18
+      '@babel/types': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2225,7 +2225,7 @@ snapshots:
 
   '@babel/helper-optimise-call-expression@7.29.17':
     dependencies:
-      '@babel/types': 7.29.18
+      '@babel/types': 7.29.20
 
   '@babel/helper-plugin-utils@7.29.17': {}
 
@@ -2234,7 +2234,7 @@ snapshots:
       '@babel/core': 7.29.19
       '@babel/helper-annotate-as-pure': 7.29.17
       '@babel/helper-wrap-function': 7.29.18
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2249,8 +2249,8 @@ snapshots:
 
   '@babel/helper-skip-transparent-expression-wrappers@7.29.17':
     dependencies:
-      '@babel/traverse': 7.29.18
-      '@babel/types': 7.29.18
+      '@babel/traverse': 7.29.20
+      '@babel/types': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2267,8 +2267,8 @@ snapshots:
   '@babel/helper-wrap-function@7.29.18':
     dependencies:
       '@babel/template': 7.29.17
-      '@babel/traverse': 7.29.18
-      '@babel/types': 7.29.18
+      '@babel/traverse': 7.29.20
+      '@babel/types': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2289,7 +2289,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.19
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2324,7 +2324,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.19
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2358,7 +2358,7 @@ snapshots:
       '@babel/core': 7.29.19
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/helper-remap-async-to-generator': 7.29.17(@babel/core@7.29.19)
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2419,7 +2419,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.19
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2476,7 +2476,7 @@ snapshots:
       '@babel/core': 7.29.19
       '@babel/helper-compilation-targets': 7.29.17
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2521,8 +2521,8 @@ snapshots:
       '@babel/core': 7.29.19
       '@babel/helper-module-transforms': 7.29.17(@babel/core@7.29.19)
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/helper-validator-identifier': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/helper-validator-identifier': 7.29.20
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2562,7 +2562,7 @@ snapshots:
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.19)
       '@babel/plugin-transform-parameters': 7.29.20(@babel/core@7.29.19)
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -2775,7 +2775,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.19
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/types': 7.29.18
+      '@babel/types': 7.29.20
       esutils: 2.0.3
 
   '@babel/runtime@7.29.20': {}

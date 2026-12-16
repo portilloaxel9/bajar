@@ -1,4 +1,4 @@
-import { breathAt, type BreathPhase } from "@bajar/core";
+import { breathAt, type BreathPhase } from "@quieto/core";
 
 /** Vibración que marca la respiración. Solo donde el navegador la permite (Android). */
 export const canVibrate = typeof navigator !== "undefined" && typeof navigator.vibrate === "function"

@@ -1,4 +1,4 @@
-# bajar
+# quieto
 
 Una app para bajar el volumen del mundo. No tenés que hacer nada.
 
@@ -13,7 +13,7 @@ Espacio de pausa para momentos de ansiedad, soledad o saturación: sin rachas, m
 
 ## Entrada
 
-Para usar bajar se entra con Google, al final de una bienvenida corta (por ahora, mientras se prueba, también se puede entrar sin cuenta). Nunca se muestra el nombre ni el mail de nadie. La pantalla de **Ayuda** es la excepción: se abre siempre, sin cuenta.
+Para usar quieto se entra con Google, al final de una bienvenida corta (por ahora, mientras se prueba, también se puede entrar sin cuenta). Nunca se muestra el nombre ni el mail de nadie. La pantalla de **Ayuda** es la excepción: se abre siempre, sin cuenta.
 
 ## Estructura
 
@@ -23,7 +23,7 @@ packages/core   lógica compartida: reloj de respiración, textos, ayuda, ubicac
 supabase/       migraciones, RLS y seed
 ```
 
-La app con Expo se va a sumar en `apps/mobile` y reutiliza `@bajar/core`.
+La app con Expo se va a sumar en `apps/mobile` y reutiliza `@quieto/core`.
 
 ## Desarrollo
 
@@ -51,8 +51,8 @@ Están en el manual de identidad. Regla final: si un elemento no ayuda a bajar e
 
 ## Código abierto
 
-Bajar es código abierto bajo [AGPL-3.0-or-later](LICENSE): podés usarlo, estudiarlo y modificarlo. Si ofrecés una versión modificada como app o servicio, también tenés que publicar su código. Así nadie puede cerrar un fork que rompa la promesa de privacidad.
+quieto es código abierto bajo [AGPL-3.0-or-later](LICENSE): podés usarlo, estudiarlo y modificarlo. Si ofrecés una versión modificada como app o servicio, también tenés que publicar su código. Así nadie puede cerrar un fork que rompa la promesa de privacidad.
 
 Para sumarte, leé [CONTRIBUTING.md](CONTRIBUTING.md). Los problemas de seguridad o privacidad se reportan de forma privada según [SECURITY.md](SECURITY.md).
 
-> Bajar es una herramienta de bienestar, no un servicio de salud. Los mensajes y protocolos de crisis deben revisarse con asesoramiento profesional local.
+> quieto es una herramienta de bienestar, no un servicio de salud. Los mensajes y protocolos de crisis deben revisarse con asesoramiento profesional local.

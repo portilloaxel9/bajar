@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { cleanTopics, type TopicId } from "@bajar/core";
+import { cleanTopics, type TopicId } from "@quieto/core";
 import { supabase } from "./supabase";
 
-const KEY = "bajar.situacion";
+const KEY = "quieto.situacion";
 
 function readLocal(): TopicId[] {
   try { return cleanTopics(JSON.parse(localStorage.getItem(KEY) ?? "[]")); } catch { return []; }

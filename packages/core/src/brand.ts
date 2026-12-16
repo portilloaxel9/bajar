@@ -1,5 +1,5 @@
 /**
- * Marca oficial de bajar, en un solo lugar para la web y la futura app.
+ * Marca oficial de quieto, en un solo lugar para la web y la futura app.
  * La guía completa está en brand/README.md.
  */
 export const COLORS = {
@@ -40,9 +40,9 @@ export const MOTION = {
   wanderSeconds: [15, 29] as const,
 } as const;
 
-/** La b de bajar, en un cuadro de 100: un palo que baja y se curva en la panza, sin unión. */
-export const LOGO_B_PATH =
-  "M20 21.5 A11.5 11.5 0 0 1 43 21.5 L43 40 C47.5 37.2 52.3 35.6 57.5 35.6 C72.2 35.6 84 47.4 84 62.6 C84 77.2 72.4 89 57.6 89 C46.2 89 36.6 85.4 29.4 78.6 C23.2 72.8 20 65.6 20 57.4 Z";
+/** La q de quieto, en un cuadro de 100 (baja hasta 102): la luz se recoge en la panza y el palo la ancla abajo. */
+export const LOGO_Q_PATH =
+  "M72.5 37 C72.5 51.6 60.9 63.4 46.5 63.4 C32.1 63.4 20.5 51.6 20.5 37 C20.5 22.4 32.1 10.6 46.5 10.6 C55.2 10.6 62.9 14.9 67.6 21.5 L67.6 21.5 C68.3 16 72.1 12.6 76.5 12.6 C81 12.6 84.5 16.4 84.5 21 L84.5 91 A11 11 0 0 1 62.5 91 L62.5 57 C66.9 51.8 72.5 45 72.5 37 Z";
 
 /** Palabras que la marca usa para nombrarse. Siempre en minúsculas. */
-export const NAME = "bajar";
+export const NAME = "quieto";

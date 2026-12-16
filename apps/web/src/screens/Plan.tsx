@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { HELP_LINES_AR, UI } from "@bajar/core";
+import { HELP_LINES_AR, UI } from "@quieto/core";
 import { Header } from "../components/ui";
 import { readPref, writePref } from "../lib/prefs";
 
@@ -12,7 +12,7 @@ type SectionId = (typeof UI.plan.sections)[number]["id"];
 interface Person { name: string; tel: string }
 type PlanData = Partial<Record<SectionId, string>> & { people?: Person[] };
 
-const KEY = "bajar.plan";
+const KEY = "quieto.plan";
 const field = { spellCheck: false, autoComplete: "off", autoCorrect: "off", autoCapitalize: "sentences" } as const;
 
 function hasContent(p: PlanData) {

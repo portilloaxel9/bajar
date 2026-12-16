@@ -1,12 +1,12 @@
 /**
- * Términos y condiciones y política de privacidad: primera versión, en la voz de bajar.
+ * Términos y condiciones y política de privacidad: primera versión, en la voz de quieto.
  * Borrador de trabajo: falta la revisión de un abogado (ver el doc de términos).
  * Lo que va entre corchetes son datos que todavía faltan: completalos en LEGAL_CONTACT.
  */
 
 export const LEGAL_VERSION = "2026-12-16";
 
-/** Datos de quien ofrece bajar. Vacíos, la app muestra el texto entre corchetes. */
+/** Datos de quien ofrece quieto. Vacíos, la app muestra el texto entre corchetes. */
 export const LEGAL_CONTACT = {
   owner: "Axel Portillo",
   mail: "",
@@ -32,42 +32,42 @@ export const TERMS: LegalDoc = {
   sub: `Versión del ${LEGAL_VERSION.split("-").reverse().join("/")}.`,
   sections: () => [
     {
-      title: "Qué es bajar, y qué no es",
+      title: "Qué es quieto, y qué no es",
       body: [
-        "bajar es un espacio para hacer una pausa: respirar, soltar lo que pesa y sentir que hay alguien más. Es gratis, no tiene publicidad y no te pide que vuelvas.",
-        "bajar no es un servicio de salud. No da diagnósticos, tratamientos ni consejos médicos o psicológicos, y no reemplaza a un profesional. Las frases, las notas y el plan para cuando todo pesa acompañan; no curan.",
-        "bajar no es un servicio de emergencias. Nadie de bajar mira lo que pasa en la app en tiempo real, ni puede llamarte o ir a buscarte. Si estás en peligro o pensás en hacerte daño, llamá ya:",
+        "quieto es un espacio para hacer una pausa: respirar, soltar lo que pesa y sentir que hay alguien más. Es gratis, no tiene publicidad y no te pide que vuelvas.",
+        "quieto no es un servicio de salud. No da diagnósticos, tratamientos ni consejos médicos o psicológicos, y no reemplaza a un profesional. Las frases, las notas y el plan para cuando todo pesa acompañan; no curan.",
+        "quieto no es un servicio de emergencias. Nadie de quieto mira lo que pasa en la app en tiempo real, ni puede llamarte o ir a buscarte. Si estás en peligro o pensás en hacerte daño, llamá ya:",
         "- 911 si estás en peligro ahora (Emergencias).",
         "- 135 desde CABA y el Gran Buenos Aires, gratis, o 0800 345 1435 desde todo el país (Centro de Asistencia al Suicida).",
         "Estas líneas están siempre en Ayuda, sin cuenta ni registro.",
       ],
     },
     {
-      title: "Quién ofrece bajar",
-      body: [`bajar lo ofrece ${LEGAL_CONTACT.owner}. Para cualquier consulta o pedido, escribí a ${mail()}.`],
+      title: "Quién ofrece quieto",
+      body: [`quieto lo ofrece ${LEGAL_CONTACT.owner}. Para cualquier consulta o pedido, escribí a ${mail()}.`],
     },
     {
       title: "Quién puede usarla",
       body: [
-        `Podés usar bajar si tenés ${LEGAL_CONTACT.minAge} años o más. Si tenés entre 13 y ${LEGAL_CONTACT.minAge - 1}, necesitás que una persona adulta responsable te acompañe y esté de acuerdo.`,
+        `Podés usar quieto si tenés ${LEGAL_CONTACT.minAge} años o más. Si tenés entre 13 y ${LEGAL_CONTACT.minAge - 1}, necesitás que una persona adulta responsable te acompañe y esté de acuerdo.`,
         "La Ayuda se puede abrir siempre, a cualquier edad y sin cuenta.",
       ],
     },
     {
       title: "Tu luz y tu cuenta",
       body: [
-        "Para entrar, usás tu cuenta de Google. Mientras bajar está en prueba, también podés entrar sin cuenta para usar Descansar, Soltar y Ayuda: tu luz queda en ese dispositivo y, si borrás los datos del navegador, se pierde. Compañía y Personalizar son solo con cuenta, para que Compañía sea de personas reales.",
+        "Para entrar, usás tu cuenta de Google. Mientras quieto está en prueba, también podés entrar sin cuenta para usar Descansar, Soltar y Ayuda: tu luz queda en ese dispositivo y, si borrás los datos del navegador, se pierde. Compañía y Personalizar son solo con cuenta, para que Compañía sea de personas reales.",
         "- Nadie ve tu nombre, tu mail ni tu foto. En Compañía sos una luz sin nombre.",
         `- Podés pedir que borremos tu cuenta y todo lo que guardaste cuando quieras, escribiendo a ${mail()}.`,
-        "- Si usás bajar para dañar a otras personas, podemos cerrar tu luz.",
+        "- Si usás quieto para dañar a otras personas, podemos cerrar tu luz.",
       ],
     },
     {
       title: "Compañía y notas anónimas",
       body: [
         "En Compañía ves las luces de otras personas conectadas y podés mandarles compañía. No hay nombres, perfiles ni chat privado.",
-        "Para que Compañía nunca esté vacía, algunas luces son automáticas y las maneja bajar, no una persona. Cuando una de ellas te acompaña, el aviso dice \"Una luz de bajar…\". Nunca las contamos como personas.",
-        "Podés dejar una nota corta para alguien. Antes de que llegue a otra persona, la lee alguien de bajar y decide si se publica. Se publica sin tu nombre.",
+        "Para que Compañía nunca esté vacía, algunas luces son automáticas y las maneja quieto, no una persona. Cuando una de ellas te acompaña, el aviso dice \"Una luz de quieto…\". Nunca las contamos como personas.",
+        "Podés dejar una nota corta para alguien. Antes de que llegue a otra persona, la lee alguien de quieto y decide si se publica. Se publica sin tu nombre.",
         "No se permite escribir:",
         "- nada que pueda empujar a alguien a hacerse daño, o que explique cómo hacerlo;",
         "- insultos, burlas, amenazas o acoso;",
@@ -75,26 +75,26 @@ export const TERMS: LegalDoc = {
         "- publicidad, links o pedidos de dinero;",
         "- contenido sexual o violento.",
         "Cualquier persona puede reportar una nota. Podemos rechazar o borrar una nota, o cerrar una luz, si no cumple estas reglas.",
-        "Al dejar una nota, nos das permiso para mostrarla a otras personas dentro de bajar, sin tu nombre y sin pagar nada por ella. Ese permiso termina si nos pedís que la borremos.",
+        "Al dejar una nota, nos das permiso para mostrarla a otras personas dentro de quieto, sin tu nombre y sin pagar nada por ella. Ese permiso termina si nos pedís que la borremos.",
       ],
     },
     {
       title: "Código abierto",
       body: [
-        "El código de bajar es abierto, con licencia AGPL-3.0-or-later. Podés leerlo, copiarlo y cambiarlo según esa licencia. El nombre bajar, la b y la identidad visual no se incluyen: no los uses para que otra app parezca bajar.",
+        "El código de quieto es abierto, con licencia AGPL-3.0-or-later. Podés leerlo, copiarlo y cambiarlo según esa licencia. El nombre quieto, la q y la identidad visual no se incluyen: no los uses para que otra app parezca quieto.",
       ],
     },
     {
-      title: "Lo que bajar puede y no puede prometer",
+      title: "Lo que quieto puede y no puede prometer",
       body: [
-        "Hacemos lo posible para que bajar funcione siempre, pero puede fallar, quedarse sin conexión o cambiar. Si un día bajar deja de estar, vas a poder seguir llamando a las líneas de Ayuda.",
+        "Hacemos lo posible para que quieto funcione siempre, pero puede fallar, quedarse sin conexión o cambiar. Si un día quieto deja de estar, vas a poder seguir llamando a las líneas de Ayuda.",
         "Nada de estos términos limita los derechos que te da la ley argentina, en especial la Ley 24.240 de Defensa del Consumidor.",
       ],
     },
     {
       title: "Cambios",
       body: [
-        "Si cambiamos algo importante, te lo vamos a avisar dentro de la app antes de que empiece a regir, con lo que cambió explicado en pocas palabras. Si no estás de acuerdo, podés dejar de usar bajar y pedir que borremos tus datos.",
+        "Si cambiamos algo importante, te lo vamos a avisar dentro de la app antes de que empiece a regir, con lo que cambió explicado en pocas palabras. Si no estás de acuerdo, podés dejar de usar quieto y pedir que borremos tus datos.",
       ],
     },
     {
@@ -111,20 +111,20 @@ export const PRIVACY: LegalDoc = {
     {
       title: "En pocas palabras",
       body: [
-        `bajar guarda lo mínimo para funcionar, y lo más delicado no sale de tu teléfono. No vendemos datos, no hay publicidad y no usamos herramientas de seguimiento. El responsable de tus datos es ${LEGAL_CONTACT.owner} (${mail()}).`,
+        `quieto guarda lo mínimo para funcionar, y lo más delicado no sale de tu teléfono. No vendemos datos, no hay publicidad y no usamos herramientas de seguimiento. El responsable de tus datos es ${LEGAL_CONTACT.owner} (${mail()}).`,
       ],
     },
     {
       title: "Lo que nunca sale de tu dispositivo",
       body: [
-        "- Lo que escribís en Soltar. No se guarda ni se envía a ningún lado, tampoco a bajar.",
+        "- Lo que escribís en Soltar. No se guarda ni se envía a ningún lado, tampoco a quieto.",
         "- Mi plan para cuando todo pesa, con los nombres y teléfonos que anotes.",
         "- Tus preferencias de Descansar (sonido, duración, vibración, voz).",
         "Si borrás los datos del navegador o desinstalás la app, esto se pierde y no lo podemos recuperar.",
       ],
     },
     {
-      title: "Lo que se guarda en los servidores de bajar",
+      title: "Lo que se guarda en los servidores de quieto",
       body: [
         "- Tu cuenta de Google (un identificador y tu mail), para que puedas entrar desde otro dispositivo. Hasta que pidas borrarla.",
         "- Tu luz anónima, si entraste sin cuenta. Hasta que pidas borrarla.",
@@ -139,14 +139,14 @@ export const PRIVACY: LegalDoc = {
     {
       title: "Datos sensibles",
       body: [
-        "Lo que elegís en \"¿Qué te está pasando?\" puede decir algo sobre tu salud. Por eso es opcional: nadie puede obligarte a dar datos sensibles, y bajar funciona igual si no elegís nada. Solo vos podés verlo; ni las personas que moderan tienen acceso.",
+        "Lo que elegís en \"¿Qué te está pasando?\" puede decir algo sobre tu salud. Por eso es opcional: nadie puede obligarte a dar datos sensibles, y quieto funciona igual si no elegís nada. Solo vos podés verlo; ni las personas que moderan tienen acceso.",
         "\"Pienso en hacerme daño\" nunca se guarda: te lleva directo a Ayuda.",
       ],
     },
     {
       title: "Dónde están los datos",
       body: [
-        "Los datos se guardan en Supabase, en servidores de São Paulo (Brasil), y la app se sirve desde Cloudflare. Al usar bajar con cuenta, aceptás que tus datos se guarden ahí.",
+        "Los datos se guardan en Supabase, en servidores de São Paulo (Brasil), y la app se sirve desde Cloudflare. Al usar quieto con cuenta, aceptás que tus datos se guarden ahí.",
       ],
     },
     {

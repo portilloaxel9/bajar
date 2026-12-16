@@ -1,4 +1,4 @@
-import { HELP_LINES_AR, UI } from "@bajar/core";
+import { HELP_LINES_AR, UI } from "@quieto/core";
 import { Header, Icon } from "../components/ui";
 
 /** Siempre accesible: sin pago, sin registro, nunca oscurecida. */

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LEGAL_LINKS, UI, WELCOME } from "@bajar/core";
+import { LEGAL_LINKS, UI, WELCOME } from "@quieto/core";
 import { Header, MiniSoul } from "../components/ui";
 import type { Session } from "../lib/session";
 

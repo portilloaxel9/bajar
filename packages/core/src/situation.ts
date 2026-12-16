@@ -4,7 +4,7 @@
  * Solo temas de una lista cerrada: nunca texto libre, así se guarda lo mínimo.
  * Cada tema trae frases para Anclar, un disparador y preguntas para Soltar, y sirve para
  * acercar notas de Compañía escritas para quien pasa por algo parecido.
- * La voz es la de bajar: rioplatense, suave, nada clínico ni motivacional.
+ * La voz es la de quieto: rioplatense, suave, nada clínico ni motivacional.
  */
 
 export const TOPIC_IDS = ["separacion", "pareja", "duelo", "tristeza", "soledad", "ansiedad", "insomnio", "presion", "familia"] as const;

@@ -1,4 +1,4 @@
-/** Identidad verbal de Bajar: frases cortas, verbos suaves, voseo, sin urgencia. */
+/** Identidad verbal de quieto: frases cortas, verbos suaves, voseo, sin urgencia. */
 
 export const TAGLINE = "no tenés que hacer nada";
 
@@ -40,8 +40,8 @@ export const NOTE_MAX_LENGTH = 160;
 /** El acceso a la Ayuda: siempre está, pero discreto (sin botón, sin ícono). */
 export const HELP_LINK = "Pedir ayuda profesional";
 
-/** AGPL: quien usa Bajar puede ver y llevarse el código. */
-export const SOURCE = { label: "Bajar es código abierto", url: "https://github.com/portilloaxel9/bajar" } as const;
+/** AGPL: quien usa quieto puede ver y llevarse el código. */
+export const SOURCE = { label: "quieto es código abierto", url: "https://github.com/portilloaxel9/quieto" } as const;
 
 export const LEGAL_LINKS = { consent: "Al entrar aceptás los", and: "y la", terms: "Términos", privacy: "Privacidad", readTerms: "Leer los Términos", readPrivacy: "Leer la Privacidad" } as const;
 
@@ -122,11 +122,11 @@ export const UI = {
     noteInfo: "Anónima. La leemos antes de que llegue a alguien.",
     noteLabel: "Nota anónima",
     same: "Alguien que pasa por lo mismo te acompaña",
-    house: "Algunas luces son de bajar, para que nunca esté vacío.",
-    houseLabel: "Una luz de bajar",
-    onlyHouse: "Por ahora no hay otras personas. Te acompañan las luces de bajar.",
-    houseCame: "Una luz de bajar te acompaña",
-    houseBack: "Una luz de bajar te devolvió la luz",
+    house: "Algunas luces son de quieto, para que nunca esté vacío.",
+    houseLabel: "Una luz de quieto",
+    onlyHouse: "Por ahora no hay otras personas. Te acompañan las luces de quieto.",
+    houseCame: "Una luz de quieto te acompaña",
+    houseBack: "Una luz de quieto te devolvió la luz",
     sent: "Le mandaste compañía",
   },
   plan: {
@@ -152,7 +152,7 @@ export const UI = {
     review: "Este plan no reemplaza la ayuda de un profesional. Si podés, armalo con alguien de confianza.",
     sections: [
       { id: "senales", title: "Señales de que se viene", placeholder: "Por ejemplo: no duermo, me encierro, todo me cuesta…" },
-      { id: "ayuda", title: "Lo que me ayuda a bajar", placeholder: "Una ducha, salir a caminar, respirar en bajar…" },
+      { id: "ayuda", title: "Lo que me ayuda a bajar", placeholder: "Una ducha, salir a caminar, respirar en quieto…" },
       { id: "lugares", title: "Personas y lugares que me hacen bien", placeholder: "Una plaza, la casa de alguien, un café…" },
       { id: "seguro", title: "Lo que puedo alejar de mí por un rato", placeholder: "Por ejemplo: dejarle algo a alguien de confianza…" },
       { id: "razones", title: "Mis razones para seguir", placeholder: "Lo que quiero, lo que me espera, quién me quiere…" },
@@ -174,28 +174,28 @@ export const UI = {
     },
     contar: {
       title: "Personalizar",
-      body: "Para que bajar te acompañe con lo que te está pasando, guardá tu luz con Google. Así lo que elijas te sigue a cualquier dispositivo.",
+      body: "Para que quieto te acompañe con lo que te está pasando, guardá tu luz con Google. Así lo que elijas te sigue a cualquier dispositivo.",
     },
   },
   cuenta: {
     title: "Tu luz",
     sub: "Guardarla es opcional.",
     linked: "Tu luz está guardada. Podés entrar desde otro dispositivo.",
-    unlinked: "Ya estás adentro, sin cuenta. Si querés usar bajar en otro dispositivo, podés guardar tu luz.",
+    unlinked: "Ya estás adentro, sin cuenta. Si querés usar quieto en otro dispositivo, podés guardar tu luz.",
     privacy: "Nunca mostramos tu mail a nadie.",
     situation: "Lo que te está pasando",
   },
   contar: {
     screen: "Personalizar",
-    screenSub: "Para que bajar te acompañe mejor.",
+    screenSub: "Para que quieto te acompañe mejor.",
     entryShort: "Personalizar",
     title: "¿Qué te está pasando?",
     sub: "Si querés contarlo. No hace falta.",
-    lead: "Elegí hasta tres. Así bajar te acompaña con frases y notas pensadas para eso.",
+    lead: "Elegí hasta tres. Así quieto te acompaña con frases y notas pensadas para eso.",
     harm: "Pienso en hacerme daño",
     harmNote: "Eso no se guarda: te llevamos con personas que pueden escucharte ahora.",
     save: "Guardar",
-    saved: "Guardado. bajar te va a acompañar con esto en mente.",
+    saved: "Guardado. quieto te va a acompañar con esto en mente.",
     clear: "Borrar lo que conté",
     cleared: "Listo, se borró.",
     privacy: "Se guarda en tu luz, para que lo veas en otros dispositivos. Nadie más lo ve, ni siquiera quienes moderan, y lo podés borrar cuando quieras.",

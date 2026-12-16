@@ -7,7 +7,7 @@ import { supabase, ensureAnonymousSession } from "./supabase";
  */
 export const accountRequired = false;
 
-const WELCOMED_KEY = "bajar.welcomed";
+const WELCOMED_KEY = "quieto.welcomed";
 
 function readWelcomed(): boolean {
   // En la demo, la Bienvenida se ve cada vez.

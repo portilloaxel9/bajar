@@ -8,7 +8,7 @@
  *
  * La respiración sigue el reloj compartido (breathAt) y entra y sale despacio: nada salta.
  */
-import { breathAt } from "@bajar/core";
+import { breathAt } from "@quieto/core";
 
 // ---- Ruido de una dimensión (gradiente de Perlin) ----
 const PERM = new Uint8Array(512);

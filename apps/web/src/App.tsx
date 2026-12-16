@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { UI, TERMS, PRIVACY, LEGAL_LINKS } from "@bajar/core";
+import { UI, TERMS, PRIVACY, LEGAL_LINKS } from "@quieto/core";
 import { Toast, type ToastAction } from "./components/ui";
-import { LogoB } from "./components/LogoB";
+import { LogoQ } from "./components/LogoQ";
 import { accountRequired, useSession } from "./lib/session";
 import { checkModerator, useCompania, type Note } from "./lib/useCompania";
 import { Welcome } from "./screens/Welcome";
@@ -91,32 +91,32 @@ export function App() {
   };
   c.on.onNote = (n) => { toast("Te llegó una nota de alguien"); if (screen !== "compania") go("compania"); setTimeout(() => setIncoming(n), 400); };
 
-  // Cada pantalla queda en el historial: el Atrás del celular vuelve, en vez de cerrar bajar.
+  // Cada pantalla queda en el historial: el Atrás del celular vuelve, en vez de cerrar quieto.
   const go = (s: Screen) => {
     if (s === "home") return back();
-    history.pushState({ bajar: s }, "");
+    history.pushState({ quieto: s }, "");
     setScreen(s); window.scrollTo(0, 0);
   };
   const back = () => {
-    if (history.state?.bajar) history.back();
+    if (history.state?.quieto) history.back();
     else { setScreen("home"); window.scrollTo(0, 0); }
   };
   const home = back;
   const help = () => go("ayuda");
   useEffect(() => {
-    const pop = (e: PopStateEvent) => { setScreen((e.state?.bajar as Screen | undefined) ?? "home"); window.scrollTo(0, 0); };
+    const pop = (e: PopStateEvent) => { setScreen((e.state?.quieto as Screen | undefined) ?? "home"); window.scrollTo(0, 0); };
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
   useEffect(() => {
-    document.title = screen === "home" ? "bajar" : `${screen === "contar" ? UI.contar.screen : screen === "terminos" ? TERMS.title : screen === "privacidad" ? PRIVACY.title : UI[screen].title} · bajar`;
+    document.title = screen === "home" ? "quieto" : `${screen === "contar" ? UI.contar.screen : screen === "terminos" ? TERMS.title : screen === "privacidad" ? PRIVACY.title : UI[screen].title} · quieto`;
   }, [screen]);
 
   // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
   // Mientras se sabe si hay sesión: la b se enciende despacio, sola, en la noche.
-  if (!session.ready) return <main className="app loading"><LogoB size={72} animated label="bajar" /></main>;
+  if (!session.ready) return <main className="app loading"><LogoQ size={72} animated label="quieto" /></main>;
 
-  // Para usar bajar hace falta cuenta de Google. La Ayuda nunca: se puede abrir sin cuenta.
+  // Para usar quieto hace falta cuenta de Google. La Ayuda nunca: se puede abrir sin cuenta.
   const gated = accountRequired ? !session.isLinked : !session.welcomed;
   // Quien volvió de leer los Términos desde la Bienvenida vuelve al final, no al principio del recorrido.
   // Términos y Privacidad: se abren con o sin cuenta, y se pasa de uno al otro.

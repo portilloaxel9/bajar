@@ -1,6 +1,6 @@
 {
-  "name": "bajar",
-  "short_name": "bajar",
+  "name": "quieto",
+  "short_name": "quieto",
   "description": "Una app para bajar el volumen del mundo. No tenés que hacer nada.",
   "lang": "es-AR",
   "start_url": "/",
@@ -30,7 +30,7 @@
   "shortcuts": [
     {
       "name": "Necesito bajar ahora",
-      "short_name": "Bajar ahora",
+      "short_name": "Bajar ya",
       "url": "/?ahora",
       "icons": [
         {

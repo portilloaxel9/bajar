@@ -44,9 +44,9 @@ export function placeLights(seeds: number[], mySeed: number, max = 40): Light[] 
 }
 
 /**
- * Luces de bajar: para que Compañía nunca quede vacía.
+ * Luces de quieto: para que Compañía nunca quede vacía.
  * Se ven y se mueven como las demás, pero nunca se presentan como personas:
- * cuando acompañan dicen que son de bajar, y no entran en ningún conteo de personas.
+ * cuando acompañan dicen que son de quieto, y no entran en ningún conteo de personas.
  * Van y vienen solas (cada una con su ritmo) y dejan lugar a medida que entra gente real.
  */
 export const HOUSE_SEEDS = [0.0731, 0.2193, 0.3847, 0.5419, 0.6982, 0.8613] as const;
@@ -61,7 +61,7 @@ function hash(a: number, b: number): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** Cuántas luces de bajar se ven ahora: completan hasta `want` luces además de la tuya. */
+/** Cuántas luces de quieto se ven ahora: completan hasta `want` luces además de la tuya. */
 export function houseLights(now: number, realOthers: number, want = 4): number[] {
   const room = Math.max(0, want - realOthers);
   if (!room) return [];

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { HOUSE_NOTES, NOTE_MAX_LENGTH, isTopicId, newSeed } from "@bajar/core";
+import { HOUSE_NOTES, NOTE_MAX_LENGTH, isTopicId, newSeed } from "@quieto/core";
 import { supabase } from "./supabase";
 
+/** `author: "bajar"` es el valor guardado en la base para las notas de la casa (de cuando la app se llamaba bajar); en pantalla dice "de quieto". */
 export interface Note { id: string; body: string; author: "bajar" | "alguien"; topic?: string | null; }
 export interface Pending { id: string; body: string; }
 export interface Report { id: string; note_id: string; body: string; }
@@ -118,7 +119,7 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   };
 
   const report = async (note: Note): Promise<string> => {
-    if (note.author === "bajar") return "Esta nota es de bajar";
+    if (note.author === "bajar") return "Esta nota es de quieto";
     if (!supabase || !userId) return "No se pudo reportar";
     const { error } = await supabase.from("reports").insert({ note_id: note.id });
     return error && error.code !== "23505" ? "No se pudo reportar" : "Gracias, la revisamos";
