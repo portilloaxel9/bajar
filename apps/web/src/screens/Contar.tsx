@@ -6,10 +6,11 @@ import { Header } from "../components/ui";
  * "¿Qué te está pasando?": opcional, de una lista cerrada (nunca texto libre), como mucho tres.
  * "Pienso en hacerme daño" no se guarda: lleva directo a Ayuda.
  */
-export function Contar({ onBack, onHelp, topics, where, save, clear }: {
+export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, setSharing }: {
   onBack: () => void; onHelp: () => void;
   topics: TopicId[]; where: "account" | "device";
   save: (t: TopicId[]) => Promise<boolean>; clear: () => Promise<boolean>;
+  sharing: boolean; setSharing: (v: boolean) => void;
 }) {
   const [picked, setPicked] = useState<TopicId[]>(topics);
   const [status, setStatus] = useState("");
@@ -46,6 +47,12 @@ export function Contar({ onBack, onHelp, topics, where, save, clear }: {
         <button className="link quiet-link clear-topics" onClick={async () => { await clear(); setPicked([]); setStatus(UI.contar.cleared); }}>
           {UI.contar.clear}
         </button>
+      )}
+      {topics.length > 0 && (
+        <div className="share">
+          <button className="topic" aria-pressed={sharing} onClick={() => setSharing(!sharing)}>{UI.contar.share}</button>
+          <p className="small">{UI.contar.shareNote}</p>
+        </div>
       )}
       <p className="small">{where === "account" ? UI.contar.privacy : UI.contar.privacyLocal}</p>
     </section>

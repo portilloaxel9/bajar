@@ -1,8 +1,8 @@
 import { HELP_LINES_AR, UI } from "@bajar/core";
-import { Header } from "../components/ui";
+import { Header, Icon } from "../components/ui";
 
 /** Siempre accesible: sin pago, sin registro, nunca oscurecida. */
-export function Ayuda({ onBack }: { onBack: () => void }) {
+export function Ayuda({ onBack, onPlan }: { onBack: () => void; onPlan?: () => void }) {
   return (
     <section className="view">
       <Header title={UI.ayuda.title} subtitle={UI.ayuda.sub} onBack={onBack} />
@@ -15,6 +15,7 @@ export function Ayuda({ onBack }: { onBack: () => void }) {
           </a>
         ))}
       </div>
+      {onPlan && <button className="contar-btn" onClick={onPlan}>{Icon.contar}<span>{UI.plan.entry}</span></button>}
       <p className="small">{UI.ayuda.foot}</p>
     </section>
   );

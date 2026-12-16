@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { UI, ANCHORS, ANCHOR_INTERVAL_MS, anchorsFor, type TopicId, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@bajar/core";
 import { Header, Icon, Soul } from "../components/ui";
 import { Ambience, type Sound } from "../lib/audio";
+import { canSpeak, canVibrate, hush, speak, startBreathVibration } from "../lib/guide";
 
 const SOUNDS: { id: Sound; label: string }[] = [
   { id: "lluvia", label: "Lluvia" },
@@ -12,26 +13,32 @@ const SOUNDS: { id: Sound; label: string }[] = [
 
 /** Lo último que elegiste queda en este dispositivo, para empezar con un toque la próxima vez. */
 const KEY = "bajar.apagar";
-function remembered(): { sound: Sound; minutes: number } {
+interface Remembered { sound: Sound; minutes: number; vibe: boolean; voice: boolean }
+function remembered(): Remembered {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "{}");
     return {
       sound: SOUNDS.some((s) => s.id === v.sound) ? v.sound : "mar",
       minutes: [0, 10, 20, 30, 60].includes(v.minutes) ? v.minutes : 0,
+      vibe: v.vibe === true,
+      voice: v.voice === true,
     };
-  } catch { return { sound: "mar", minutes: 0 }; }
+  } catch { return { sound: "mar", minutes: 0, vibe: false, voice: false }; }
 }
-function remember(v: { sound: Sound; minutes: number }) {
+function remember(v: Remembered) {
   try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* sin guardado: no pasa nada */ }
 }
 
-export function Apagar({ onBack, onHelp, lit, peers, topics = [] }: { onBack: () => void; onHelp: () => void; lit: boolean; peers: number; topics?: TopicId[] }) {
+/** `now`: se entró con "Necesito bajar ahora": arranca solo, respirando, con lo último elegido. */
+export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }: { onBack: () => void; onHelp: () => void; lit: boolean; peers: number; topics?: TopicId[]; now?: boolean }) {
   const ambience = useRef(new Ambience()).current;
   const [mode, setMode] = useState<"respirar" | "anclar">("respirar");
   const last = useRef(remembered()).current;
   const [sound, setSound] = useState<Sound | null>(null);
   const [chosen, setChosen] = useState<Sound>(last.sound);
   const [minutes, setMinutes] = useState(last.minutes);
+  const [vibe, setVibe] = useState(last.vibe);
+  const [voice, setVoice] = useState(last.voice);
   const [volume, setVolume] = useState(0.35);
   const [cue, setCue] = useState("");
   const [quiet, setQuiet] = useState(false);
@@ -77,14 +84,39 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [] }: { onBack: ()
     return () => { clearTimeout(t); window.removeEventListener("pointerdown", wake); window.removeEventListener("keydown", wake); };
   }, [running, mode]);
 
-  useEffect(() => () => ambience.stop(), [ambience]);
+  useEffect(() => () => { ambience.stop(); hush(); }, [ambience]);
 
-  const pick = (s: Sound) => { ambience.play(s); setSound(s); setChosen(s); remember({ sound: s, minutes }); };
-  const pickMinutes = (m: number) => { setMinutes(m); remember({ sound: chosen, minutes: m }); };
+  // Vibración que marca la respiración (si el dispositivo la tiene y la elegiste).
+  useEffect(() => {
+    if (!running || mode !== "respirar" || !vibe) return;
+    return startBreathVibration();
+  }, [running, mode, vibe]);
+
+  // Voz suave para cada frase de Anclar.
+  useEffect(() => {
+    if (!running || mode !== "anclar" || !voice) { hush(); return; }
+    speak(cue, Math.min(1, 0.5 + volume));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cue, running, mode, voice]);
+
+  const save = (v: Partial<Remembered>) => remember({ sound: chosen, minutes, vibe, voice, ...v });
+  const pick = (s: Sound) => { ambience.play(s); setSound(s); setChosen(s); save({ sound: s }); };
+  const pickMinutes = (m: number) => { setMinutes(m); save({ minutes: m }); };
+  const toggleVibe = () => { const v = !vibe; setVibe(v); save({ vibe: v }); if (v) try { navigator.vibrate(60); } catch { /* nada */ } };
+  const toggleVoice = () => { const v = !voice; setVoice(v); save({ voice: v }); if (!v) hush(); };
+
+  // "Necesito bajar ahora": arranca solo, sin pedir nada.
+  const started = useRef(false);
+  useEffect(() => {
+    if (!now || started.current) return;
+    started.current = true;
+    pick(chosen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now]);
 
   return (
     <section className={"view" + (quiet ? " quiet" : "")}>
-      <Header title={UI.apagar.title} subtitle={UI.apagar.sub} onBack={onBack} onHelp={onHelp} />
+      <Header title={UI.apagar.title} subtitle={now ? UI.apagar.nowSub : UI.apagar.sub} onBack={onBack} onHelp={onHelp} />
       <Soul breathing={running && mode === "respirar"} dim={mode === "anclar"} lit={lit} delay={delay} />
       {/* Empezar y la frase ocupan el mismo lugar: al arrancar, nada salta. */}
       <div className={"lead" + (mode === "anclar" ? " long" : "")}>
@@ -117,6 +149,12 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [] }: { onBack: ()
         <input className="vol" type="range" min={0} max={1} step={0.01} value={volume} aria-label="Volumen"
           onChange={(e) => { setVolume(+e.target.value); ambience.setVolume(+e.target.value); }} />
       </div>
+      {(canVibrate || canSpeak) && (
+        <div className="ctrl modes guides">
+          {canVibrate && <button aria-pressed={vibe} onClick={toggleVibe}>{UI.apagar.vibe}</button>}
+          {canSpeak && <button aria-pressed={voice} onClick={toggleVoice}>{UI.apagar.voice}</button>}
+        </div>
+      )}
       </div>
       <p className="hint ctrl">{UI.apagar.hint}</p>
     </section>

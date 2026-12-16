@@ -101,7 +101,8 @@ export function breathingWithLabel(count: number): string {
  * Una idea por línea, y solo las líneas que hacen falta.
  */
 export const UI = {
-  apagar: { title: "Descansar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar", adjust: "Ajustar", hideAdjust: "Listo" },
+  apagar: { title: "Descansar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar", adjust: "Ajustar", hideAdjust: "Listo", vibe: "Vibración", voice: "Voz", nowSub: "Estoy acá. Respirá conmigo." },
+  ahora: { button: "Necesito bajar ahora" },
   soltar: { title: "Soltar", sub: "Escribí lo que te pesa.", placeholder: "Acá podés soltarlo…", privacy: "No se guarda.", hold: "Mantené apretado para soltarlo.", label: "Lo que te pesa" },
   compania: {
     title: "Compañía",
@@ -115,6 +116,36 @@ export const UI = {
     notePlaceholder: "Una nota anónima para alguien…",
     noteInfo: "Anónima. La leemos antes de que llegue a alguien.",
     noteLabel: "Nota anónima",
+    same: "Alguien que pasa por lo mismo te acompaña",
+  },
+  plan: {
+    title: "Mi plan",
+    sub: "Para cuando todo pesa.",
+    entry: "Mi plan para cuando todo pesa",
+    lead: "Armalo en un momento tranquilo. Cuando cueste pensar, va a estar acá.",
+    empty: "Todavía no armaste tu plan.",
+    privacy: "Queda solo en este dispositivo. No se envía a ningún lado.",
+    edit: "Armar mi plan",
+    change: "Cambiar",
+    save: "Guardar",
+    saved: "Guardado en este dispositivo.",
+    clear: "Borrar mi plan",
+    cleared: "Tu plan se borró.",
+    lines: "Y si hace falta, estas líneas atienden siempre:",
+    people: "A quién puedo pedirle ayuda",
+    personName: "Nombre",
+    personTel: "Teléfono",
+    addPerson: "Sumar a alguien",
+    removePerson: "Sacar",
+    call: "Llamar a",
+    review: "Este plan no reemplaza la ayuda de un profesional. Si podés, armalo con alguien de confianza.",
+    sections: [
+      { id: "senales", title: "Señales de que se viene", placeholder: "Por ejemplo: no duermo, me encierro, todo me cuesta…" },
+      { id: "ayuda", title: "Lo que me ayuda a bajar", placeholder: "Una ducha, salir a caminar, respirar en bajar…" },
+      { id: "lugares", title: "Personas y lugares que me hacen bien", placeholder: "Una plaza, la casa de alguien, un café…" },
+      { id: "seguro", title: "Lo que puedo alejar de mí por un rato", placeholder: "Por ejemplo: dejarle algo a alguien de confianza…" },
+      { id: "razones", title: "Mis razones para seguir", placeholder: "Lo que quiero, lo que me espera, quién me quiere…" },
+    ],
   },
   ayuda: {
     call: "Llamar al",
@@ -147,5 +178,7 @@ export const UI = {
     entrySet: "Te acompaño con: ",
     notePick: "Para alguien que pasa por…",
     noteAny: "Para cualquiera",
+    share: "Que quien pasa por lo mismo sepa que vos también",
+    shareNote: "Si acompañás a alguien que pasa por lo mismo, va a saberlo. No le mostramos qué es ni quién sos.",
   },
 } as const;

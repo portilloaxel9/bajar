@@ -22,7 +22,9 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   const [reports, setReports] = useState<Report[]>([]);
   const [live, setLive] = useState(false);
   const channel = useRef<RealtimeChannel | null>(null);
-  const handlers = useRef<{ onPulse?: (from: number | null, back: boolean) => void; onNote?: (n: Note) => void }>({});
+  const handlers = useRef<{ onPulse?: (from: number | null, back: boolean, topics: string[]) => void; onNote?: (n: Note) => void }>({});
+  // Temas que viajan con cada luz, solo si la persona eligió compartirlos ("que quien pasa por lo mismo sepa").
+  const shared = useRef<string[]>([]);
 
   // Solo quien entró aparece como luz. Antes de entrar (en la Bienvenida) solo se mira.
   const userRef = useRef(userId);
@@ -42,7 +44,8 @@ export function useCompania(userId: string | null, isModerator: boolean) {
       if (!payload || typeof payload.to !== "number" || payload.to !== mySeed) return;
       // Quien acompaña viaja solo como semilla: así se le puede devolver la luz, sin saber quién es.
       const from = typeof payload.from === "number" && payload.from !== mySeed ? payload.from : null;
-      handlers.current.onPulse?.(from, payload.back === true);
+      const topics = Array.isArray(payload.t) ? payload.t.filter((x: unknown): x is string => typeof x === "string").slice(0, 3) : [];
+      handlers.current.onPulse?.(from, payload.back === true, topics);
     });
     ch.on("broadcast", { event: "note" }, async ({ payload }) => {
       if (!payload || payload.to !== mySeed || typeof payload.id !== "string" || !supabase) return;
@@ -89,7 +92,8 @@ export function useCompania(userId: string | null, isModerator: boolean) {
 
   /** `back`: es una luz devuelta, y esa ya no se puede devolver (así no rebota sin fin). */
   const sendPulse = (to: number, back = false) => {
-    void channel.current?.send({ type: "broadcast", event: "pulse", payload: { to, from: mySeed, back } });
+    const t = shared.current;
+    void channel.current?.send({ type: "broadcast", event: "pulse", payload: t.length ? { to, from: mySeed, back, t } : { to, from: mySeed, back } });
   };
 
   /** `topic`: opcional, para alguien que pasa por algo puntual. La nota sigue siendo anónima. */
@@ -136,6 +140,8 @@ export function useCompania(userId: string | null, isModerator: boolean) {
     mySeed, seeds, others, notes, live, pending, reports,
     sendPulse, leaveNote, report, approve, discard, removeNote, ignoreReport,
     on: handlers.current,
+    /** Temas que acompañan a cada luz que mandás (vacío: ninguno). */
+    share: (topics: readonly string[]) => { shared.current = [...topics].slice(0, 3); },
   };
 }
 

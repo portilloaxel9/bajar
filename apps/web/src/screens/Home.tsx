@@ -3,7 +3,7 @@ import { LogoB } from "../components/LogoB";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
 
-export function Home({ go, lit, topics }: { go: (s: Screen) => void; lit: boolean; topics: TopicId[] }) {
+export function Home({ go, lit, topics, onNow }: { go: (s: Screen) => void; lit: boolean; topics: TopicId[]; onNow: () => void }) {
   const spaces: { id: Screen; label: string }[] = [
     { id: "apagar", label: "Descansar" },
     { id: "soltar", label: "Soltar" },
@@ -18,11 +18,8 @@ export function Home({ go, lit, topics }: { go: (s: Screen) => void; lit: boolea
       </div>
       <Soul variant="home" lit={lit} />
       <p className="tag">{TAGLINE}</p>
-      {/* Contar lo que pasa es opcional: una entrada tranquila, nunca un pedido. */}
-      {/* Personalizar: un botón a la vista, sin pedir nada. */}
-      <button className="contar-btn" onClick={() => go("contar")}>
-        {Icon.contar}<span>{topics.length ? UI.contar.entrySet + topics.map(topicLabel).join(", ").toLowerCase() : UI.contar.entry}</span>
-      </button>
+      {/* Para el peor momento: un toque y ya está respirando, sin menús. */}
+      <button className="main now-btn" onClick={onNow}>{Icon.mar}{UI.ahora.button}</button>
       <nav className="spaces">
         {spaces.map((s) => (
           <div className="sp" key={s.id}>
@@ -31,6 +28,10 @@ export function Home({ go, lit, topics }: { go: (s: Screen) => void; lit: boolea
           </div>
         ))}
       </nav>
+      {/* Personalizar: un botón a la vista, sin pedir nada. */}
+      <button className="contar-btn" onClick={() => go("contar")}>
+        {Icon.contar}<span>{topics.length ? UI.contar.entrySet + topics.map(topicLabel).join(", ").toLowerCase() : UI.contar.entry}</span>
+      </button>
       <button className="help-btn" onClick={() => go("ayuda")}>{Icon.ayuda}Hablar con alguien</button>
     </section>
   );

@@ -427,3 +427,19 @@ h1[tabindex="-1"]:focus { outline: none; }
 .contar-btn:hover, .contar-btn:focus-visible { color: #dfe3ee; border-color: rgba(169, 184, 255, .35); }
 .clear-topics { align-self: center; }
 .note-topic { width: 100%; min-height: 44px; font-size: 14px; color: var(--dim); }
+
+/* ---- Necesito bajar ahora ---- */
+.now-btn { align-self: center; display: inline-flex; align-items: center; gap: 10px; }
+.now-btn svg { width: 20px; height: 20px; }
+.guides { margin-top: 4px; }
+
+/* ---- Mi plan ---- */
+.plan .plan-field { width: 100%; display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.plan .plan-field > span, .plan .plan-field legend { font-size: 14px; color: #dfe3ee; padding: 0; margin-bottom: 8px; }
+.plan .plan-field textarea, .plan .plan-field input { width: 100%; background: transparent; border: 0; color: inherit; font: inherit; font-size: 15px; resize: vertical; outline: none; }
+.plan .person { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.plan .plan-read { width: 100%; display: grid; gap: 6px; }
+.plan .plan-read h2 { font-size: 14px; font-weight: 400; color: var(--dim); margin: 0; }
+.plan .plan-read p { margin: 0; white-space: pre-wrap; }
+.share { width: 100%; display: grid; gap: 8px; justify-items: center; }
+.plan > .link { align-self: center; }

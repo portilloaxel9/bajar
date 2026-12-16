@@ -12,9 +12,11 @@ import { Compania } from "./screens/Compania";
 import { Ayuda } from "./screens/Ayuda";
 import { Cuenta } from "./screens/Cuenta";
 import { Contar } from "./screens/Contar";
+import { Plan } from "./screens/Plan";
+import { readPref, writePref, SHARE_KEY } from "./lib/prefs";
 import { useSituation } from "./lib/useSituation";
 
-export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "cuenta" | "contar";
+export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "cuenta" | "contar" | "plan";
 
 /**
  * Solo en desarrollo (?almas=6) o en una demo armada con VITE_DEMO=1: simula almas
@@ -42,6 +44,15 @@ export function App() {
   const c = useCompania(session.userId, isModerator);
   // Lo que a la persona le está pasando, si lo contó: personaliza Apagar, Soltar y Compañía.
   const sit = useSituation(session.userId);
+  // "Que quien pasa por lo mismo sepa que vos también": opcional, solo en este dispositivo.
+  const [sharing, setSharing] = useState(() => readPref(SHARE_KEY, false));
+  const changeSharing = (v: boolean) => { setSharing(v); writePref(SHARE_KEY, v || null); };
+  c.share(sharing ? sit.topics : []);
+  // Se entró con "Necesito bajar ahora": Descansar arranca solo.
+  const [now, setNow] = useState(false);
+  useEffect(() => { if (screen !== "apagar") setNow(false); }, [screen]);
+  // Atajo del ícono instalado ("Necesito bajar ahora", /?ahora): entra directo a Descansar.
+  const shortcut = useRef(new URLSearchParams(location.search).has("ahora"));
 
   useEffect(() => { void checkModerator(session.userId).then(setModerator); }, [session.userId]);
 
@@ -60,7 +71,8 @@ export function App() {
   };
 
   // Alguien te acompaña, o te llega una nota que viajó hasta vos.
-  c.on.onPulse = (from, back) => {
+  c.on.onPulse = (from, back, topics) => {
+    const same = !back && topics.some((t) => (sit.topics as readonly string[]).includes(t));
     if (Date.now() - lastPulse.current < 3000) return;
     lastPulse.current = Date.now();
     setLit(true); setTimeout(() => setLit(false), 2500);
@@ -70,8 +82,8 @@ export function App() {
       setCaller(from);
       window.clearTimeout(callerTimer.current);
       callerTimer.current = window.setTimeout(() => setCaller(null), 8000);
-      toast(UI.compania.accompanied, { label: UI.compania.giveBack, onClick: () => giveBack(from) });
-    } else toast(UI.compania.accompanied);
+      toast(same ? UI.compania.same : UI.compania.accompanied, { label: UI.compania.giveBack, onClick: () => giveBack(from) });
+    } else toast(same ? UI.compania.same : UI.compania.accompanied);
     try { navigator.vibrate?.(40); } catch { /* sin vibración */ }
   };
   c.on.onNote = (n) => { toast("Te llegó una nota de alguien"); if (screen !== "compania") go("compania"); setTimeout(() => setIncoming(n), 400); };
@@ -103,6 +115,11 @@ export function App() {
 
   // Para usar bajar hace falta cuenta de Google. La Ayuda nunca: se puede abrir sin cuenta.
   const gated = accountRequired ? !session.isLinked : !session.welcomed;
+  if (shortcut.current && !gated) {
+    shortcut.current = false;
+    history.replaceState(null, "", location.pathname);
+    queueMicrotask(() => { setNow(true); go("apagar"); });
+  }
   if (gated) {
     if (screen === "ayuda") return <main className="app"><Ayuda onBack={home} /></main>;
     return (
@@ -115,13 +132,14 @@ export function App() {
 
   return (
     <main className="app">
-      {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} />}
-      {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} />}
+      {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} onNow={() => { setNow(true); go("apagar"); }} />}
+      {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} now={now} />}
       {screen === "soltar" && <Soltar onBack={home} onHelp={help} topics={sit.topics} />}
       {screen === "compania" && <Compania onBack={home} onHelp={help} topics={sit.topics} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack} />}
-      {screen === "ayuda" && <Ayuda onBack={home} />}
+      {screen === "ayuda" && <Ayuda onBack={home} onPlan={() => go("plan")} />}
+      {screen === "plan" && <Plan onBack={home} />}
       {screen === "cuenta" && <Cuenta onBack={home} session={session} onContar={() => go("contar")} />}
-      {screen === "contar" && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} />}
+      {screen === "contar" && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} />}
       <Toast text={toastText} action={toastAction} onHold={(h) => {
         window.clearTimeout(toastTimer.current);
         if (!h) toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, 4000);
