@@ -77,7 +77,9 @@ svg { display: block; }
 .spaces { display: flex; gap: 22px; justify-content: center; }
 .sp { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; }
 .sp button { width: 64px; height: 64px; padding: 0; display: grid; place-items: center; }
-.help-btn { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; }
+/* La Ayuda siempre está, pero discreta: un texto chico y tenue, sin botón; se aclara al tocarla o enfocarla. */
+.help-btn { background: none; border: 0; box-shadow: none; padding: 10px 12px; min-height: 44px; font-size: 12px; letter-spacing: .02em; color: var(--niebla); opacity: .38; transition: opacity .8s ease; }
+.help-btn:hover, .help-btn:focus-visible { opacity: .8; }
 
 /* apagar */
 .cue { min-height: 1.6em; color: #dfe3ee; font-size: 19px; text-align: center; max-width: 360px; transition: opacity 1s; }
@@ -188,7 +190,6 @@ textarea::placeholder { color: var(--faint); }
 .fade-late { opacity: 0; transition: opacity 2.5s ease; pointer-events: none; }
 .fade-late.on { opacity: 1; pointer-events: auto; }
 .quiet-link { opacity: .75; font-size: 13px; }
-.help-btn.quiet-link { background: none; border-color: transparent; }
 @media (prefers-reduced-motion: reduce) { .peer, .me, .w1.on, .fade-late.on { opacity: 1; } }
 .me-mark { position: absolute; top: 12px; left: 50%; translate: -50% 0; opacity: 0; transition: opacity 3.5s ease; z-index: 1; }
 .me-mark.on { opacity: .7; }
@@ -281,7 +282,7 @@ textarea::placeholder { color: var(--faint); }
 .skip-slot { position: relative; display: grid; justify-items: center; }
 .skip-slot > .slot-item { width: fit-content; }
 .skip.gone { opacity: 0; pointer-events: none; }
-/* La botonera ocupa el ancho: si no, se achica a "Hablar con alguien" y los botones se parten. */
+/* La botonera ocupa el ancho: si no, se achica al texto de la Ayuda y los botones se parten. */
 .welcome-v .foot { width: 100%; }
 .skip-slot { width: min(100%, 320px); }
 .foot-slot .main, .skip-slot button { white-space: nowrap; }

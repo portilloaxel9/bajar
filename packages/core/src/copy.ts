@@ -37,6 +37,9 @@ export const HOUSE_NOTES: readonly string[] = [
 
 export const NOTE_MAX_LENGTH = 160;
 
+/** El acceso a la Ayuda: siempre está, pero discreto (sin botón, sin ícono). */
+export const HELP_LINK = "Pedir ayuda profesional";
+
 /** AGPL: quien usa Bajar puede ver y llevarse el código. */
 export const SOURCE = { label: "Bajar es código abierto", url: "https://github.com/portilloaxel9/bajar" } as const;
 
@@ -65,7 +68,7 @@ export const WELCOME = {
   enterDev: "Entrar sin cuenta",
   skip: "Saltear",
   sea: "Mar de fondo",
-  help: "Hablar con alguien",
+  help: HELP_LINK,
 } as const;
 export const WELCOME_TIMING = {
   selfAppears: 800,

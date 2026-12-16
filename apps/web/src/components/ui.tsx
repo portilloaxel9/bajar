@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { startSoul, type SoulState } from "../lib/soulLight";
+import { HELP_LINK } from "@bajar/core";
 
 /**
  * El alma: una luz viva dibujada en canvas (ver lib/soulLight.ts).
@@ -42,7 +43,7 @@ export function Header({ title, subtitle, onBack, onHelp }: {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c3c8d6" strokeWidth="1.6"><path d="m15 5-7 7 7 7" /></svg>
       </button>
       <div><h1 ref={h1} tabIndex={-1}>{title}</h1><p>{subtitle}</p></div>
-      {onHelp ? <button className="back help-top" onClick={onHelp} aria-label="Hablar con alguien">{Icon.ayuda}</button> : <span />}
+      {onHelp ? <button className="back help-top" onClick={onHelp} aria-label={HELP_LINK}>{Icon.ayuda}</button> : <span />}
     </header>
   );
 }
