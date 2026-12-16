@@ -76,7 +76,6 @@ Axel trabaja en Windows con PowerShell: no usar `&&` en los comandos que le pase
 ## Próximos pasos
 
 1. Agregar a Axel en `moderators` (el proyecto de Supabase ya está creado y configurado).
-2. Sumar una voz suave (TTS) para las frases de Anclar.
-3. Crear `apps/mobile` con Expo, reutilizando `@bajar/core`, y sumar audio en segundo plano y háptica.
-4. Hacer revisión de accesibilidad (contraste, tamaño de texto, lectores de pantalla) y de los protocolos de crisis con asesoramiento profesional local.
-5. Volver a sumar el mail (SMTP propio: Gmail con contraseña de aplicación, o Resend con un dominio) con plantillas en español, y Apple, en la Bienvenida y en "Tu luz".
+2. Crear `apps/mobile` con Expo, reutilizando `@bajar/core`, y sumar audio en segundo plano y háptica.
+3. Hacer revisión de accesibilidad (contraste, tamaño de texto, lectores de pantalla) y de los protocolos de crisis con asesoramiento profesional local, incluido "Mi plan".
+4. Volver a sumar el mail (SMTP propio: Gmail con contraseña de aplicación, o Resend con un dominio) con plantillas en español, y Apple, en la Bienvenida y en "Tu luz".
