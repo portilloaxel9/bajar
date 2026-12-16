@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { HOUSE_NOTES, NOTE_MAX_LENGTH, newSeed } from "@bajar/core";
+import { HOUSE_NOTES, NOTE_MAX_LENGTH, isTopicId, newSeed } from "@bajar/core";
 import { supabase } from "./supabase";
 
 export interface Note { id: string; body: string; author: "bajar" | "alguien"; topic?: string | null; }
 export interface Pending { id: string; body: string; }
 export interface Report { id: string; note_id: string; body: string; }
+
+/** Una semilla es un número entre 0 y 1 (ver newSeed). */
+const isSeed = (s: unknown): s is number => typeof s === "number" && Number.isFinite(s) && s >= 0 && s < 1;
+/** Tope de luces a dibujar, aunque el canal mande más. */
+const MAX_LIGHTS = 80;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const houseNotes: Note[] = HOUSE_NOTES.map((body, i) => ({ id: `house-${i}`, body, author: "bajar" }));
 
@@ -37,18 +43,21 @@ export function useCompania(userId: string | null, isModerator: boolean) {
     const ch = client.channel("compania", { config: { presence: { key: String(mySeed) }, broadcast: { self: false } } });
     ch.on("presence", { event: "sync" }, () => {
       const state = ch.presenceState<{ seed: number }>();
-      const all = Object.values(state).flat().map((p) => p.seed).filter((s): s is number => typeof s === "number");
+      // Lo que llega por el canal no se confía: semillas válidas, sin repetir y con un tope, así nadie llena el cielo.
+      const all = [...new Set(Object.values(state).flat().map((p) => p.seed).filter(isSeed))].slice(0, MAX_LIGHTS);
       setSeeds(all.length ? all : [mySeed]);
     });
     ch.on("broadcast", { event: "pulse" }, ({ payload }) => {
-      if (!payload || typeof payload.to !== "number" || payload.to !== mySeed) return;
+      if (!payload || payload.to !== mySeed) return;
       // Quien acompaña viaja solo como semilla: así se le puede devolver la luz, sin saber quién es.
-      const from = typeof payload.from === "number" && payload.from !== mySeed ? payload.from : null;
-      const topics = Array.isArray(payload.t) ? payload.t.filter((x: unknown): x is string => typeof x === "string").slice(0, 3) : [];
+      const from = isSeed(payload.from) && payload.from !== mySeed ? payload.from : null;
+      // Lo que llega por el canal no se confía: solo temas de la lista cerrada.
+      const topics = Array.isArray(payload.t) ? payload.t.filter(isTopicId).slice(0, 3) : [];
       handlers.current.onPulse?.(from, payload.back === true, topics);
     });
     ch.on("broadcast", { event: "note" }, async ({ payload }) => {
-      if (!payload || payload.to !== mySeed || typeof payload.id !== "string" || !supabase) return;
+      // Solo un id con forma de uuid: el texto siempre sale de la tabla moderada.
+      if (!payload || payload.to !== mySeed || typeof payload.id !== "string" || !UUID.test(payload.id) || !supabase) return;
       const { data } = await supabase.from("notes").select("id, body, author").eq("id", payload.id).maybeSingle();
       if (data) handlers.current.onNote?.(data as Note);
     });
