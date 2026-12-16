@@ -202,7 +202,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed, 
           {LEGAL_LINKS.consent} <button className="inline-link" onClick={() => onLegal("terminos")} tabIndex={soulsIn ? 0 : -1}>{LEGAL_LINKS.terms}</button>{" "}
           {LEGAL_LINKS.and} <button className="inline-link" onClick={() => onLegal("privacidad")} tabIndex={soulsIn ? 0 : -1}>{LEGAL_LINKS.privacy}</button>.
         </p>
-        <button className="help-btn quiet-link" onClick={onHelp} disabled={leaving}>{Icon.ayuda}{WELCOME.help}</button>
+        <button className="help-btn" onClick={onHelp} disabled={leaving}>{WELCOME.help}</button>
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { TAGLINE, UI, type TopicId } from "@bajar/core";
+import { HELP_LINK, TAGLINE, UI, type TopicId } from "@bajar/core";
 import { LogoB } from "../components/LogoB";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
@@ -28,7 +28,7 @@ export function Home({ go, lit, topics, onNow }: { go: (s: Screen) => void; lit:
           </div>
         ))}
       </nav>
-      <button className="help-btn" onClick={() => go("ayuda")}>{Icon.ayuda}Hablar con alguien</button>
+      <button className="help-btn" onClick={() => go("ayuda")}>{HELP_LINK}</button>
     </section>
   );
 }
