@@ -459,3 +459,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .welcome-v .consent { margin: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }
 .welcome-v .consent.on { opacity: 1; pointer-events: auto; transition: opacity 2.4s ease var(--at, .6s); }
 .legal-links { margin: 0; }
+
+/* ---- Con cuenta (Compañía y Personalizar sin cuenta) ---- */
+.con-cuenta .con-cuenta-soul { width: 96px; height: 96px; display: grid; place-items: center; margin: 12px auto; }
+.con-cuenta .con-cuenta-soul .mini { transform: scale(1.4); }

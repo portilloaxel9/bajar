@@ -11,6 +11,7 @@ import { Soltar } from "./screens/Soltar";
 import { Compania } from "./screens/Compania";
 import { Ayuda } from "./screens/Ayuda";
 import { Contar } from "./screens/Contar";
+import { ConCuenta } from "./screens/ConCuenta";
 import { Legal } from "./screens/Legal";
 import { Plan } from "./screens/Plan";
 import { readPref, writePref, SHARE_KEY } from "./lib/prefs";
@@ -41,7 +42,8 @@ export function App() {
   const [incoming, setIncoming] = useState<Note | null>(null);
   const toastTimer = useRef<number>();
   const lastPulse = useRef(0);
-  const c = useCompania(session.userId, isModerator);
+  // Sin cuenta no hay Compañía: tu luz solo aparece en el cielo si entraste con Google.
+  const c = useCompania(session.isLinked ? session.userId : null, isModerator);
   // Lo que a la persona le está pasando, si lo contó: personaliza Apagar, Soltar y Compañía.
   const sit = useSituation(session.userId);
   // "Que quien pasa por lo mismo sepa que vos también": opcional, solo en este dispositivo.
@@ -142,12 +144,15 @@ export function App() {
       {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} onNow={() => { setNow(true); go("apagar"); }} />}
       {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} now={now} />}
       {screen === "soltar" && <Soltar onBack={home} onHelp={help} topics={sit.topics} />}
-      {screen === "compania" && <Compania onBack={home} onHelp={help} topics={sit.topics} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack}
+      {(screen === "compania" || screen === "contar") && !session.isLinked && (
+        <ConCuenta what={screen} onBack={home} session={session} onLegal={(k) => go(k)} />
+      )}
+      {screen === "compania" && session.isLinked && <Compania onBack={home} onHelp={help} topics={sit.topics} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack}
         onHouseLight={(text) => { setLit(true); setTimeout(() => setLit(false), 2500); toast(text); try { navigator.vibrate?.(40); } catch { /* nada */ } }} />}
       {screen === "ayuda" && <Ayuda onBack={home} onPlan={() => go("plan")} />}
       {screen === "plan" && <Plan onBack={home} />}
       {(screen === "terminos" || screen === "privacidad") && legal}
-      {screen === "contar" && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} onLegal={(k) => go(k)} />}
+      {screen === "contar" && session.isLinked && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} onLegal={(k) => go(k)} />}
       <Toast text={toastText} action={toastAction} onHold={(h) => {
         window.clearTimeout(toastTimer.current);
         if (!h) toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, 4000);

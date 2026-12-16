@@ -162,6 +162,18 @@ export const UI = {
     body: "No tenés que atravesarlo solo. No hace falta una emergencia para llamar.",
     foot: "Pedir ayuda también es cuidarte.",
   },
+  conCuenta: {
+    sub: "Con tu cuenta.",
+    without: "Sin cuenta podés seguir usando Descansar, Soltar y Ayuda.",
+    compania: {
+      title: "Compañía",
+      body: "Compañía es para personas reales. Para entrar, guardá tu luz con Google: nadie va a ver tu nombre ni tu mail.",
+    },
+    contar: {
+      title: "Personalizar",
+      body: "Para que bajar te acompañe con lo que te está pasando, guardá tu luz con Google. Así lo que elijas te sigue a cualquier dispositivo.",
+    },
+  },
   cuenta: {
     title: "Tu luz",
     sub: "Guardarla es opcional.",

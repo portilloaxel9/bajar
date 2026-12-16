@@ -9,7 +9,7 @@ Bajar es una app para bajar el volumen del mundo: un espacio de pausa para momen
 - **Privacidad radical:** lo que se escribe en Soltar nunca se guarda ni se envía.
 - **Compañía sin exposición:** sin nombres, perfiles públicos ni chat privado.
 - **La interfaz desaparece:** los controles se atenúan, pero la salida y la Ayuda siempre quedan accesibles.
-- **Cuenta con Google, Ayuda libre:** se entra con Google. Por ahora, mientras se prueba, también se puede "Entrar sin cuenta" (luz anónima; `accountRequired = false` en `session.ts`). La Ayuda se abre siempre, sin cuenta, desde la Bienvenida y desde adentro.
+- **Cuenta con Google, Ayuda libre:** se entra con Google. Por ahora, mientras se prueba, también se puede "Entrar sin cuenta" (luz anónima; `accountRequired = false` en `session.ts`). La Ayuda se abre siempre, sin cuenta, desde la Bienvenida y desde adentro. Sin cuenta se usan Descansar, Soltar, Ayuda y Mi plan; Compañía y Personalizar muestran una pantalla tranquila para entrar con Google (`ConCuenta`), y la luz anónima no aparece en el cielo de Compañía (`useCompania` recibe el id solo si `isLinked`).
 - **Ayuda** siempre visible, sin pago ni registro.
 - Regla final: si un elemento no ayuda a bajar el volumen del mundo, no va.
 

@@ -56,7 +56,7 @@ export const TERMS: LegalDoc = {
     {
       title: "Tu luz y tu cuenta",
       body: [
-        "Para entrar, usás tu cuenta de Google. Mientras bajar está en prueba, también podés entrar sin cuenta: tu luz queda en ese dispositivo y, si borrás los datos del navegador, se pierde.",
+        "Para entrar, usás tu cuenta de Google. Mientras bajar está en prueba, también podés entrar sin cuenta para usar Descansar, Soltar y Ayuda: tu luz queda en ese dispositivo y, si borrás los datos del navegador, se pierde. Compañía y Personalizar son solo con cuenta, para que Compañía sea de personas reales.",
         "- Nadie ve tu nombre, tu mail ni tu foto. En Compañía sos una luz sin nombre.",
         `- Podés pedir que borremos tu cuenta y todo lo que guardaste cuando quieras, escribiendo a ${mail()}.`,
         "- Si usás bajar para dañar a otras personas, podemos cerrar tu luz.",
