@@ -10,13 +10,12 @@ import { Apagar } from "./screens/Apagar";
 import { Soltar } from "./screens/Soltar";
 import { Compania } from "./screens/Compania";
 import { Ayuda } from "./screens/Ayuda";
-import { Cuenta } from "./screens/Cuenta";
 import { Contar } from "./screens/Contar";
 import { Plan } from "./screens/Plan";
 import { readPref, writePref, SHARE_KEY } from "./lib/prefs";
 import { useSituation } from "./lib/useSituation";
 
-export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "cuenta" | "contar" | "plan";
+export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "contar" | "plan";
 
 /**
  * Solo en desarrollo (?almas=6) o en una demo armada con VITE_DEMO=1: simula almas
@@ -106,7 +105,7 @@ export function App() {
     return () => window.removeEventListener("popstate", pop);
   }, []);
   useEffect(() => {
-    document.title = screen === "home" ? "bajar" : `${UI[screen].title} · bajar`;
+    document.title = screen === "home" ? "bajar" : `${screen === "contar" ? UI.contar.screen : UI[screen].title} · bajar`;
   }, [screen]);
 
   // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
@@ -138,8 +137,7 @@ export function App() {
       {screen === "compania" && <Compania onBack={home} onHelp={help} topics={sit.topics} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack} />}
       {screen === "ayuda" && <Ayuda onBack={home} onPlan={() => go("plan")} />}
       {screen === "plan" && <Plan onBack={home} />}
-      {screen === "cuenta" && <Cuenta onBack={home} session={session} onContar={() => go("contar")} />}
-      {screen === "contar" && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} />}
+      {screen === "contar" && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} />}
       <Toast text={toastText} action={toastAction} onHold={(h) => {
         window.clearTimeout(toastTimer.current);
         if (!h) toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, 4000);

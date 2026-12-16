@@ -1,17 +1,28 @@
 import { useState } from "react";
-import { MAX_TOPICS, TOPICS, UI, type TopicId } from "@bajar/core";
+import { MAX_TOPICS, SOURCE, TOPICS, UI, WELCOME, type TopicId } from "@bajar/core";
 import { Header } from "../components/ui";
+import type { Session } from "../lib/session";
 
 /**
- * "¿Qué te está pasando?": opcional, de una lista cerrada (nunca texto libre), como mucho tres.
+ * Personalizar: lo que te está pasando y tu luz (la cuenta), en un solo lugar.
+ * "¿Qué te está pasando?" es opcional, de una lista cerrada (nunca texto libre), como mucho tres.
  * "Pienso en hacerme daño" no se guarda: lleva directo a Ayuda.
  */
-export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, setSharing }: {
+export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, setSharing, session }: {
   onBack: () => void; onHelp: () => void;
   topics: TopicId[]; where: "account" | "device";
   save: (t: TopicId[]) => Promise<boolean>; clear: () => Promise<boolean>;
   sharing: boolean; setSharing: (v: boolean) => void;
+  session: Session;
 }) {
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const google = async () => {
+    setBusy(true);
+    const r = await session.linkProvider("google");
+    if (r.message) setMsg(r.message);
+    setBusy(false);
+  };
   const [picked, setPicked] = useState<TopicId[]>(topics);
   const [status, setStatus] = useState("");
   const full = picked.length >= MAX_TOPICS;
@@ -24,8 +35,9 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
 
   return (
     <section className="view contar">
-      <Header title={UI.contar.title} subtitle={UI.contar.sub} onBack={onBack} onHelp={onHelp} />
-      <p className="soft">{UI.contar.lead}</p>
+      <Header title={UI.contar.screen} subtitle={UI.contar.screenSub} onBack={onBack} onHelp={onHelp} />
+      <h2 className="part">{UI.contar.title}</h2>
+      <p className="soft">{UI.contar.sub} {UI.contar.lead}</p>
       <div className="topics" role="group" aria-label={UI.contar.title}>
         {TOPICS.map((t) => {
           const on = picked.includes(t.id);
@@ -55,6 +67,21 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
         </div>
       )}
       <p className="small">{where === "account" ? UI.contar.privacy : UI.contar.privacyLocal}</p>
+
+      {/* Tu luz: la cuenta, en el mismo lugar, sin pedir nada. */}
+      <div className="part-sep" aria-hidden="true" />
+      <h2 className="part">{UI.cuenta.title}</h2>
+      <div className="two" aria-hidden="true" style={{ width: 60 }}><i /></div>
+      {session.isLinked ? (
+        <p className="soft">{UI.cuenta.linked}</p>
+      ) : (
+        <>
+          <p className="soft">{UI.cuenta.unlinked}</p>
+          <button onClick={google} disabled={busy}>{WELCOME.google}</button>
+          <p className="small">{msg || UI.cuenta.privacy}</p>
+        </>
+      )}
+      <a className="small source-link" href={SOURCE.url} target="_blank" rel="noopener noreferrer">{SOURCE.label}</a>
     </section>
   );
 }

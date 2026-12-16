@@ -163,6 +163,9 @@ export const UI = {
     situation: "Lo que te está pasando",
   },
   contar: {
+    screen: "Personalizar",
+    screenSub: "Para que bajar te acompañe mejor.",
+    entryShort: "Personalizar",
     title: "¿Qué te está pasando?",
     sub: "Si querés contarlo. No hace falta.",
     lead: "Elegí hasta tres. Así bajar te acompaña con frases y notas pensadas para eso.",

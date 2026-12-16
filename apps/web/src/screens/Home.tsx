@@ -1,4 +1,4 @@
-import { TAGLINE, UI, topicLabel, type TopicId } from "@bajar/core";
+import { TAGLINE, UI, type TopicId } from "@bajar/core";
 import { LogoB } from "../components/LogoB";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
@@ -14,7 +14,7 @@ export function Home({ go, lit, topics, onNow }: { go: (s: Screen) => void; lit:
       <div style={{ width: "100%", display: "grid", gridTemplateColumns: "64px 1fr 64px", alignItems: "center" }}>
         <span />
         <h1 className="logo-h lockup"><LogoB size={30} animated /><img className="wordmark" src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="bajar" /></h1>
-        <button className="back your-light" onClick={() => go("cuenta")}>{Icon.cuenta}<span>Tu luz</span></button>
+        <button className="back your-light" onClick={() => go("contar")}>{Icon.contar}<span>{UI.contar.entryShort}</span></button>
       </div>
       <Soul variant="home" lit={lit} />
       <p className="tag">{TAGLINE}</p>
@@ -28,10 +28,6 @@ export function Home({ go, lit, topics, onNow }: { go: (s: Screen) => void; lit:
           </div>
         ))}
       </nav>
-      {/* Personalizar: un botón a la vista, sin pedir nada. */}
-      <button className="contar-btn" onClick={() => go("contar")}>
-        {Icon.contar}<span>{topics.length ? UI.contar.entrySet + topics.map(topicLabel).join(", ").toLowerCase() : UI.contar.entry}</span>
-      </button>
       <button className="help-btn" onClick={() => go("ayuda")}>{Icon.ayuda}Hablar con alguien</button>
     </section>
   );

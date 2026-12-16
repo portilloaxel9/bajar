@@ -443,3 +443,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 .plan .plan-read p { margin: 0; white-space: pre-wrap; }
 .share { width: 100%; display: grid; gap: 8px; justify-items: center; }
 .plan > .link { align-self: center; }
+
+/* ---- Personalizar (con Tu luz adentro) ---- */
+.contar h2.part { font-size: 17px; font-weight: 400; color: #dfe3ee; margin: 8px 0 0; text-align: center; }
+.part-sep { width: 40%; height: 1px; margin: 18px auto 4px; background: linear-gradient(90deg, transparent, rgba(169, 184, 255, .25), transparent); }
+.share .topic { max-width: 300px; }
