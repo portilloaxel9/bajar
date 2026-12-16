@@ -40,6 +40,8 @@ export const NOTE_MAX_LENGTH = 160;
 /** AGPL: quien usa Bajar puede ver y llevarse el código. */
 export const SOURCE = { label: "Bajar es código abierto", url: "https://github.com/portilloaxel9/bajar" } as const;
 
+export const LEGAL_LINKS = { consent: "Al entrar aceptás los", and: "y la", terms: "Términos", privacy: "Privacidad", readTerms: "Leer los Términos", readPrivacy: "Leer la Privacidad" } as const;
+
 /** Primera vez: invita a quedarse, muestra que hay otras almas y pregunta sin apurar. */
 /** Bienvenida: casi sin palabras. Lo que calma son las almas, no el texto. */
 export const WELCOME = {

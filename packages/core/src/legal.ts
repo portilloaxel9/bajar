@@ -1,0 +1,160 @@
+/**
+ * Términos y condiciones y política de privacidad: primera versión, en la voz de bajar.
+ * Borrador de trabajo: falta la revisión de un abogado (ver el doc de términos).
+ * Lo que va entre corchetes son datos que todavía faltan: completalos en LEGAL_CONTACT.
+ */
+
+export const LEGAL_VERSION = "2026-12-16";
+
+/** Datos de quien ofrece bajar. Vacíos, la app muestra el texto entre corchetes. */
+export const LEGAL_CONTACT = {
+  owner: "Axel Portillo",
+  mail: "",
+  minAge: 16,
+};
+
+const mail = () => LEGAL_CONTACT.mail || "[mail de contacto]";
+
+export interface LegalSection {
+  title: string;
+  /** Párrafos. Un párrafo que empieza con "- " es un ítem de lista. */
+  body: string[];
+}
+
+export interface LegalDoc {
+  title: string;
+  sub: string;
+  sections: () => LegalSection[];
+}
+
+export const TERMS: LegalDoc = {
+  title: "Términos",
+  sub: `Versión del ${LEGAL_VERSION.split("-").reverse().join("/")}.`,
+  sections: () => [
+    {
+      title: "Qué es bajar, y qué no es",
+      body: [
+        "bajar es un espacio para hacer una pausa: respirar, soltar lo que pesa y sentir que hay alguien más. Es gratis, no tiene publicidad y no te pide que vuelvas.",
+        "bajar no es un servicio de salud. No da diagnósticos, tratamientos ni consejos médicos o psicológicos, y no reemplaza a un profesional. Las frases, las notas y el plan para cuando todo pesa acompañan; no curan.",
+        "bajar no es un servicio de emergencias. Nadie de bajar mira lo que pasa en la app en tiempo real, ni puede llamarte o ir a buscarte. Si estás en peligro o pensás en hacerte daño, llamá ya:",
+        "- 911 si estás en peligro ahora (Emergencias).",
+        "- 135 desde CABA y el Gran Buenos Aires, gratis, o 0800 345 1435 desde todo el país (Centro de Asistencia al Suicida).",
+        "Estas líneas están siempre en Ayuda, sin cuenta ni registro.",
+      ],
+    },
+    {
+      title: "Quién ofrece bajar",
+      body: [`bajar lo ofrece ${LEGAL_CONTACT.owner}. Para cualquier consulta o pedido, escribí a ${mail()}.`],
+    },
+    {
+      title: "Quién puede usarla",
+      body: [
+        `Podés usar bajar si tenés ${LEGAL_CONTACT.minAge} años o más. Si tenés entre 13 y ${LEGAL_CONTACT.minAge - 1}, necesitás que una persona adulta responsable te acompañe y esté de acuerdo.`,
+        "La Ayuda se puede abrir siempre, a cualquier edad y sin cuenta.",
+      ],
+    },
+    {
+      title: "Tu luz y tu cuenta",
+      body: [
+        "Para entrar, usás tu cuenta de Google. Mientras bajar está en prueba, también podés entrar sin cuenta: tu luz queda en ese dispositivo y, si borrás los datos del navegador, se pierde.",
+        "- Nadie ve tu nombre, tu mail ni tu foto. En Compañía sos una luz sin nombre.",
+        `- Podés pedir que borremos tu cuenta y todo lo que guardaste cuando quieras, escribiendo a ${mail()}.`,
+        "- Si usás bajar para dañar a otras personas, podemos cerrar tu luz.",
+      ],
+    },
+    {
+      title: "Compañía y notas anónimas",
+      body: [
+        "En Compañía ves las luces de otras personas conectadas y podés mandarles compañía. No hay nombres, perfiles ni chat privado.",
+        "Para que Compañía nunca esté vacía, algunas luces son automáticas y las maneja bajar, no una persona. Cuando una de ellas te acompaña, el aviso dice \"Una luz de bajar…\". Nunca las contamos como personas.",
+        "Podés dejar una nota corta para alguien. Antes de que llegue a otra persona, la lee alguien de bajar y decide si se publica. Se publica sin tu nombre.",
+        "No se permite escribir:",
+        "- nada que pueda empujar a alguien a hacerse daño, o que explique cómo hacerlo;",
+        "- insultos, burlas, amenazas o acoso;",
+        "- datos que identifiquen a alguien (nombres, teléfonos, direcciones, redes);",
+        "- publicidad, links o pedidos de dinero;",
+        "- contenido sexual o violento.",
+        "Cualquier persona puede reportar una nota. Podemos rechazar o borrar una nota, o cerrar una luz, si no cumple estas reglas.",
+        "Al dejar una nota, nos das permiso para mostrarla a otras personas dentro de bajar, sin tu nombre y sin pagar nada por ella. Ese permiso termina si nos pedís que la borremos.",
+      ],
+    },
+    {
+      title: "Código abierto",
+      body: [
+        "El código de bajar es abierto, con licencia AGPL-3.0-or-later. Podés leerlo, copiarlo y cambiarlo según esa licencia. El nombre bajar, la b y la identidad visual no se incluyen: no los uses para que otra app parezca bajar.",
+      ],
+    },
+    {
+      title: "Lo que bajar puede y no puede prometer",
+      body: [
+        "Hacemos lo posible para que bajar funcione siempre, pero puede fallar, quedarse sin conexión o cambiar. Si un día bajar deja de estar, vas a poder seguir llamando a las líneas de Ayuda.",
+        "Nada de estos términos limita los derechos que te da la ley argentina, en especial la Ley 24.240 de Defensa del Consumidor.",
+      ],
+    },
+    {
+      title: "Cambios",
+      body: [
+        "Si cambiamos algo importante, te lo vamos a avisar dentro de la app antes de que empiece a regir, con lo que cambió explicado en pocas palabras. Si no estás de acuerdo, podés dejar de usar bajar y pedir que borremos tus datos.",
+      ],
+    },
+    {
+      title: "Ley aplicable",
+      body: ["Estos términos se rigen por las leyes de la República Argentina. Si hay un conflicto, podés reclamar ante los tribunales de tu domicilio."],
+    },
+  ],
+};
+
+export const PRIVACY: LegalDoc = {
+  title: "Privacidad",
+  sub: `Versión del ${LEGAL_VERSION.split("-").reverse().join("/")}.`,
+  sections: () => [
+    {
+      title: "En pocas palabras",
+      body: [
+        `bajar guarda lo mínimo para funcionar, y lo más delicado no sale de tu teléfono. No vendemos datos, no hay publicidad y no usamos herramientas de seguimiento. El responsable de tus datos es ${LEGAL_CONTACT.owner} (${mail()}).`,
+      ],
+    },
+    {
+      title: "Lo que nunca sale de tu dispositivo",
+      body: [
+        "- Lo que escribís en Soltar. No se guarda ni se envía a ningún lado, tampoco a bajar.",
+        "- Mi plan para cuando todo pesa, con los nombres y teléfonos que anotes.",
+        "- Tus preferencias de Descansar (sonido, duración, vibración, voz).",
+        "Si borrás los datos del navegador o desinstalás la app, esto se pierde y no lo podemos recuperar.",
+      ],
+    },
+    {
+      title: "Lo que se guarda en los servidores de bajar",
+      body: [
+        "- Tu cuenta de Google (un identificador y tu mail), para que puedas entrar desde otro dispositivo. Hasta que pidas borrarla.",
+        "- Tu luz anónima, si entraste sin cuenta. Hasta que pidas borrarla.",
+        "- Lo que elegiste en \"¿Qué te está pasando?\" (hasta 3 temas de una lista), para elegir frases y notas para vos. Hasta que lo borres desde Personalizar.",
+        "- Una nota que dejaste, mientras espera moderación. Hasta 30 días.",
+        "- Una nota publicada, sin tu nombre. Hasta que pidas borrarla o se quite por un reporte.",
+        "- Cuándo dejaste notas, para cuidar el límite de 3 por día. 30 días.",
+        "- Los reportes de notas, para revisarlas.",
+        "Tu luz en Compañía y la compañía que mandás viajan en vivo y no se guardan. Si activás \"Que quien pasa por lo mismo sepa que vos también\", tus temas viajan con cada luz que mandás, sin tu nombre, y tampoco se guardan.",
+      ],
+    },
+    {
+      title: "Datos sensibles",
+      body: [
+        "Lo que elegís en \"¿Qué te está pasando?\" puede decir algo sobre tu salud. Por eso es opcional: nadie puede obligarte a dar datos sensibles, y bajar funciona igual si no elegís nada. Solo vos podés verlo; ni las personas que moderan tienen acceso.",
+        "\"Pienso en hacerme daño\" nunca se guarda: te lleva directo a Ayuda.",
+      ],
+    },
+    {
+      title: "Dónde están los datos",
+      body: [
+        "Los datos se guardan en Supabase, en servidores de São Paulo (Brasil), y la app se sirve desde Cloudflare. Al usar bajar con cuenta, aceptás que tus datos se guarden ahí.",
+      ],
+    },
+    {
+      title: "Tus derechos",
+      body: [
+        `Podés pedir en cualquier momento ver qué datos tuyos tenemos, corregirlos o borrarlos, escribiendo a ${mail()}. Te respondemos en 10 días corridos para verlos y en 5 días hábiles para corregirlos o borrarlos, como manda la Ley 25.326.`,
+        "Si creés que no respetamos tus datos, podés hacer una denuncia ante la Agencia de Acceso a la Información Pública (argentina.gob.ar/aaip), que es la autoridad de control de la Ley 25.326.",
+      ],
+    },
+  ],
+};

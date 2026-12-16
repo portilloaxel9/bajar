@@ -448,3 +448,14 @@ h1[tabindex="-1"]:focus { outline: none; }
 .contar h2.part { font-size: 17px; font-weight: 400; color: #dfe3ee; margin: 8px 0 0; text-align: center; }
 .part-sep { width: 40%; height: 1px; margin: 18px auto 4px; background: linear-gradient(90deg, transparent, rgba(169, 184, 255, .25), transparent); }
 .share .topic { max-width: 300px; }
+
+/* ---- Términos y Privacidad ---- */
+.legal .legal-part { width: 100%; display: grid; gap: 8px; text-align: left; }
+.legal .legal-part h2 { font-size: 16px; font-weight: 400; color: #dfe3ee; margin: 10px 0 0; }
+.legal .legal-part p, .legal .legal-part li { margin: 0; font-size: 15px; line-height: 1.6; color: var(--dim); }
+.legal .legal-part ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.inline-link { display: inline; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.inline-link:hover, .inline-link:focus-visible { color: #dfe3ee; }
+.welcome-v .consent { margin: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }
+.welcome-v .consent.on { opacity: 1; pointer-events: auto; transition: opacity 2.4s ease var(--at, .6s); }
+.legal-links { margin: 0; }

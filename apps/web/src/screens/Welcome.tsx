@@ -1,6 +1,6 @@
 import { LogoB } from "../components/LogoB";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { WELCOME, WELCOME_TIMING as T, placeLights, syncDelaySeconds, welcomeCompanyLabel } from "@bajar/core";
+import { WELCOME, WELCOME_TIMING as T, placeLights, syncDelaySeconds, welcomeCompanyLabel, LEGAL_LINKS } from "@bajar/core";
 import { Icon, Soul, MiniSoul } from "../components/ui";
 import { Ambience } from "../lib/audio";
 
@@ -23,13 +23,14 @@ type SceneId = (typeof WELCOME.scenes)[number]["id"];
  * la Ayuda no).
  * Nunca se inventan almas: las de las escenas son dibujos; las del final, reales.
  */
-export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }: {
+export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed, onLegal }: {
   /** ya vio el onboarding (por ejemplo, volvió de Google sin entrar): va directo al final */
   returning: boolean;
   /** entra con Google; false si no se pudo (se puede volver a probar) */
   onGoogle: () => Promise<boolean>;
   /** la Ayuda se abre siempre, sin cuenta */
   onHelp: () => void;
+  onLegal: (k: "terminos" | "privacidad") => void;
   /** solo sin backend (desarrollo): entrar sin cuenta */
   onEnter?: () => Promise<void>;
   /** semillas de las demás luces conectadas, sin la propia */
@@ -196,6 +197,11 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed }
               onClick={enter} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.enterDev}</button>
           )}
         </div>
+        {/* Aparece junto con Google: entrar es aceptar, y los textos están a un toque. */}
+        <p className={"consent small" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt + 900}ms` }}>
+          {LEGAL_LINKS.consent} <button className="inline-link" onClick={() => onLegal("terminos")} tabIndex={soulsIn ? 0 : -1}>{LEGAL_LINKS.terms}</button>{" "}
+          {LEGAL_LINKS.and} <button className="inline-link" onClick={() => onLegal("privacidad")} tabIndex={soulsIn ? 0 : -1}>{LEGAL_LINKS.privacy}</button>.
+        </p>
         <button className="help-btn quiet-link" onClick={onHelp} disabled={leaving}>{Icon.ayuda}{WELCOME.help}</button>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { UI } from "@bajar/core";
+import { UI, TERMS, PRIVACY, LEGAL_LINKS } from "@bajar/core";
 import { Toast, type ToastAction } from "./components/ui";
 import { LogoB } from "./components/LogoB";
 import { accountRequired, useSession } from "./lib/session";
@@ -11,11 +11,12 @@ import { Soltar } from "./screens/Soltar";
 import { Compania } from "./screens/Compania";
 import { Ayuda } from "./screens/Ayuda";
 import { Contar } from "./screens/Contar";
+import { Legal } from "./screens/Legal";
 import { Plan } from "./screens/Plan";
 import { readPref, writePref, SHARE_KEY } from "./lib/prefs";
 import { useSituation } from "./lib/useSituation";
 
-export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "contar" | "plan";
+export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad";
 
 /**
  * Solo en desarrollo (?almas=6) o en una demo armada con VITE_DEMO=1: simula almas
@@ -49,6 +50,7 @@ export function App() {
   c.share(sharing ? sit.topics : []);
   // Se entró con "Necesito bajar ahora": Descansar arranca solo.
   const [now, setNow] = useState(false);
+  const readLegal = useRef(false);
   useEffect(() => { if (screen !== "apagar") setNow(false); }, [screen]);
   // Atajo del ícono instalado ("Necesito bajar ahora", /?ahora): entra directo a Descansar.
   const shortcut = useRef(new URLSearchParams(location.search).has("ahora"));
@@ -105,7 +107,7 @@ export function App() {
     return () => window.removeEventListener("popstate", pop);
   }, []);
   useEffect(() => {
-    document.title = screen === "home" ? "bajar" : `${screen === "contar" ? UI.contar.screen : UI[screen].title} · bajar`;
+    document.title = screen === "home" ? "bajar" : `${screen === "contar" ? UI.contar.screen : screen === "terminos" ? TERMS.title : screen === "privacidad" ? PRIVACY.title : UI[screen].title} · bajar`;
   }, [screen]);
 
   // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
@@ -114,6 +116,11 @@ export function App() {
 
   // Para usar bajar hace falta cuenta de Google. La Ayuda nunca: se puede abrir sin cuenta.
   const gated = accountRequired ? !session.isLinked : !session.welcomed;
+  // Quien volvió de leer los Términos desde la Bienvenida vuelve al final, no al principio del recorrido.
+  // Términos y Privacidad: se abren con o sin cuenta, y se pasa de uno al otro.
+  const legal = screen === "terminos"
+    ? <Legal doc={TERMS} onBack={home} onOther={() => go("privacidad")} otherLabel={LEGAL_LINKS.readPrivacy} />
+    : <Legal doc={PRIVACY} onBack={home} onOther={() => go("terminos")} otherLabel={LEGAL_LINKS.readTerms} />;
   if (shortcut.current && !gated) {
     shortcut.current = false;
     history.replaceState(null, "", location.pathname);
@@ -121,9 +128,10 @@ export function App() {
   }
   if (gated) {
     if (screen === "ayuda") return <main className="app"><Ayuda onBack={home} /></main>;
+    if (screen === "terminos" || screen === "privacidad") return <main className="app">{legal}</main>;
     return (
       <main className="app">
-        <Welcome returning={session.welcomed} onGoogle={session.enterWithGoogle} onHelp={() => go("ayuda")}
+        <Welcome returning={session.welcomed || readLegal.current} onGoogle={session.enterWithGoogle} onHelp={() => go("ayuda")} onLegal={(k) => { readLegal.current = true; go(k); }}
           onEnter={accountRequired ? undefined : session.enter} others={demoSouls ?? c.others} mySeed={c.mySeed} />
       </main>
     );
@@ -138,7 +146,8 @@ export function App() {
         onHouseLight={(text) => { setLit(true); setTimeout(() => setLit(false), 2500); toast(text); try { navigator.vibrate?.(40); } catch { /* nada */ } }} />}
       {screen === "ayuda" && <Ayuda onBack={home} onPlan={() => go("plan")} />}
       {screen === "plan" && <Plan onBack={home} />}
-      {screen === "contar" && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} />}
+      {(screen === "terminos" || screen === "privacidad") && legal}
+      {screen === "contar" && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} onLegal={(k) => go(k)} />}
       <Toast text={toastText} action={toastAction} onHold={(h) => {
         window.clearTimeout(toastTimer.current);
         if (!h) toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, 4000);

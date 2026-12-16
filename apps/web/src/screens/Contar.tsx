@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MAX_TOPICS, SOURCE, TOPICS, UI, WELCOME, type TopicId } from "@bajar/core";
+import { LEGAL_LINKS, MAX_TOPICS, SOURCE, TOPICS, UI, WELCOME, type TopicId } from "@bajar/core";
 import { Header } from "../components/ui";
 import type { Session } from "../lib/session";
 
@@ -8,12 +8,13 @@ import type { Session } from "../lib/session";
  * "¿Qué te está pasando?" es opcional, de una lista cerrada (nunca texto libre), como mucho tres.
  * "Pienso en hacerme daño" no se guarda: lleva directo a Ayuda.
  */
-export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, setSharing, session }: {
+export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, setSharing, session, onLegal }: {
   onBack: () => void; onHelp: () => void;
   topics: TopicId[]; where: "account" | "device";
   save: (t: TopicId[]) => Promise<boolean>; clear: () => Promise<boolean>;
   sharing: boolean; setSharing: (v: boolean) => void;
   session: Session;
+  onLegal: (k: "terminos" | "privacidad") => void;
 }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,6 +82,11 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
           <p className="small">{msg || UI.cuenta.privacy}</p>
         </>
       )}
+      <p className="small legal-links">
+        <button className="inline-link" onClick={() => onLegal("terminos")}>{LEGAL_LINKS.terms}</button>
+        {" · "}
+        <button className="inline-link" onClick={() => onLegal("privacidad")}>{LEGAL_LINKS.privacy}</button>
+      </p>
       <a className="small source-link" href={SOURCE.url} target="_blank" rel="noopener noreferrer">{SOURCE.label}</a>
     </section>
   );
