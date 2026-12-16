@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breathAt, CYCLE_MS, placeLights, breathingWithLabel, presenceLabel, welcomeCompanyLabel } from "./index";
+import { houseLights, isHouseLight, HOUSE_SEEDS, breathAt, CYCLE_MS, placeLights, breathingWithLabel, presenceLabel, welcomeCompanyLabel } from "./index";
 
 describe("breathAt", () => {
   it("inhala los primeros 4 s y exhala los 6 siguientes", () => {
@@ -74,5 +74,17 @@ describe("situación", () => {
     const notes = [{ id: 1, topic: null }, { id: 2, topic: "duelo" }, { id: 3, topic: "soledad" }];
     expect(sortNotesFor(notes, ["soledad"]).map((n) => n.id)).toEqual([3, 1, 2]);
     expect(sortNotesFor(notes, []).length).toBe(3);
+  });
+});
+
+describe("luces de bajar", () => {
+  it("completan el cielo y dejan lugar a la gente real", () => {
+    const now = Date.UTC(2026, 11, 16, 12);
+    expect(houseLights(now, 0).length).toBeGreaterThan(0);
+    expect(houseLights(now, 0).length).toBeLessThanOrEqual(4);
+    expect(houseLights(now, 4)).toEqual([]);
+    expect(houseLights(now, 0).every(isHouseLight)).toBe(true);
+    expect(isHouseLight(0.5)).toBe(false);
+    expect(new Set(HOUSE_SEEDS).size).toBe(HOUSE_SEEDS.length);
   });
 });

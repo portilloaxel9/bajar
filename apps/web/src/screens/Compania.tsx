@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { UI, NOTE_MAX_LENGTH, placeLights, presenceLabel, syncDelaySeconds, TOPICS, sortNotesFor, type TopicId } from "@bajar/core";
+import { UI, NOTE_MAX_LENGTH, houseLights, isHouseLight, placeLights, presenceLabel, syncDelaySeconds, TOPICS, sortNotesFor, type TopicId } from "@bajar/core";
 import { Header, Icon, MiniSoul } from "../components/ui";
 import type { useCompania, Note } from "../lib/useCompania";
 
 type C = ReturnType<typeof useCompania>;
 
-export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, litSelf, incoming, caller, onGiveBack }: {
+export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, litSelf, incoming, caller, onGiveBack, onHouseLight }: {
   onBack: () => void; onHelp: () => void; topics?: TopicId[]; c: C; toast: (t: string) => void; isModerator: boolean; litSelf: boolean; incoming: Note | null;
   /** La luz de quien te acaba de acompañar: tocarla le devuelve la luz. */
   caller: number | null; onGiveBack: (to: number) => void;
+  /** Una luz de bajar te acompaña o te devuelve la luz: se enciende la tuya y se avisa qué fue. */
+  onHouseLight: (text: string) => void;
 }) {
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState<Note | null>(null);
@@ -21,7 +23,33 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
   const card = useRef<HTMLDivElement>(null);
   const fly = useRef<HTMLDivElement>(null);
   const lastSent = useRef(0);
-  const lights = placeLights(c.seeds, c.mySeed);
+  // Las luces de bajar van y vienen solas; se recalculan cada medio minuto.
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setClock(Date.now()), 30000); return () => clearInterval(t); }, []);
+  const house = houseLights(clock, c.others.length);
+  const lights = placeLights([...c.seeds, ...house], c.mySeed);
+  const people = lights.length - house.length; // los conteos son solo de personas
+
+  // De vez en cuando, una luz de bajar te acompaña (y dice que es de bajar).
+  const houseRef = useRef(house);
+  houseRef.current = house;
+  useEffect(() => {
+    let t: number;
+    const schedule = () => {
+      t = window.setTimeout(() => {
+        const h = houseRef.current;
+        if (h.length && document.visibilityState === "visible") {
+          const seed = h[Math.floor(Math.random() * h.length)]!;
+          setLit(seed); setTimeout(() => setLit(null), 2200);
+          onHouseLight(UI.compania.houseCame);
+        }
+        schedule();
+      }, 45000 + Math.random() * 75000);
+    };
+    t = window.setTimeout(() => schedule(), 8000 + Math.random() * 10000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const delay = `${syncDelaySeconds()}s`;
   // Primero las notas escritas para quien pasa por lo mismo; después, todas las demás.
   const notes = sortNotesFor(c.notes, topics);
@@ -69,6 +97,13 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
     if (Date.now() - lastSent.current < 4000) return toast("Ya le llegó tu compañía");
     lastSent.current = Date.now();
     if (seed === caller) { setLit(seed); setTimeout(() => setLit(null), 2200); return onGiveBack(seed); }
+    if (isHouseLight(seed)) {
+      // Una luz de bajar siempre te devuelve la luz, un ratito después.
+      setLit(seed); setTimeout(() => setLit(null), 2200);
+      toast(UI.compania.sent);
+      setTimeout(() => onHouseLight(UI.compania.houseBack), 2500 + Math.random() * 2500);
+      return;
+    }
     c.sendPulse(seed);
     setLit(seed); setTimeout(() => setLit(null), 2200);
     toast("Le mandaste compañía a alguien");
@@ -85,13 +120,14 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
           <button key={l.seed}
             className={[l.isMe && "me", (lit === l.seed || l.seed === caller || (l.isMe && litSelf)) && "lit"].filter(Boolean).join(" ")}
             style={{ left: `${6 + l.x * 86}%`, top: `${8 + l.y * 78}%`, ["--d" as string]: `${l.wanderSeconds.toFixed(1)}s`, ["--o" as string]: `${l.wanderOffset.toFixed(1)}s`, ["--r" as string]: l.reverse ? "reverse" : "normal" }}
-            aria-label={l.isMe ? "Tu luz" : l.seed === caller ? UI.compania.giveBack : "Acompañar esta luz"} onClick={() => tap(l.seed)}>
+            aria-label={l.isMe ? "Tu luz" : l.seed === caller ? UI.compania.giveBack : isHouseLight(l.seed) ? UI.compania.houseLabel : "Acompañar esta luz"} onClick={() => tap(l.seed)}>
             <MiniSoul me={l.isMe} lit={lit === l.seed || l.seed === caller || (l.isMe && litSelf)} />
           </button>
         ))}
       </div>
-      <p className="pres">{c.live ? presenceLabel(lights.length) : UI.compania.offline}</p>
-      {c.live && lights.length > 1 && <p className="small">{UI.compania.tap}</p>}
+      <p className="pres">{!c.live ? UI.compania.offline : people <= 1 && house.length ? UI.compania.onlyHouse : presenceLabel(people)}</p>
+      {lights.length > 1 && <p className="small">{UI.compania.tap}</p>}
+      {house.length > 0 && <p className="small">{UI.compania.house}</p>}
       <div className={"card" + (arrive ? " arrive" : "")} ref={card}>
         <p className="note" aria-live="polite" style={{ opacity: visible ? 1 : 0 }}>{current.body}</p>
         <p className="from">{current.author === "alguien" ? "de alguien que también estuvo acá" : "de bajar"}</p>

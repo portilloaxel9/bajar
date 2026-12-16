@@ -117,6 +117,12 @@ export const UI = {
     noteInfo: "Anónima. La leemos antes de que llegue a alguien.",
     noteLabel: "Nota anónima",
     same: "Alguien que pasa por lo mismo te acompaña",
+    house: "Algunas luces son de bajar, para que nunca esté vacío.",
+    houseLabel: "Una luz de bajar",
+    onlyHouse: "Por ahora no hay otras personas. Te acompañan las luces de bajar.",
+    houseCame: "Una luz de bajar te acompaña",
+    houseBack: "Una luz de bajar te devolvió la luz",
+    sent: "Le mandaste compañía",
   },
   plan: {
     title: "Mi plan",
