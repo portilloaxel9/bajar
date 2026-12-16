@@ -4,7 +4,7 @@ Si encontrás una forma de leer notas pendientes, saltear la moderación, identi
 
 Reportalo de forma privada con **Security → Report a vulnerability** en este repositorio de GitHub. Respondemos lo antes posible.
 
-## Lo que Bajar promete
+## Lo que quieto promete
 
 - **Soltar:** el texto vive solo en la memoria del navegador y desaparece al soltarlo. No se guarda ni se envía.
 - **Compañía:** por Realtime solo viajan semillas al azar e ids de notas. El texto de una nota se lee siempre de la tabla moderada.

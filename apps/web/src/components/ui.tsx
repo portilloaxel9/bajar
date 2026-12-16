@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { startSoul, type SoulState } from "../lib/soulLight";
-import { HELP_LINK } from "@bajar/core";
+import { HELP_LINK } from "@quieto/core";
 
 /**
  * El alma: una luz viva dibujada en canvas (ver lib/soulLight.ts).

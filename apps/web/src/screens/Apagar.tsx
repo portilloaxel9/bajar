@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { UI, ANCHORS, ANCHOR_INTERVAL_MS, anchorsFor, type TopicId, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@bajar/core";
+import { UI, ANCHORS, ANCHOR_INTERVAL_MS, anchorsFor, type TopicId, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@quieto/core";
 import { Header, Icon, Soul } from "../components/ui";
 import { Ambience, type Sound } from "../lib/audio";
 import { canSpeak, canVibrate, hush, speak, startBreathVibration } from "../lib/guide";
@@ -12,7 +12,7 @@ const SOUNDS: { id: Sound; label: string }[] = [
 ];
 
 /** Lo último que elegiste queda en este dispositivo, para empezar con un toque la próxima vez. */
-const KEY = "bajar.apagar";
+const KEY = "quieto.apagar";
 interface Remembered { sound: Sound; minutes: number; vibe: boolean; voice: boolean }
 function remembered(): Remembered {
   try {

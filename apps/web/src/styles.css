@@ -1,4 +1,4 @@
-/* bajar — tokens del manual de identidad */
+/* quieto — tokens del manual de identidad */
 :root {
   color-scheme: dark;
   --noche: #07080c;
@@ -393,11 +393,11 @@ h1[tabindex="-1"]:focus { outline: none; }
 .peer .mini { position: absolute; left: -32px; top: -32px; }
 
 /* ---- La b de la marca ---- */
-.logo-b { display: block; overflow: visible; flex: none; }
+.logo-q { display: block; overflow: visible; flex: none; }
 /* Se enciende despacio (se aclara desde un desenfoque) y después respira con el alma. */
-.logo-b.alive { animation: bIn 2.4s cubic-bezier(.22, .61, .36, 1) both; }
-.logo-b.alive .b-light { animation: bBreath 10s ease-in-out infinite var(--sync, 0s); }
-.logo-b.alive .b-halo { animation: bHalo 10s ease-in-out infinite var(--sync, 0s); }
+.logo-q.alive { animation: bIn 2.4s cubic-bezier(.22, .61, .36, 1) both; }
+.logo-q.alive .q-light { animation: bBreath 10s ease-in-out infinite var(--sync, 0s); }
+.logo-q.alive .q-halo { animation: bHalo 10s ease-in-out infinite var(--sync, 0s); }
 @keyframes bIn { from { opacity: 0; filter: blur(8px); transform: translateY(6px) scale(.94); } to { opacity: 1; filter: blur(0); transform: none; } }
 @keyframes bBreath { 0%, 100% { opacity: .55; } 40% { opacity: 1; } }
 @keyframes bHalo { 0%, 100% { opacity: .28; } 40% { opacity: .6; } }
@@ -464,3 +464,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* ---- Con cuenta (Compañía y Personalizar sin cuenta) ---- */
 .con-cuenta .con-cuenta-soul { width: 96px; height: 96px; display: grid; place-items: center; margin: 12px auto; }
 .con-cuenta .con-cuenta-soul .mini { transform: scale(1.4); }
+
+/* En el logo completo, la panza de la q se apoya en el alto de las minúsculas (como en brand/logo.svg). */
+.lockup > .logo-q { margin-top: 6px; }
+.lockup.small > .logo-q { margin-top: 4px; }

@@ -1,5 +1,5 @@
-import { TAGLINE, UI, type TopicId } from "@bajar/core";
-import { LogoB } from "../components/LogoB";
+import { TAGLINE, UI, type TopicId } from "@quieto/core";
+import { LogoQ } from "../components/LogoQ";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
 
@@ -13,7 +13,7 @@ export function Home({ go, lit, topics, onNow }: { go: (s: Screen) => void; lit:
     <section className="view home-view">
       <div style={{ width: "100%", display: "grid", gridTemplateColumns: "64px 1fr 64px", alignItems: "center" }}>
         <span />
-        <h1 className="logo-h lockup"><LogoB size={30} animated /><img className="wordmark" src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="bajar" /></h1>
+        <h1 className="logo-h lockup"><LogoQ size={30} animated /><img className="wordmark" src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="quieto" /></h1>
         <button className="back your-light" onClick={() => go("contar")}>{Icon.contar}<span>{UI.contar.entryShort}</span></button>
       </div>
       <Soul variant="home" lit={lit} />

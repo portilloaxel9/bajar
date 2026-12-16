@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { UI, NOTE_MAX_LENGTH, houseLights, isHouseLight, placeLights, presenceLabel, syncDelaySeconds, TOPICS, sortNotesFor, type TopicId } from "@bajar/core";
+import { UI, NOTE_MAX_LENGTH, houseLights, isHouseLight, placeLights, presenceLabel, syncDelaySeconds, TOPICS, sortNotesFor, type TopicId } from "@quieto/core";
 import { Header, Icon, MiniSoul } from "../components/ui";
 import type { useCompania, Note } from "../lib/useCompania";
 
@@ -9,7 +9,7 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
   onBack: () => void; onHelp: () => void; topics?: TopicId[]; c: C; toast: (t: string) => void; isModerator: boolean; litSelf: boolean; incoming: Note | null;
   /** La luz de quien te acaba de acompañar: tocarla le devuelve la luz. */
   caller: number | null; onGiveBack: (to: number) => void;
-  /** Una luz de bajar te acompaña o te devuelve la luz: se enciende la tuya y se avisa qué fue. */
+  /** Una luz de quieto te acompaña o te devuelve la luz: se enciende la tuya y se avisa qué fue. */
   onHouseLight: (text: string) => void;
 }) {
   const [idx, setIdx] = useState(0);
@@ -23,14 +23,14 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
   const card = useRef<HTMLDivElement>(null);
   const fly = useRef<HTMLDivElement>(null);
   const lastSent = useRef(0);
-  // Las luces de bajar van y vienen solas; se recalculan cada medio minuto.
+  // Las luces de quieto van y vienen solas; se recalculan cada medio minuto.
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setClock(Date.now()), 30000); return () => clearInterval(t); }, []);
   const house = houseLights(clock, c.others.length);
   const lights = placeLights([...c.seeds, ...house], c.mySeed);
   const people = lights.length - house.length; // los conteos son solo de personas
 
-  // De vez en cuando, una luz de bajar te acompaña (y dice que es de bajar).
+  // De vez en cuando, una luz de quieto te acompaña (y dice que es de quieto).
   const houseRef = useRef(house);
   houseRef.current = house;
   useEffect(() => {
@@ -98,7 +98,7 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
     lastSent.current = Date.now();
     if (seed === caller) { setLit(seed); setTimeout(() => setLit(null), 2200); return onGiveBack(seed); }
     if (isHouseLight(seed)) {
-      // Una luz de bajar siempre te devuelve la luz, un ratito después.
+      // Una luz de quieto siempre te devuelve la luz, un ratito después.
       setLit(seed); setTimeout(() => setLit(null), 2200);
       toast(UI.compania.sent);
       setTimeout(() => onHouseLight(UI.compania.houseBack), 2500 + Math.random() * 2500);
@@ -130,7 +130,7 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
       {house.length > 0 && <p className="small">{UI.compania.house}</p>}
       <div className={"card" + (arrive ? " arrive" : "")} ref={card}>
         <p className="note" aria-live="polite" style={{ opacity: visible ? 1 : 0 }}>{current.body}</p>
-        <p className="from">{current.author === "alguien" ? "de alguien que también estuvo acá" : "de bajar"}</p>
+        <p className="from">{current.author === "alguien" ? "de alguien que también estuvo acá" : "de quieto"}</p>
         <div className="acts">
           <button onClick={next}>Otra nota</button>
           <button className="rep" onClick={report}>{repLabel}</button>

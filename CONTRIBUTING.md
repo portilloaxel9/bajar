@@ -1,6 +1,6 @@
-# Contribuir a bajar
+# Contribuir a quieto
 
-Gracias por querer sumar. Bajar es una app para bajar el volumen del mundo, así que cada cambio pasa por una pregunta: ¿ayuda a bajar el volumen o lo sube?
+Gracias por querer sumar. quieto es una app para bajar el volumen del mundo, así que cada cambio pasa por una pregunta: ¿ayuda a bajar el volumen o lo sube?
 
 ## Antes de proponer algo
 

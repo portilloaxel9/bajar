@@ -1,5 +1,5 @@
 {
-  "name": "@bajar/web",
+  "name": "@quieto/web",
   "version": "0.1.0",
   "license": "AGPL-3.0-or-later",
   "private": true,
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@bajar/core": "workspace:*",
+    "@quieto/core": "workspace:*",
     "@fontsource/figtree": "^5.3.1",
     "@supabase/supabase-js": "^2.45.0",
     "react": "^18.3.1",

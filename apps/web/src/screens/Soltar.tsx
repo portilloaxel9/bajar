@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AFTER_RELEASE, LOOK_QUESTIONS, UI, soltarFor, type TopicId } from "@bajar/core";
+import { AFTER_RELEASE, LOOK_QUESTIONS, UI, soltarFor, type TopicId } from "@quieto/core";
 import { Header, Icon } from "../components/ui";
 
 /** Cuánto hay que mantener apretado, y cuánto tarda todo en irse. */

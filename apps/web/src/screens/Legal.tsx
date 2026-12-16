@@ -1,4 +1,4 @@
-import type { LegalDoc } from "@bajar/core";
+import type { LegalDoc } from "@quieto/core";
 import { Header } from "../components/ui";
 
 /** Términos o Privacidad: texto largo, para leer tranquilo. Se abre también sin cuenta. */

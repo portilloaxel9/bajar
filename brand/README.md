@@ -1,4 +1,4 @@
-# Marca de bajar
+# Marca de quieto
 
 La marca no explica: acompaña. Cada pieza tiene que bajar el volumen, no subirlo.
 
@@ -7,7 +7,7 @@ La marca no explica: acompaña. Cada pieza tiene que bajar el volumen, no subirl
 
 ## Logotipo
 
-`logotipo.svg` muestra **bajar** en Figtree Light, siempre en minúsculas, con un espaciado amplio (+6%) y convertido a trazos.
+`logotipo.svg` muestra **quieto** en Figtree Light, siempre en minúsculas, con un espaciado amplio (+6%) y convertido a trazos.
 
 | Archivo | Uso |
 | --- | --- |
@@ -15,25 +15,25 @@ La marca no explica: acompaña. Cada pieza tiene que bajar el volumen, no subirl
 | `logotipo-claro.svg` | Una tinta, en Niebla, sobre fondos oscuros. |
 | `logotipo-noche.svg` | Una tinta, en Noche, para impresiones sobre claro. |
 
-- Dejá alrededor un espacio libre de al menos la altura de la "b".
+- Dejá alrededor un espacio libre de al menos la altura de la "q".
 - No lo estires, no lo inclines y no le pongas sombras, contornos ni gradientes.
 - Nunca va en mayúsculas ni con otra tipografía.
 
-## Isotipo: la b
+## Isotipo: la q
 
-`isotipo.svg` es la b de bajar: una sola forma que baja y se apoya (el palo se curva en la panza, sin unión), llena de luz lavanda. El color cae en diagonal, más profundo arriba a la izquierda y más claro abajo a la derecha, con un brillo interno en la panza, un reflejo tenue que baja por el palo y un halo suave alrededor.
+`isotipo.svg` es la q de quieto: la luz se recoge en una panza redonda y el palo la ancla abajo. Una sola forma, llena de luz lavanda. El color cae en diagonal, más profundo arriba a la izquierda y más claro abajo a la derecha, con un brillo interno en la panza, un reflejo tenue que baja por el palo y un halo suave alrededor.
 
-`logo.svg` es el logo completo: la b a la altura de las ascendentes, y la palabra.
+`logo.svg` es el logo completo: la q del alto de las minúsculas, con su palo bajando como una letra más, y la palabra.
 
-- La b sola es el ícono de app, el favicon y el avatar. Tamaño mínimo: 24 px.
-- Alrededor, libre, al menos el ancho del palo de la b.
+- La q sola es el ícono de app, el favicon y el avatar. Tamaño mínimo: 24 px.
+- Alrededor, libre, al menos el ancho del palo de la q.
 - A una tinta: lavanda sobre Noche, o Noche sobre claro para impresiones, sin brillo.
 - No la estires, no la inclines, no la contornees y nunca uses la Luz de fondo.
-- En pantalla, la b se enciende despacio (se aclara desde un desenfoque) y después respira con el alma: su brillo interno y su halo laten con el mismo reloj (componente `LogoB`).
+- En pantalla, la q se enciende despacio (se aclara desde un desenfoque) y después respira con el alma: su brillo interno y su halo laten con el mismo reloj (componente `LogoQ`).
 
 ## El alma
 
-En la app, el alma tiene la misma estética que la b: un cuerpo de luz lavanda lleno, con el brillo interno abajo a la derecha, un reflejo tenue arriba a la izquierda, su resplandor y un halo sin borde. Respira, vaga y titila con ruido suave. Nunca es un disco duro: su borde siempre se apaga.
+En la app, el alma tiene la misma estética que la q: un cuerpo de luz lavanda lleno, con el brillo interno abajo a la derecha, un reflejo tenue arriba a la izquierda, su resplandor y un halo sin borde. Respira, vaga y titila con ruido suave. Nunca es un disco duro: su borde siempre se apaga.
 
 ## Color
 

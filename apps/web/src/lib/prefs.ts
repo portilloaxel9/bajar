@@ -10,4 +10,4 @@ export function writePref(key: string, value: unknown) {
 }
 
 /** "Que quien pasa por lo mismo sepa que vos también" (opcional, apagado por defecto). */
-export const SHARE_KEY = "bajar.mismo";
+export const SHARE_KEY = "quieto.mismo";

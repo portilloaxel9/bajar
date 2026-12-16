@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LEGAL_LINKS, MAX_TOPICS, SOURCE, TOPICS, UI, WELCOME, type TopicId } from "@bajar/core";
+import { LEGAL_LINKS, MAX_TOPICS, SOURCE, TOPICS, UI, WELCOME, type TopicId } from "@quieto/core";
 import { Header } from "../components/ui";
 import type { Session } from "../lib/session";
 

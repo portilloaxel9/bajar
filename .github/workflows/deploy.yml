@@ -1,4 +1,4 @@
-# Chequea cada cambio y publica bajar en Cloudflare Pages cuando llega a main.
+# Chequea cada cambio y publica quieto en Cloudflare Pages cuando llega a main.
 name: Chequear y publicar
 
 on:
@@ -50,4 +50,6 @@ jobs:
           fi
           # Fuera del monorepo: adentro, wrangler intenta autoconfigurar Vite y falla.
           cd "$RUNNER_TEMP"
-          npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/apps/web/dist" --project-name bajar --branch main --commit-hash "$GITHUB_SHA"
+          # El proyecto quieto se crea la primera vez (si ya existe, sigue de largo).
+          npx --yes wrangler@4 pages project create quieto --production-branch main || true
+          npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/apps/web/dist" --project-name quieto --branch main --commit-hash "$GITHUB_SHA"
