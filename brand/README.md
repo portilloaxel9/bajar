@@ -52,7 +52,7 @@ La Luz nunca se usa de fondo. No usamos colores de alerta, pasteles, neones ni g
 
 ## Tipografía
 
-Usamos **Figtree**, servida desde el propio sitio, en dos pesos: Light (300) para titulares y frases, y Regular (400) para controles.
+Usamos **Figtree**, servida desde el propio sitio, en dos pesos: Light (300) para titulares y frases, y Regular (400) para controles. La única excepción es Medium (500) para los teléfonos de Ayuda, que tienen que leerse de un vistazo en un mal momento.
 
 | Rol | Tamaño |
 | --- | --- |
@@ -64,7 +64,8 @@ Usamos **Figtree**, servida desde el propio sitio, en dos pesos: Light (300) par
 
 ## Movimiento
 
-- **Lento:** las cosas aparecen y se van en no menos de 1,2 s, y los ciclos duran entre 4 y 10 s.
+- **Lento:** lo ambiental (almas, frases, escenas, avisos que aparecen solos) entra y sale en no menos de 1,2 s, y los ciclos duran entre 4 y 10 s.
+- **Respuesta al toque:** lo que contesta a un gesto (el fundido corto al entrar a una pantalla, 0,7 s; un botón que se ilumina, 0,4 s) va más rápido, para que se sienta que la app te escuchó. Nunca menos de 0,3 s.
 - **Orgánico:** cada alma vaga por un recorrido irregular y a su propio ritmo, pero todas respiran juntas.
 - **Nada brusco:** nada parpadea, rebota ni sacude la pantalla.
 - **Accesible:** con `prefers-reduced-motion`, todo queda quieto y visible.

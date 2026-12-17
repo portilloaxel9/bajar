@@ -112,7 +112,8 @@ export const UI = {
   soltar: { title: "Soltar", sub: "Escribí lo que te pesa.", placeholder: "Acá podés soltarlo…", privacy: "No se guarda.", hold: "Mantené apretado para soltarlo.", label: "Lo que te pesa" },
   compania: {
     title: "Compañía",
-    sub: "Acá también hay alguien.",
+    /** Siempre cierto, haya personas o solo luces de quieto (nunca decimos que hay alguien si no lo hay). */
+    sub: "Luces que te acompañan, sin nombres.",
     tap: "Tocá una luz para acompañarla.",
     accompanied: "Alguien te está acompañando",
     giveBack: "Devolver la luz",

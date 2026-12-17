@@ -1,5 +1,5 @@
 import { HELP_LINES_AR, UI } from "@quieto/core";
-import { Header, Icon, MiniSoul } from "../components/ui";
+import { Header, MiniSoul } from "../components/ui";
 
 /** Siempre accesible: sin pago, sin registro, nunca oscurecida. */
 export function Ayuda({ onBack, onPlan }: { onBack: () => void; onPlan?: () => void }) {
@@ -15,7 +15,7 @@ export function Ayuda({ onBack, onPlan }: { onBack: () => void; onPlan?: () => v
           </a>
         ))}
       </div>
-      {onPlan && <button className="contar-btn" onClick={onPlan}>{Icon.contar}<span>{UI.plan.entry}</span></button>}
+      {onPlan && <button className="contar-btn" onClick={onPlan}><span>{UI.plan.entry}</span></button>}
       <p className="small">{UI.ayuda.foot}</p>
     </section>
   );

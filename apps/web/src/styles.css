@@ -141,11 +141,12 @@ textarea::placeholder { color: var(--faint); }
 .soft { text-align: center; max-width: 320px; margin: 0; }
 .lines { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 18px; padding: 14px 18px; color: var(--niebla); text-decoration: none; }
-.line b { font-weight: 500; font-size: 20px; color: var(--claro); white-space: nowrap; }
+.line b { font-weight: 500; font-size: clamp(17px, 5vw, 20px); color: var(--claro); white-space: nowrap; }
 .line span { font-size: 14px; color: var(--dim); }
 
 /* toast */
-.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 999px; padding: 10px 20px; font-size: 14px; color: var(--claro); opacity: 0; pointer-events: none; transition: opacity .8s, transform .8s; z-index: 9; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+/* Los avisos aparecen arriba, debajo del título: abajo tapaban los campos de la nota. */
+.toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 92px); transform: translate(-50%, -14px); background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 999px; padding: 10px 20px; font-size: 14px; color: var(--claro); opacity: 0; pointer-events: none; transition: opacity .8s, transform .8s; z-index: 9; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* Con acción (Devolver la luz): se puede tocar y el botón va al lado del texto. */
 .toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; }
@@ -313,10 +314,13 @@ textarea::placeholder { color: var(--faint); }
 /* Lo demás no se saca del lugar mientras se suelta: se apaga, y vuelve después. */
 .calm-hide { transition: opacity 1.6s ease, filter 1.6s ease; }
 .releasing .calm-hide { opacity: 0; filter: blur(3px); pointer-events: none; }
+/* Mientras las letras suben, el título y la salida se apagan (al 35%, como en modo quieto): las letras no se cruzan con el texto. */
+.soltar.releasing .head { opacity: .35; }
 .hold-hint { opacity: 0; transition: opacity .8s ease; }
 .hold-hint.on { opacity: 1; }
 .main.hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  background: linear-gradient(90deg, rgba(169, 184, 255, .22) calc(var(--hold) * 100%), transparent 0) var(--refugio); }
+  /* El avance del gesto, con el borde difuso: luz que se llena, no una barra. */
+  background: linear-gradient(90deg, rgba(169, 184, 255, .22) calc(var(--hold) * 100% - 16px), transparent calc(var(--hold) * 100% + 16px)) var(--refugio); }
 .main.hold:disabled { opacity: .45; }
 .hold-hint { margin-top: -6px; }
 @media (prefers-reduced-motion: reduce) { .soltar .main-box { transform: none; } }
@@ -437,7 +441,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* ---- Mi plan ---- */
 .plan .plan-field { width: 100%; display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
 .plan .plan-field > span, .plan .plan-field legend { font-size: 14px; color: var(--claro); padding: 0; margin-bottom: 8px; }
-.plan .plan-field textarea, .plan .plan-field input { width: 100%; background: transparent; border: 0; color: inherit; font: inherit; font-size: 15px; resize: vertical; outline: none; }
+.plan .plan-field textarea, .plan .plan-field input { width: 100%; background: transparent; border: 0; color: inherit; font: inherit; font-size: 15px; resize: none; outline: none; }
 .plan .person { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
 .plan .plan-read { width: 100%; display: grid; gap: 6px; }
 .plan .plan-read h2 { font-size: 14px; font-weight: 400; color: var(--dim); margin: 0; }

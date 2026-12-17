@@ -30,9 +30,9 @@ export const TYPE = {
 } as const;
 
 export const MOTION = {
-  /** nada más rápido que esto para algo que entra o sale */
+  /** lo ambiental (almas, frases, escenas) entra y sale en no menos de esto */
   fadeMs: 1200,
-  /** cada pantalla entra aclarándose desde un desenfoque */
+  /** respuesta a un toque: cada pantalla entra aclarándose desde un desenfoque (más rápido a propósito) */
   viewInMs: 700,
   /** la q se enciende despacio */
   logoInMs: 2400,
