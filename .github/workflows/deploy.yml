@@ -53,3 +53,5 @@ jobs:
           # El proyecto quieto se crea la primera vez (si ya existe, sigue de largo).
           npx --yes wrangler@4 pages project create quieto --production-branch main || true
           npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/apps/web/dist" --project-name quieto --branch main --commit-hash "$GITHUB_SHA"
+          # La dirección vieja (bajar-bm1.pages.dev) lleva a quieto y desinstala el service worker de bajar.
+          npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/deploy/bajar-redirect" --project-name bajar --branch main --commit-hash "$GITHUB_SHA" || echo "::warning::No se pudo publicar la redirección de bajar."
