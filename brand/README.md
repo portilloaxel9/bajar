@@ -21,9 +21,9 @@ La marca no explica: acompaña. Cada pieza tiene que bajar el volumen, no subirl
 
 ## Isotipo: la q
 
-`isotipo.svg` es la q de quieto: la luz se recoge en una panza redonda y el palo la ancla abajo. Una sola forma, llena de luz lavanda. El color cae en diagonal, más profundo arriba a la izquierda y más claro abajo a la derecha, con un brillo interno en la panza, un reflejo tenue que baja por el palo y un halo suave alrededor.
+`isotipo.svg` es la q de quieto: la luz se recoge en una panza redonda y el palo la ancla abajo. Una sola forma, llena de luz lavanda. El color cae en diagonal, más profundo arriba a la izquierda y más claro abajo a la derecha, con un brillo interno en la panza y un halo suave alrededor. (El palo no lleva reflejo: se veía como una costura.)
 
-`logo.svg` es el logo completo: la q del alto de las minúsculas, con su palo bajando como una letra más, y la palabra.
+`logo.svg` es el logo completo: **la q de la marca hace de q de la palabra**, del alto de las minúsculas y con su palo bajando como descendente, y sigue "uieto". Se lee "quieto" una sola vez; nunca la q suelta al lado de la palabra entera. En la app es el componente `Lockup`, y su geometría vive en `LOCKUP` (`brand.ts`).
 
 - La q sola es el ícono de app, el favicon y el avatar. Tamaño mínimo: 24 px.
 - Alrededor, libre, al menos el ancho del palo de la q.
@@ -42,7 +42,7 @@ En la app, el alma tiene la misma estética que la q: un cuerpo de luz lavanda l
 | Noche | `#07080C` | Fondo. Entre el 70% y el 80% de cada pantalla. |
 | Refugio | `#111522` | Superficies y paneles. |
 | Profundidad | `#252B3B` | Bordes y capas. |
-| Luz | `#A9B8FF` | Las almas, el foco y una sola acción. Como mucho, el 5%. |
+| Luz | `#A9B8FF` | Las almas, el foco y una sola acción por pantalla (en Inicio, "Necesito bajar ahora"). Como mucho, el 5%. |
 | Niebla | `#C3C8D6` | Texto principal. |
 | Tenue | `#8D93A6` | Texto secundario (4,5:1 sobre Noche y Refugio). |
 | Sombra | `#7A8093` | Pistas y notas: lo más tenue que todavía se lee. |
@@ -67,6 +67,15 @@ Usamos **Figtree**, servida desde el propio sitio, en dos pesos: Light (300) par
 - **Orgánico:** cada alma vaga por un recorrido irregular y a su propio ritmo, pero todas respiran juntas.
 - **Nada brusco:** nada parpadea, rebota ni sacude la pantalla.
 - **Accesible:** con `prefers-reduced-motion`, todo queda quieto y visible.
+
+## Íconos
+
+Línea fina (1,3), sin emojis, y cada ícono dice una sola cosa:
+
+- **Mar (≈):** Descansar, el sonido de mar y el mar de fondo de la Bienvenida.
+- **Luz que baja al mar:** "Necesito bajar ahora".
+- **Renglones que suben:** Soltar.
+- **Luces cerca:** Compañía.
 
 ## Voz
 

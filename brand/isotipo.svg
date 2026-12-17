@@ -6,9 +6,6 @@
     <radialGradient id="q-light" gradientUnits="userSpaceOnUse" cx="55" cy="47" r="27">
       <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#e6eaff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="q-sheen" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="84" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
     <filter id="q-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
   <!-- La q de quieto: la luz se recoge arriba y se ancla abajo. Una sola forma, llena de luz lavanda. -->
@@ -16,6 +13,5 @@
     <path d="M72.5 37 C72.5 51.6 60.9 63.4 46.5 63.4 C32.1 63.4 20.5 51.6 20.5 37 C20.5 22.4 32.1 10.6 46.5 10.6 C55.2 10.6 62.9 14.9 67.6 21.5 L67.6 21.5 C68.3 16 72.1 12.6 76.5 12.6 C81 12.6 84.5 16.4 84.5 21 L84.5 91 A11 11 0 0 1 62.5 91 L62.5 57 C66.9 51.8 72.5 45 72.5 37 Z" fill="#a9b8ff" opacity=".45" filter="url(#q-glow)"/>
     <path d="M72.5 37 C72.5 51.6 60.9 63.4 46.5 63.4 C32.1 63.4 20.5 51.6 20.5 37 C20.5 22.4 32.1 10.6 46.5 10.6 C55.2 10.6 62.9 14.9 67.6 21.5 L67.6 21.5 C68.3 16 72.1 12.6 76.5 12.6 C81 12.6 84.5 16.4 84.5 21 L84.5 91 A11 11 0 0 1 62.5 91 L62.5 57 C66.9 51.8 72.5 45 72.5 37 Z" fill="url(#q-fill)"/>
     <path d="M72.5 37 C72.5 51.6 60.9 63.4 46.5 63.4 C32.1 63.4 20.5 51.6 20.5 37 C20.5 22.4 32.1 10.6 46.5 10.6 C55.2 10.6 62.9 14.9 67.6 21.5 L67.6 21.5 C68.3 16 72.1 12.6 76.5 12.6 C81 12.6 84.5 16.4 84.5 21 L84.5 91 A11 11 0 0 1 62.5 91 L62.5 57 C66.9 51.8 72.5 45 72.5 37 Z" fill="url(#q-light)"/>
-    <rect x="64" y="33" width="16" height="50" rx="8" fill="url(#q-sheen)"/>
   </g>
 </svg>

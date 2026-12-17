@@ -1,5 +1,5 @@
 import { TAGLINE, UI, type TopicId } from "@quieto/core";
-import { LogoQ } from "../components/LogoQ";
+import { Lockup } from "../components/LogoQ";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
 
@@ -13,13 +13,13 @@ export function Home({ go, lit, topics, onNow }: { go: (s: Screen) => void; lit:
     <section className="view home-view">
       <div style={{ width: "100%", display: "grid", gridTemplateColumns: "64px 1fr 64px", alignItems: "center" }}>
         <span />
-        <h1 className="logo-h lockup"><LogoQ size={30} animated /><img className="wordmark" src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="quieto" /></h1>
+        <h1 className="logo-h lockup"><Lockup height={35} animated /></h1>
         <button className="back your-light" onClick={() => go("contar")}>{Icon.contar}<span>{UI.contar.entryShort}</span></button>
       </div>
       <Soul variant="home" lit={lit} />
       <p className="tag">{TAGLINE}</p>
       {/* Para el peor momento: un toque y ya está respirando, sin menús. */}
-      <button className="main now-btn" onClick={onNow}>{Icon.mar}{UI.ahora.button}</button>
+      <button className="main now-btn" onClick={onNow}>{Icon.ahora}{UI.ahora.button}</button>
       <nav className="spaces">
         {spaces.map((s) => (
           <div className="sp" key={s.id}>

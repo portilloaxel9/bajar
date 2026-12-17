@@ -1,4 +1,4 @@
-import { LogoQ } from "../components/LogoQ";
+import { Lockup } from "../components/LogoQ";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WELCOME, WELCOME_TIMING as T, placeLights, syncDelaySeconds, welcomeCompanyLabel, LEGAL_LINKS } from "@quieto/core";
 import { Icon, Soul, MiniSoul } from "../components/ui";
@@ -135,7 +135,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed, 
         ))}
       </div>
 
-      <h1 className={"logo-h lockup small me-mark" + (stage === "dark" ? "" : " on")}><LogoQ size={18} /><img className="wordmark small" src={`${import.meta.env.BASE_URL}logotipo.svg`} alt="quieto" /></h1>
+      <h1 className={"logo-h lockup small me-mark" + (stage === "dark" ? "" : " on")}><Lockup height={21} /></h1>
       <button className="sea-ico" aria-pressed={sea} aria-label={WELCOME.sea} title={WELCOME.sea} onClick={toggleSea}>{Icon.mar}</button>
 
       {/* Un solo escenario: tu alma es el hilo y viaja de una escena a otra; las escenas se superponen al cambiar. */}

@@ -66,8 +66,6 @@ svg { display: block; }
 
 /* inicio */
 .home-view { justify-content: space-between; padding-top: 20px; }
-.wordmark { display: block; height: 30px; width: auto; margin: 0 auto; }
-.wordmark.small { height: 18px; opacity: .7; }
 .tag { color: var(--dim); letter-spacing: .03em; margin: 0; }
 .spaces { display: flex; gap: 22px; justify-content: center; }
 .sp { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; }
@@ -398,18 +396,21 @@ h1[tabindex="-1"]:focus { outline: none; }
 @keyframes bBreath { 0%, 100% { opacity: .55; } 40% { opacity: 1; } }
 @keyframes bHalo { 0%, 100% { opacity: .28; } 40% { opacity: .6; } }
 .app.loading { justify-content: center; align-items: center; }
-.lockup { display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1; }
-.lockup .wordmark { margin: 0; }
-.lockup.small { gap: 7px; }
+/* El logo completo es un solo SVG (la q hace de q de la palabra); centrado, y en la Bienvenida más tenue. */
+.lockup { display: flex; justify-content: center; line-height: 1; }
+.lockup.small .lockup-q { opacity: .7; }
 
 /* ---- Botones con la luz de la b ---- */
 /* Un brillo lavanda apenas, de arriba hacia abajo, y un halo suave: como la superficie de la b. */
-.main:not(.ghost):not(.hold), .sp button {
+/* La Luz es para una sola acción por pantalla: en Inicio, solo "Necesito bajar ahora" lleva el brillo; los espacios van neutros. */
+.main:not(.ghost):not(.hold) {
   background: linear-gradient(180deg, rgba(169, 184, 255, .12), rgba(169, 184, 255, .03)), var(--refugio);
   border-color: rgba(169, 184, 255, .26);
   box-shadow: inset 0 1px 0 rgba(223, 229, 255, .08), 0 0 26px -14px var(--luz);
 }
-.main:not(.ghost):not(.hold):hover, .sp button:hover { border-color: rgba(169, 184, 255, .42); }
+.main:not(.ghost):not(.hold):hover { border-color: rgba(169, 184, 255, .42); }
+.sp button { color: var(--niebla); }
+.sp button:hover, .sp button:focus-visible { border-color: rgba(169, 184, 255, .3); }
 .main.hold { border-color: rgba(169, 184, 255, .26); box-shadow: inset 0 1px 0 rgba(223, 229, 255, .08), 0 0 26px -14px var(--luz); }
 
 /* ---- Contar lo que pasa ---- */
@@ -461,6 +462,3 @@ h1[tabindex="-1"]:focus { outline: none; }
 .con-cuenta .con-cuenta-soul { width: 96px; height: 96px; display: grid; place-items: center; margin: 12px auto; }
 .con-cuenta .con-cuenta-soul .mini { transform: scale(1.4); }
 
-/* En el logo completo, la panza de la q se apoya en el alto de las minúsculas (como en brand/logo.svg). */
-.lockup > .logo-q { margin-top: 6px; }
-.lockup.small > .logo-q { margin-top: 4px; }

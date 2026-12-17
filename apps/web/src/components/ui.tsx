@@ -64,9 +64,14 @@ export function Toast({ text, action, onHold }: { text: string | null; action?: 
 
 const s = { fill: "none", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round" as const };
 export const Icon: Record<string, ReactNode> = {
-  apagar: <svg width="26" height="26" viewBox="0 0 24 24" {...s}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>,
-  soltar: <svg width="26" height="26" viewBox="0 0 24 24" {...s}><path d="M4 17c3 0 4-3 7-3s3 2 6 2M9 9c1.5-1 3-1 4.5 0" /><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" /><circle cx="20" cy="10" r=".6" fill="currentColor" /><circle cx="14.5" cy="4" r=".6" fill="currentColor" /></svg>,
-  compania: <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="10" r="2" /><circle cx="16" cy="8" r="1.4" /><circle cx="14" cy="16" r="1.7" /><circle cx="5" cy="17" r="1" /></svg>,
+  /** Descansar: el mar (la misma idea que su escena y que el sonido de mar). */
+  apagar: <svg width="26" height="26" viewBox="0 0 24 24" {...s}><path d="M2.5 9.5c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2M2.5 15.5c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2" /></svg>,
+  /** Soltar: renglones escritos que se deshacen hacia arriba. */
+  soltar: <svg width="26" height="26" viewBox="0 0 24 24" {...s}><path d="M3 19h11M3 14.5h7" /><circle cx="15.2" cy="12.6" r="1.15" fill="currentColor" stroke="none" /><circle cx="18" cy="8.8" r="1" fill="currentColor" stroke="none" opacity=".75" /><circle cx="20.4" cy="5" r=".85" fill="currentColor" stroke="none" opacity=".5" /></svg>,
+  /** Compañía: luces cerca, sin tocarse. */
+  compania: <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="10" r="2.3" /><circle cx="16.2" cy="7.8" r="1.7" /><circle cx="14.6" cy="16.2" r="2" /><circle cx="5.6" cy="17.2" r="1.2" opacity=".7" /></svg>,
+  /** Necesito bajar ahora: tu luz que baja hasta el mar. */
+  ahora: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><circle cx="12" cy="8" r="2.6" fill="currentColor" stroke="none" /><path d="M2.5 16c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2" /></svg>,
   cuenta: <svg width="20" height="20" viewBox="0 0 24 24" {...s}><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="8" opacity=".4" /></svg>,
   lluvia: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M7 14a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1.5A3.3 3.3 0 0 1 17 14Z" /><path d="M9 17l-1 2M13 17l-1 2M17 17l-1 2" /></svg>,
   mar: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M3 10c2 0 2-1.5 4.5-1.5S10 10 12 10s2-1.5 4.5-1.5S19 10 21 10M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2-1.5 4.5-1.5S19 15 21 15" /></svg>,

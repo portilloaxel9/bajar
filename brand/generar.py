@@ -23,7 +23,7 @@ def icon(size, scale):
 
 og = page(f"""
 <div style="position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 30%,#10142a 0%,{NOCHE} 70%)"></div>
-<div style="position:absolute;left:250px;top:180px;width:700px">{lockup.replace('<svg ', '<svg width=700 ')}</div>
+<div style="position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center">{lockup.replace('<svg ', '<svg width=660 ')}</div>
 <div style="position:absolute;left:0;right:0;top:440px;text-align:center;font:300 34px F;letter-spacing:.03em;color:#8d93a6">no tenés que hacer nada</div>
 """, 1200, 630)
 
