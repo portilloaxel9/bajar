@@ -14,6 +14,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff,woff2,webmanifest}"],
         navigateFallback: "/index.html",
+        // Páginas estáticas (como /privacidad) se abren tal cual, no como la app.
+        navigateFallbackDenylist: [/^\/privacidad/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
