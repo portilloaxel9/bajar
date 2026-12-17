@@ -113,7 +113,7 @@ export function App() {
   }, [screen]);
 
   // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
-  // Mientras se sabe si hay sesión: la b se enciende despacio, sola, en la noche.
+  // Mientras se sabe si hay sesión: la q se enciende despacio, sola, en la noche.
   if (!session.ready) return <main className="app loading"><LogoQ size={72} animated label="quieto" /></main>;
 
   // Para usar quieto hace falta cuenta de Google. La Ayuda nunca: se puede abrir sin cuenta.

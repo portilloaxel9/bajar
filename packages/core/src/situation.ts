@@ -55,7 +55,7 @@ export const TOPICS: readonly Topic[] = [
   {
     id: "ansiedad", label: "Ansiedad",
     anchors: ["Nombrá cinco cosas que ves. Despacio, una por una.", "Lo que imaginás no está pasando ahora. Ahora estás acá."],
-    soltar: { placeholder: "Lo que no me deja tranquilo es…", questions: ["¿Qué es lo que más te preocupa, tal como aparece en tu cabeza?", TRUE_QUESTION, "¿Qué podés dejar para mañana?"] },
+    soltar: { placeholder: "Lo que no me deja en paz es…", questions: ["¿Qué es lo que más te preocupa, tal como aparece en tu cabeza?", TRUE_QUESTION, "¿Qué podés dejar para mañana?"] },
   },
   {
     id: "insomnio", label: "No puedo dormir",
@@ -69,7 +69,7 @@ export const TOPICS: readonly Topic[] = [
   },
   {
     id: "familia", label: "Algo con mi familia",
-    anchors: ["Podés querer y estar cansado al mismo tiempo.", "Este rato es tuyo. Acá nadie te pide nada."],
+    anchors: ["Podés querer y sentir cansancio al mismo tiempo.", "Este rato es tuyo. Acá nadie te pide nada."],
     soltar: { placeholder: "Lo que me pasa con mi familia es…", questions: ["¿Qué esperabas que pasara?", "¿Qué parte de esto depende de vos?", "¿Qué necesitás vos ahora?"] },
   },
 ];

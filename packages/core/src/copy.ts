@@ -56,12 +56,13 @@ export const WELCOME = {
   scenes: [
     { id: "apagar", name: "Descansar", line: "Acostate. Dejá que el mar respire con vos." },
     { id: "soltar", name: "Soltar", line: "Escribí lo que te pesa y miralo irse. Nadie lo lee." },
-    { id: "compania", name: "Compañía", line: "Otras personas sienten lo mismo, ahora. Sin nombres, solo compañía." },
+    { id: "compania", name: "Compañía", line: "Luces que te acompañan, sin nombres ni chat." },
   ],
   /** Lo que se escribe y se suelta en la escena de Soltar (ilustración, no se guarda nada). */
   released: ["no paro de pensar", "no puedo dormir", "todo me pesa"],
   next: "Seguir",
-  notAlone: "No estás solo.",
+  /** Neutro y siempre cierto: las almas de verdad (o ninguna) las cuenta welcomeCompanyLabel. */
+  notAlone: "Este lugar es para vos.",
   google: "Continuar con Google",
   googleFailed: "No se pudo ahora. Probá de nuevo en un momento.",
   /** solo en desarrollo, sin backend */
@@ -162,7 +163,7 @@ export const UI = {
     call: "Llamar al",
     title: "Ayuda",
     sub: "Personas reales, para escucharte.",
-    body: "No tenés que atravesarlo solo. No hace falta una emergencia para llamar.",
+    body: "No tenés que atravesarlo sin nadie. No hace falta una emergencia para llamar.",
     foot: "Pedir ayuda también es cuidarte.",
   },
   conCuenta: {

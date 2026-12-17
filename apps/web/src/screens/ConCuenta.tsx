@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LEGAL_LINKS, UI, WELCOME } from "@quieto/core";
-import { Header, MiniSoul } from "../components/ui";
+import { GoogleG, Header, MiniSoul } from "../components/ui";
 import type { Session } from "../lib/session";
 
 /**
@@ -25,7 +25,7 @@ export function ConCuenta({ what, onBack, session, onLegal }: {
       <Header title={copy.title} subtitle={UI.conCuenta.sub} onBack={onBack} />
       <div className="con-cuenta-soul" aria-hidden="true"><MiniSoul me /></div>
       <p className="soft">{copy.body}</p>
-      <button className="main" onClick={google} disabled={busy}>{WELCOME.google}</button>
+      <button className="main" onClick={google} disabled={busy}>{GoogleG}{WELCOME.google}</button>
       <p className="small">{msg || UI.cuenta.privacy}</p>
       <p className="small">{UI.conCuenta.without}</p>
       <p className="small legal-links">

@@ -1,7 +1,7 @@
 import { Lockup } from "../components/LogoQ";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WELCOME, WELCOME_TIMING as T, placeLights, syncDelaySeconds, welcomeCompanyLabel, LEGAL_LINKS } from "@quieto/core";
-import { Icon, Soul, MiniSoul } from "../components/ui";
+import { GoogleG, Icon, Soul, MiniSoul } from "../components/ui";
 import { Ambience } from "../lib/audio";
 
 /** Como mucho, cuántas almas se dibujan alrededor (el número del texto sí es el real). */
@@ -184,7 +184,7 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed, 
           <button className={"main ghost slot-item" + (stage === "scenes" && settled ? " on" : "")} onClick={next}
             disabled={stage !== "scenes" || !settled} tabIndex={stage === "scenes" && settled ? 0 : -1}>{WELCOME.next}</button>
           <div className={"invite slot-item" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt}ms` }}>
-            <button className="main" onClick={google} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.google}</button>
+            <button className="main" onClick={google} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{GoogleG}{WELCOME.google}</button>
             {googleFailed && <p className="small">{WELCOME.googleFailed}</p>}
           </div>
         </div>
@@ -213,7 +213,7 @@ function SceneDefs() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }}>
       <defs>
-        {/* Las almas dibujadas, con la estética de la b: cuerpo lavanda lleno y brillo abajo a la derecha. */}
+        {/* Las almas dibujadas, con la estética de la q: cuerpo lavanda lleno y brillo abajo a la derecha. */}
         <radialGradient id="sc-core" fx=".6" fy=".64">
           <stop offset="0" stopColor="#fff" stopOpacity=".95" />
           <stop offset=".22" stopColor="#dce3ff" stopOpacity=".95" />

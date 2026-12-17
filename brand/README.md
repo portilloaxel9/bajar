@@ -44,6 +44,7 @@ En la app, el alma tiene la misma estética que la q: un cuerpo de luz lavanda l
 | Profundidad | `#252B3B` | Bordes y capas. |
 | Luz | `#A9B8FF` | Las almas, el foco y una sola acción por pantalla (en Inicio, "Necesito bajar ahora"). Como mucho, el 5%. |
 | Niebla | `#C3C8D6` | Texto principal. |
+| Claro | `#DFE3EE` | Títulos, frases y lo que se lee primero. Un paso más que Niebla, nunca blanco puro. |
 | Tenue | `#8D93A6` | Texto secundario (4,5:1 sobre Noche y Refugio). |
 | Sombra | `#7A8093` | Pistas y notas: lo más tenue que todavía se lee. |
 
@@ -82,10 +83,11 @@ Línea fina (1,3), sin emojis, y cada ícono dice una sola cosa:
 Hablamos en español rioplatense, con voseo, de forma cálida y sin solemnidad.
 
 - **Menos es más:** una idea por línea, y solo las líneas que hacen falta. Si la pantalla se entiende sin un texto, el texto se va.
-- **Así sí:** "Respirá. Todo baja.", "Podés quedarte un rato.", "No estás solo.", "No se guarda."
+- **Así sí:** "Respirá. Todo baja.", "Podés quedarte un rato.", "Este lugar es para vos.", "No se guarda."
 - **Así no:** "¡Superá tus límites!", "Tu progreso de hoy", "No te rindas", ni nada con signos de exclamación.
 - **Sin** promesas, urgencia ni lenguaje clínico, y sin culpar a nadie por irse o no volver.
 - **Honestidad:** nunca decimos que hay alguien si no lo hay.
+- **Sin género:** cuando hablamos con quien usa la app, sin "solo" ni "sola" (por ejemplo, "sin nadie" en vez de "solo").
 
 Todos los textos de la app viven en `packages/core/src/copy.ts`.
 

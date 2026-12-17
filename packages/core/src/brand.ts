@@ -13,6 +13,8 @@ export const COLORS = {
   luz: "#A9B8FF",
   /** texto principal */
   niebla: "#C3C8D6",
+  /** títulos, frases y lo que se lee primero (un paso más que Niebla, nunca blanco puro) */
+  claro: "#DFE3EE",
   /** texto secundario (4,5:1 sobre Noche y Refugio) */
   tenue: "#8D93A6",
   /** pistas y notas, lo más tenue que se lee (4,5:1 sobre Noche) */
@@ -32,7 +34,7 @@ export const MOTION = {
   fadeMs: 1200,
   /** cada pantalla entra aclarándose desde un desenfoque */
   viewInMs: 700,
-  /** la b se enciende despacio */
+  /** la q se enciende despacio */
   logoInMs: 2400,
   /** respiración: 4 s + 6 s */
   breathMs: 10000,

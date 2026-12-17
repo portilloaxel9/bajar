@@ -11,7 +11,7 @@ export function Home({ go, lit, topics, onNow }: { go: (s: Screen) => void; lit:
   ];
   return (
     <section className="view home-view">
-      <div style={{ width: "100%", display: "grid", gridTemplateColumns: "64px 1fr 64px", alignItems: "center" }}>
+      <div style={{ width: "100%", display: "grid", gridTemplateColumns: "88px 1fr 88px", alignItems: "center" }}>
         <span />
         <h1 className="logo-h lockup"><Lockup height={35} animated /></h1>
         <button className="back your-light" onClick={() => go("contar")}>{Icon.contar}<span>{UI.contar.entryShort}</span></button>

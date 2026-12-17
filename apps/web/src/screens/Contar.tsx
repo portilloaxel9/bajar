@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LEGAL_LINKS, MAX_TOPICS, SOURCE, TOPICS, UI, WELCOME, type TopicId } from "@quieto/core";
-import { Header, MiniSoul } from "../components/ui";
+import { GoogleG, Header, MiniSoul } from "../components/ui";
 import type { Session } from "../lib/session";
 
 /**
@@ -78,7 +78,7 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
       ) : (
         <>
           <p className="soft">{UI.cuenta.unlinked}</p>
-          <button onClick={google} disabled={busy}>{WELCOME.google}</button>
+          <button className="with-g" onClick={google} disabled={busy}>{GoogleG}{WELCOME.google}</button>
           <p className="small">{msg || UI.cuenta.privacy}</p>
         </>
       )}

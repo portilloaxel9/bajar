@@ -9,7 +9,7 @@ export const LEGAL_VERSION = "2026-12-16";
 /** Datos de quien ofrece quieto. Vacíos, la app muestra el texto entre corchetes. */
 export const LEGAL_CONTACT = {
   owner: "Axel Portillo",
-  mail: "",
+  mail: "portilloaxel9@gmail.com",
   minAge: 16,
 };
 

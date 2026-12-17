@@ -1,7 +1,7 @@
 /**
- * La luz del alma, dibujada en un canvas, con la estética de la b de la marca.
+ * La luz del alma, dibujada en un canvas, con la estética de la q de la marca.
  *
- * Es un cuerpo de luz lavanda, lleno, con un brillo interno abajo a la derecha (como la panza de la b)
+ * Es un cuerpo de luz lavanda, lleno, con un brillo interno abajo a la derecha (como la panza de la q)
  * y un reflejo tenue arriba a la izquierda, rodeado de un resplandor y un halo sin borde.
  * Cada parte se mueve con ruido suave (Perlin, de una dimensión): nunca repite igual y nunca
  * cambia de golpe. La forma no es un círculo perfecto: se estira y gira apenas con el ruido.
@@ -93,7 +93,7 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
     if (a <= 0.001 || r <= 0) return;
     ctx.save();
     ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy);
-    // El color cae en diagonal, como en la b: más profundo arriba a la izquierda, más claro abajo a la derecha.
+    // El color cae en diagonal, como en la q: más profundo arriba a la izquierda, más claro abajo a la derecha.
     const g = ctx.createRadialGradient(r * 0.12, r * 0.14, 0, 0, 0, r);
     const tint = (o: number) => {
       const t = Math.min(1, o / 0.8);
@@ -147,7 +147,7 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
     const haloR = S * (st.small ? 0.46 : 0.44) * (0.86 + 0.05 * fbm(t * 0.11, seed + 5) + sk) * (st.small ? Math.min(1.08, grow) : 1);
     blob(cx, cy, haloR, "140,156,255", (st.small ? 0.24 : 0.2) * (1 + 0.4 * k) * bright, ...shapeOf(0, 0.05));
 
-    // Resplandor: la luz que el cuerpo derrama alrededor (como el halo de la b).
+    // Resplandor: la luz que el cuerpo derrama alrededor (como el halo de la q).
     const R = S * (st.small ? 0.15 : 0.19) * (1 + 0.04 * fbm(t * 0.3, seed + 151) + sk) * grow;
     blob(cx, cy, R * 1.9, "169,184,255", (0.3 + 0.08 * k) * bright, ...shapeOf(1, 0.09));
 
@@ -156,7 +156,7 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
     ctx.globalCompositeOperation = "source-over";
     orb(cx, cy, R * 1.28, Math.min(1, 0.92 * bright), sx, sy, rot); // más grande: el borde suave se come parte del tamaño
 
-    // Brillo interno, abajo a la derecha (como la panza de la b): titila con su propio ruido.
+    // Brillo interno, abajo a la derecha (como la panza de la q): titila con su propio ruido.
     ctx.globalCompositeOperation = "screen";
     const coreFlick = 0.82 + 0.18 * fbm(t * 1.1, seed + 91);
     const hx = cx + R * (0.26 + 0.06 * fbm(t * 0.2, seed + 101)), hy = cy + R * (0.3 + 0.06 * fbm(t * 0.18, seed + 131));

@@ -6,9 +6,11 @@
   --profundidad: #252b3b;
   --luz: #a9b8ff;
   --niebla: #c3c8d6;
+  /* Claro: títulos, frases y lo que se lee primero. Un paso más que Niebla, nunca blanco puro. */
+  --claro: #dfe3ee;
   --dim: #8d93a6;
   --faint: #7a8093;
-  /* La luz de las almas dibujadas con CSS, con la estética de la b: cuerpo lavanda lleno,
+  /* La luz de las almas dibujadas con CSS, con la estética de la q: cuerpo lavanda lleno,
      brillo abajo a la derecha y borde que se apaga. */
   --core: radial-gradient(circle at 60% 64%, rgba(255,255,255,.95) 0%, rgba(220,227,255,.95) 20%, rgba(176,190,255,.92) 48%, rgba(160,176,255,.62) 68%, rgba(150,166,255,.18) 86%, rgba(150,166,255,0) 100%);
 }
@@ -48,7 +50,7 @@ svg { display: block; }
 .app { min-height: 100dvh; max-width: 480px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); display: flex; flex-direction: column; }
 .view { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 24px; }
 .head { width: 100%; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; transition: opacity 1.2s; }
-.head h1 { margin: 0; font-weight: 400; font-size: 20px; color: #dfe3ee; }
+.head h1 { margin: 0; font-weight: 400; font-size: 20px; color: var(--claro); }
 .head p { margin: 2px 0 0; font-size: 14px; color: var(--dim); text-wrap: balance; }
 .back { width: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
 .quiet .ctrl, .quiet .head > div { opacity: .04; }
@@ -76,7 +78,7 @@ svg { display: block; }
 .help-btn:hover, .help-btn:focus-visible { color: var(--niebla); }
 
 /* apagar */
-.cue { min-height: 1.6em; color: #dfe3ee; font-size: 19px; text-align: center; max-width: 360px; transition: opacity 1s; }
+.cue { min-height: 1.6em; color: var(--claro); font-size: 19px; text-align: center; max-width: 360px; transition: opacity 1s; }
 .cue.long { min-height: 3.4em; line-height: 1.5; }
 .modes { display: flex; gap: 8px; }
 .sounds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 22px; padding: 6px; width: 100%; }
@@ -112,7 +114,7 @@ textarea::placeholder { color: var(--faint); }
 .sky button.me { opacity: 1; }
 .card { width: 100%; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 22px; padding: 20px; text-align: center; transition: box-shadow 2s; }
 .card.arrive { box-shadow: 0 0 40px -8px rgba(169,184,255,.5); transition: box-shadow 1.5s; }
-.note { font-size: 19px; line-height: 1.55; color: #e4e6ee; margin: 0 0 6px; transition: opacity 1s; }
+.note { font-size: 19px; line-height: 1.55; color: var(--claro); margin: 0 0 6px; transition: opacity 1s; }
 .from { font-size: 13px; color: var(--dim); margin: 0; }
 .acts { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 .acts button { min-height: 40px; font-size: 14px; padding: 0 16px; }
@@ -139,11 +141,11 @@ textarea::placeholder { color: var(--faint); }
 .soft { text-align: center; max-width: 320px; margin: 0; }
 .lines { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 18px; padding: 14px 18px; color: var(--niebla); text-decoration: none; }
-.line b { font-weight: 500; font-size: 20px; color: #dfe3ee; white-space: nowrap; }
+.line b { font-weight: 500; font-size: 20px; color: var(--claro); white-space: nowrap; }
 .line span { font-size: 14px; color: var(--dim); }
 
 /* toast */
-.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 999px; padding: 10px 20px; font-size: 14px; color: #dfe3ee; opacity: 0; pointer-events: none; transition: opacity .8s, transform .8s; z-index: 9; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 999px; padding: 10px 20px; font-size: 14px; color: var(--claro); opacity: 0; pointer-events: none; transition: opacity .8s, transform .8s; z-index: 9; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* Con acción (Devolver la luz): se puede tocar y el botón va al lado del texto. */
 .toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; }
@@ -154,7 +156,7 @@ textarea::placeholder { color: var(--faint); }
 .intro { width: 100%; display: grid; gap: 14px; }
 .intro-row { display: flex; gap: 14px; align-items: center; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 18px; padding: 12px 16px; }
 .intro-row p { margin: 0; font-size: 14px; color: var(--dim); line-height: 1.45; }
-.intro-row b { font-weight: 400; font-size: 16px; color: #dfe3ee; }
+.intro-row b { font-weight: 400; font-size: 16px; color: var(--claro); }
 .intro-ico { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--profundidad); color: var(--niebla); }
 @keyframes introIn { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 .intro-in { opacity: 0; animation: introIn 1.4s ease-out forwards; }
@@ -170,14 +172,15 @@ textarea::placeholder { color: var(--faint); }
 @keyframes twinkle { 0%, 100% { opacity: .06; } 50% { opacity: .24; } }
 .sea-ico { position: absolute; top: 0; right: 0; width: 44px; padding: 0; border: 0; background: none; color: var(--faint); display: grid; place-items: center; z-index: 2; }
 .sea-ico[aria-pressed="true"] { color: var(--luz); box-shadow: none; }
-.stage { position: relative; width: min(86vw, 360px); aspect-ratio: 1; z-index: 1; }
+/* En pantallas bajas (iPhone SE, notebooks) el escenario se achica con el alto: así la Bienvenida no se corta ni scrollea. */
+.stage { position: relative; width: min(86vw, 360px, 40dvh); aspect-ratio: 1; z-index: 1; }
 .me { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 3.5s ease; }
 .me.on { opacity: 1; }
 .me .soul { width: 62%; }
 .peer { position: absolute; width: 0; height: 0; opacity: 0; animation: soulIn 4s ease-out var(--in, 0s) forwards, wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal); }
 @keyframes soulIn { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
 .words { position: relative; width: 100%; min-height: 4.6em; z-index: 1; }
-.w1 { position: absolute; inset: 0; margin: 0; text-align: center; color: #dfe3ee; font-size: 19px; opacity: 0; transition: opacity 2s ease; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.w1 { position: absolute; inset: 0; margin: 0; text-align: center; color: var(--claro); font-size: 19px; opacity: 0; transition: opacity 2s ease; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .w1.on { opacity: 1; }
 .w2 { font-size: 14px; color: var(--dim); min-height: 1.4em; }
 .foot { display: grid; gap: 10px; justify-items: center; z-index: 1; padding-bottom: 8px; }
@@ -218,7 +221,7 @@ textarea::placeholder { color: var(--faint); }
 @keyframes scSound { 0% { opacity: 0; translate: -3px 0; } 45% { opacity: .5; } 100% { opacity: 0; translate: 5px 0; } }
 
 /* Soltar: cada letra entra suave, la frase se queda para leerse y después cada letra sube meciéndose hasta tu luz. */
-.sc-glyph { font-family: Figtree, system-ui, sans-serif; font-weight: 300; font-size: 9px; fill: #dfe3ee; opacity: 0;
+.sc-glyph { font-family: Figtree, system-ui, sans-serif; font-weight: 300; font-size: 9px; fill: var(--claro); opacity: 0;
   transform-box: fill-box; transform-origin: center; animation: scMote var(--dur, 10s) ease-in-out infinite both; }
 @keyframes scMote {
   0% { opacity: 0; translate: 0 1.5px; scale: 1; }
@@ -343,8 +346,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Bienvenida: un botón que todavía aparece, si recibe el foco con teclado, se muestra ya. */
 .slot-item.on:focus-visible, .slot-item.on:has(:focus-visible) { opacity: 1; transition-delay: 0s; }
 /* Inicio: "Tu luz" con su palabra, chica. */
-.your-light { width: 64px; display: flex; flex-direction: column; gap: 2px; align-items: center; color: var(--dim); }
-.your-light span { font-size: 11px; letter-spacing: .02em; }
+.your-light { width: 88px; display: flex; flex-direction: column; gap: 2px; align-items: center; color: var(--dim); }
+.your-light span { font-size: 13px; letter-spacing: .01em; white-space: nowrap; }
 /* Descansar: Empezar y la frase comparten lugar; los ajustes se despliegan aparte. */
 /* Siempre del alto de una frase de Anclar (dos renglones): cambiar de modo no mueve nada. */
 .lead { min-height: 5.2em; display: grid; place-items: center; width: 100%; }
@@ -386,22 +389,22 @@ h1[tabindex="-1"]:focus { outline: none; }
 .sky button .mini { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .peer .mini { position: absolute; left: -32px; top: -32px; }
 
-/* ---- La b de la marca ---- */
+/* ---- La q de la marca ---- */
 .logo-q { display: block; overflow: visible; flex: none; }
 /* Se enciende despacio (se aclara desde un desenfoque) y después respira con el alma. */
-.logo-q.alive { animation: bIn 2.4s cubic-bezier(.22, .61, .36, 1) both; }
-.logo-q.alive .q-light { animation: bBreath 10s ease-in-out infinite var(--sync, 0s); }
-.logo-q.alive .q-halo { animation: bHalo 10s ease-in-out infinite var(--sync, 0s); }
-@keyframes bIn { from { opacity: 0; filter: blur(8px); transform: translateY(6px) scale(.94); } to { opacity: 1; filter: blur(0); transform: none; } }
-@keyframes bBreath { 0%, 100% { opacity: .55; } 40% { opacity: 1; } }
-@keyframes bHalo { 0%, 100% { opacity: .28; } 40% { opacity: .6; } }
+.logo-q.alive { animation: qIn 2.4s cubic-bezier(.22, .61, .36, 1) both; }
+.logo-q.alive .q-light { animation: qBreath 10s ease-in-out infinite var(--sync, 0s); }
+.logo-q.alive .q-halo { animation: qHalo 10s ease-in-out infinite var(--sync, 0s); }
+@keyframes qIn { from { opacity: 0; filter: blur(8px); transform: translateY(6px) scale(.94); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes qBreath { 0%, 100% { opacity: .55; } 40% { opacity: 1; } }
+@keyframes qHalo { 0%, 100% { opacity: .28; } 40% { opacity: .6; } }
 .app.loading { justify-content: center; align-items: center; }
 /* El logo completo es un solo SVG (la q hace de q de la palabra); centrado, y en la Bienvenida más tenue. */
 .lockup { display: flex; justify-content: center; line-height: 1; }
 .lockup.small .lockup-q { opacity: .7; }
 
-/* ---- Botones con la luz de la b ---- */
-/* Un brillo lavanda apenas, de arriba hacia abajo, y un halo suave: como la superficie de la b. */
+/* ---- Botones con la luz de la q ---- */
+/* Un brillo lavanda apenas, de arriba hacia abajo, y un halo suave: como la superficie de la q. */
 /* La Luz es para una sola acción por pantalla: en Inicio, solo "Necesito bajar ahora" lleva el brillo; los espacios van neutros. */
 .main:not(.ghost):not(.hold) {
   background: linear-gradient(180deg, rgba(169, 184, 255, .12), rgba(169, 184, 255, .03)), var(--refugio);
@@ -417,12 +420,12 @@ h1[tabindex="-1"]:focus { outline: none; }
 .topics { width: 100%; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .topic { min-height: 44px; font-size: 15px; padding: 0 18px; }
 .topic:disabled { opacity: .4; cursor: default; }
-.topic.harm { background: transparent; border-color: rgba(169, 184, 255, .3); color: #dfe3ee; }
+.topic.harm { background: transparent; border-color: rgba(169, 184, 255, .3); color: var(--claro); }
 .contar-btn { align-self: center; display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
   min-height: 44px; padding: 8px 18px; font-size: 14px; color: var(--dim); text-align: left; text-wrap: balance;
   background: transparent; border: 1px solid var(--line, #252b3b); box-shadow: none; }
 .contar-btn svg { flex: none; color: #a9b8ff; opacity: .85; }
-.contar-btn:hover, .contar-btn:focus-visible { color: #dfe3ee; border-color: rgba(169, 184, 255, .35); }
+.contar-btn:hover, .contar-btn:focus-visible { color: var(--claro); border-color: rgba(169, 184, 255, .35); }
 .clear-topics { align-self: center; }
 .note-topic { width: 100%; min-height: 44px; font-size: 14px; color: var(--dim); }
 
@@ -433,7 +436,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* ---- Mi plan ---- */
 .plan .plan-field { width: 100%; display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
-.plan .plan-field > span, .plan .plan-field legend { font-size: 14px; color: #dfe3ee; padding: 0; margin-bottom: 8px; }
+.plan .plan-field > span, .plan .plan-field legend { font-size: 14px; color: var(--claro); padding: 0; margin-bottom: 8px; }
 .plan .plan-field textarea, .plan .plan-field input { width: 100%; background: transparent; border: 0; color: inherit; font: inherit; font-size: 15px; resize: vertical; outline: none; }
 .plan .person { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
 .plan .plan-read { width: 100%; display: grid; gap: 6px; }
@@ -443,17 +446,17 @@ h1[tabindex="-1"]:focus { outline: none; }
 .plan > .link { align-self: center; }
 
 /* ---- Personalizar (con Tu luz adentro) ---- */
-.contar h2.part { font-size: 17px; font-weight: 400; color: #dfe3ee; margin: 8px 0 0; text-align: center; }
+.contar h2.part { font-size: 17px; font-weight: 400; color: var(--claro); margin: 8px 0 0; text-align: center; }
 .part-sep { width: 40%; height: 1px; margin: 18px auto 4px; background: linear-gradient(90deg, transparent, rgba(169, 184, 255, .25), transparent); }
 .share .topic { max-width: 300px; }
 
 /* ---- Términos y Privacidad ---- */
 .legal .legal-part { width: 100%; display: grid; gap: 8px; text-align: left; }
-.legal .legal-part h2 { font-size: 16px; font-weight: 400; color: #dfe3ee; margin: 10px 0 0; }
+.legal .legal-part h2 { font-size: 16px; font-weight: 400; color: var(--claro); margin: 10px 0 0; }
 .legal .legal-part p, .legal .legal-part li { margin: 0; font-size: 15px; line-height: 1.6; color: var(--dim); }
 .legal .legal-part ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .inline-link { display: inline; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.inline-link:hover, .inline-link:focus-visible { color: #dfe3ee; }
+.inline-link:hover, .inline-link:focus-visible { color: var(--claro); }
 .welcome-v .consent { margin: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }
 .welcome-v .consent.on { opacity: 1; pointer-events: auto; transition: opacity 2.4s ease var(--at, .6s); }
 .legal-links { margin: 0; }
@@ -462,3 +465,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .con-cuenta .con-cuenta-soul { width: 96px; height: 96px; display: grid; place-items: center; margin: 12px auto; }
 .con-cuenta .con-cuenta-soul .mini { transform: scale(1.4); }
 
+
+/* La G de Google al lado de "Continuar con Google" (con sus colores, como piden sus pautas). */
+.g-mark { flex: none; }
+.with-g { display: inline-flex; align-items: center; gap: 10px; }
