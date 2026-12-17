@@ -64,7 +64,8 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
 
   /** Caída gaussiana muestreada: la luz se apaga sin dejar borde. */
   // 32 tramos: con menos, cada quiebre de la curva se ve como un aro (bandas de Mach).
-  const FALL = Array.from({ length: 33 }, (_, i) => { const o = i / 32; return [o, Math.exp(-4.6 * o * o)] as const; });
+  // El último tramo termina en 0 exacto: si queda en 1%, las esquinas del cuadrado que se pinta se ven como un recuadro.
+  const FALL = Array.from({ length: 33 }, (_, i) => { const o = i / 32; return [o, i === 32 ? 0 : Math.exp(-4.6 * o * o)] as const; });
   /**
    * Una nube de luz sin borde. Nunca es un círculo perfecto: apenas ovalada (sx, sy) y girada (rot),
    * y esa forma cambia con el ruido.
@@ -76,12 +77,18 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
     for (const [o, m] of FALL) g.addColorStop(o, `rgba(${rgb},${(a * m).toFixed(4)})`);
     ctx.fillStyle = g;
-    ctx.fillRect(-r, -r, r * 2, r * 2);
+    // Un círculo, no un cuadrado: fuera del radio no se toca nada (antes se veían recuadros girados).
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   };
 
   /** Un cuerpo de luz lleno: parejo por dentro y con un borde que se apaga suave, nunca duro. */
-  const BODY = [[0, 1], [0.45, 0.97], [0.66, 0.9], [0.8, 0.66], [0.9, 0.32], [0.96, 0.1], [1, 0]] as const;
+  // Lleno solo en el centro y después una caída gaussiana larga (del 28% al borde): así no se forma un aro.
+  // Antes caía del 90% al 10% en un tercio del radio y se leía como un disco con borde.
+  const BODY = Array.from({ length: 25 }, (_, i) => {
+    const o = i / 24, d = Math.max(0, o - 0.28) / 0.72;
+    return [o, i === 24 ? 0 : Math.exp(-3.9 * d * d)] as const;
+  });
   const orb = (x: number, y: number, r: number, a: number, sx = 1, sy = 1, rot = 0) => {
     if (a <= 0.001 || r <= 0) return;
     ctx.save();
@@ -94,7 +101,8 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
     };
     for (const [o, m] of BODY) { const [cr, cg, cb] = tint(o); g.addColorStop(o, `rgba(${cr},${cg},${cb},${(a * m).toFixed(4)})`); }
     ctx.fillStyle = g;
-    ctx.fillRect(-r, -r, r * 2, r * 2);
+    // Un círculo, no un cuadrado: fuera del radio no se toca nada (antes se veían recuadros girados).
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   };
 
@@ -137,7 +145,7 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
 
     // Halo: grande y muy tenue, sin borde. Crece al inhalar.
     const haloR = S * (st.small ? 0.46 : 0.44) * (0.86 + 0.05 * fbm(t * 0.11, seed + 5) + sk) * (st.small ? Math.min(1.08, grow) : 1);
-    blob(cx, cy, haloR, "140,156,255", (st.small ? 0.2 : 0.14) * (1 + 0.4 * k) * bright, ...shapeOf(0, 0.05));
+    blob(cx, cy, haloR, "140,156,255", (st.small ? 0.24 : 0.2) * (1 + 0.4 * k) * bright, ...shapeOf(0, 0.05));
 
     // Resplandor: la luz que el cuerpo derrama alrededor (como el halo de la b).
     const R = S * (st.small ? 0.15 : 0.19) * (1 + 0.04 * fbm(t * 0.3, seed + 151) + sk) * grow;
@@ -146,15 +154,15 @@ export function startSoul(canvas: HTMLCanvasElement, get: () => SoulState) {
     // Cuerpo: lleno de luz lavanda, apenas ovalado y girando con el ruido.
     const [sx, sy, rot] = shapeOf(2, st.small ? 0.14 : 0.1);
     ctx.globalCompositeOperation = "source-over";
-    orb(cx, cy, R, Math.min(1, 0.92 * bright), sx, sy, rot);
+    orb(cx, cy, R * 1.28, Math.min(1, 0.92 * bright), sx, sy, rot); // más grande: el borde suave se come parte del tamaño
 
     // Brillo interno, abajo a la derecha (como la panza de la b): titila con su propio ruido.
     ctx.globalCompositeOperation = "screen";
     const coreFlick = 0.82 + 0.18 * fbm(t * 1.1, seed + 91);
     const hx = cx + R * (0.26 + 0.06 * fbm(t * 0.2, seed + 101)), hy = cy + R * (0.3 + 0.06 * fbm(t * 0.18, seed + 131));
     blob(hx, hy, R * 0.78, "255,255,255", 0.62 * bright * coreFlick, ...shapeOf(3, 0.15));
-    // Reflejo tenue arriba a la izquierda: le da volumen, como el brillo del palo de la b.
-    blob(cx - R * 0.36, cy - R * 0.4, R * 0.5, "235,239,255", 0.16 * bright, ...shapeOf(4, 0.12));
+    // Reflejo apenas insinuado arriba a la izquierda: más fuerte, la luz se leía como una esfera sólida.
+    blob(cx - R * 0.36, cy - R * 0.4, R * 0.6, "235,239,255", 0.07 * bright, ...shapeOf(4, 0.12));
     ctx.globalCompositeOperation = "source-over";
   };
 

@@ -244,15 +244,30 @@ function SceneDefs() {
 /** Una ola larga: el período es de 60, así que al correrse 60 vuelve a empezar sin que se note. */
 const wave = (y: number, h: number) => `M-80 ${y} q15 -${h} 30 0` + " t30 0".repeat(13);
 const THREAD = "M62 82 Q100 56 138 72";
-/** Separación fija entre letras de Soltar: aire suficiente para que cada letra viaje sola y la frase se siga leyendo. */
-const ADV = 5.6;
+/** Ancho de cada letra en Figtree Light (en em, de la tabla hmtx de la fuente): con un paso fijo se leía "dormi r". */
+const FIGTREE_300: Record<string, number> = {
+  a: .501, b: .582, c: .539, d: .582, e: .543, f: .36, g: .582, h: .554, i: .22, j: .26, k: .465, l: .21, m: .843,
+  n: .554, o: .579, p: .587, q: .572, r: .322, s: .466, t: .368, u: .554, v: .506, w: .764, x: .452, y: .507, z: .497,
+  á: .501, é: .543, í: .22, ó: .579, ú: .554, ñ: .554, " ": .25,
+};
+/** Tamaño de las letras de Soltar (igual que .sc-glyph) y aire extra entre letras, para que cada una viaje sola. */
+const GLYPH = 9, TRACK = 1.1;
+/** Centro de cada letra de una frase, con su ancho real, y la frase centrada en `cx`. */
+function glyphCenters(phrase: string, cx: number) {
+  const adv = [...phrase].map((ch) => (FIGTREE_300[ch.toLowerCase()] ?? 0.52) * GLYPH + TRACK);
+  const total = adv.reduce((a, b) => a + b, 0) - TRACK;
+  let x = cx - total / 2;
+  return adv.map((a) => { const c = x + (a - TRACK) / 2; x += a; return c; });
+}
 /** Dónde está tu alma en Soltar (arriba a la derecha): hacia ahí suben las letras. */
 const LIGHT = { x: 150, y: 46 };
-/** Las otras almas de Compañía: lugar, tamaño y ritmo propio de cada una. */
+/** Las otras almas de Compañía: lugar, tamaño y vagar propio de cada una (respiran con el reloj compartido, como todas). */
+/** Ancho del canvas de una luz chica por cada unidad de radio: su cuerpo ocupa cerca del 19% del canvas. */
+const KIN_SCALE = 2.24;
 const KIN = [
-  { x: 138, y: 72, r: 18, breath: 10, delay: -2.1, wander: 23, w: -5 },
-  { x: 116, y: 138, r: 20, breath: 12.4, delay: -7.3, wander: 29, w: -17 },
-  { x: 66, y: 142, r: 16, breath: 11.1, delay: -4.6, wander: 26, w: -9 },
+  { x: 138, y: 72, r: 18, wander: 23, w: -5 },
+  { x: 116, y: 138, r: 20, wander: 29, w: -17 },
+  { x: 66, y: 142, r: 16, wander: 26, w: -9 },
 ];
 
 /**
@@ -262,6 +277,7 @@ const KIN = [
  */
 function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
   return (
+    <>
     <svg className={"scene scene-" + id} viewBox="0 0 200 200">
       {id === "apagar" && (
         <g>
@@ -287,12 +303,12 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
           {WELCOME.released.map((phrase, i) => {
             // Mismo ritmo para las tres y en cascada (de arriba hacia abajo): las letras que suben nunca cruzan una frase que se está leyendo.
             const dur = 15, start = 1.2 + i * 1.7, y = 104 + i * 24;
-            const x0 = 96 - ((phrase.length - 1) * ADV) / 2;
+            const xs = glyphCenters(phrase, 96);
             return (
               <g key={phrase} style={{ ["--dur" as string]: `${dur}s` }}>
                 {[...phrase].map((ch, k) => {
                   if (ch === " ") return null;
-                  const x = x0 + k * ADV;
+                  const x = xs[k]!;
                   return (
                     <text key={k} className="sc-glyph" x={x.toFixed(1)} y={y} textAnchor="middle"
                       style={{
@@ -316,12 +332,6 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
           <circle cx={KIN[0]!.x} cy={KIN[0]!.y} r="30" fill="url(#sc-halo)" className="sc-smil" opacity="0">
             <animate attributeName="opacity" dur="7s" begin="-1.2s" repeatCount="indefinite" values="0;0;.9;0" keyTimes="0;.52;.66;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;.4 0 .2 1" />
           </circle>
-          {KIN.map((k, i) => (
-            <g key={i} className="sc-drift" style={{ animationDuration: `${k.wander}s`, animationDelay: `${k.w}s` }}>
-              <circle className="sc-soul" cx={k.x} cy={k.y} r={k.r} fill="url(#sc-core)" filter="url(#sc-soft)"
-                style={{ animationDuration: `${k.breath}s, ${k.breath * 0.77}s`, animationDelay: `${k.delay}s, ${k.delay * 1.3}s` }} />
-            </g>
-          ))}
           <circle className="sc-spark sc-smil" r="4" fill="url(#sc-core)" opacity="0">
             <animateMotion dur="7s" begin="-1.2s" repeatCount="indefinite" path={THREAD} keyPoints="0;1;1" keyTimes="0;.6;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1" />
             <animate attributeName="opacity" dur="7s" begin="-1.2s" repeatCount="indefinite" values="0;.9;.9;0;0" keyTimes="0;.15;.5;.62;1" />
@@ -329,5 +339,20 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
         </g>
       )}
     </svg>
+    {/* Las otras almas son la misma luz viva que la tuya (canvas), no un dibujo aparte. Van encima del hilo. */}
+    {id === "compania" && (
+      <div className="kin">
+        {KIN.map((k, i) => {
+          const size = k.r * KIN_SCALE; // % del escenario: el cuerpo de la luz mide como el círculo que había antes
+          return (
+            <span key={i} className="kin-soul" style={{ left: `${k.x / 2}%`, top: `${k.y / 2}%`, width: `${size}%`,
+              marginLeft: `${-size / 2}%`, marginTop: `${-size / 2}%`, animationDuration: `${k.wander}s`, animationDelay: `${k.w}s` }}>
+              <MiniSoul />
+            </span>
+          );
+        })}
+      </div>
+    )}
+    </>
   );
 }

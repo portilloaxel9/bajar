@@ -1,12 +1,12 @@
 import { HELP_LINES_AR, UI } from "@quieto/core";
-import { Header, Icon } from "../components/ui";
+import { Header, Icon, MiniSoul } from "../components/ui";
 
 /** Siempre accesible: sin pago, sin registro, nunca oscurecida. */
 export function Ayuda({ onBack, onPlan }: { onBack: () => void; onPlan?: () => void }) {
   return (
     <section className="view">
       <Header title={UI.ayuda.title} subtitle={UI.ayuda.sub} onBack={onBack} />
-      <div className="two" aria-hidden="true"><i /><i /></div>
+      <div className="two" aria-hidden="true"><span><MiniSoul me /></span><span><MiniSoul /></span></div>
       <p className="soft">{UI.ayuda.body}</p>
       <div className="lines">
         {HELP_LINES_AR.map((l) => (

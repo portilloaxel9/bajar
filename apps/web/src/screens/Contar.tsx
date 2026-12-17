@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LEGAL_LINKS, MAX_TOPICS, SOURCE, TOPICS, UI, WELCOME, type TopicId } from "@quieto/core";
-import { Header } from "../components/ui";
+import { Header, MiniSoul } from "../components/ui";
 import type { Session } from "../lib/session";
 
 /**
@@ -72,7 +72,7 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
       {/* Tu luz: la cuenta, en el mismo lugar, sin pedir nada. */}
       <div className="part-sep" aria-hidden="true" />
       <h2 className="part">{UI.cuenta.title}</h2>
-      <div className="two" aria-hidden="true" style={{ width: 60 }}><i /></div>
+      <div className="two one" aria-hidden="true"><span><MiniSoul me /></span></div>
       {session.isLinked ? (
         <p className="soft">{UI.cuenta.linked}</p>
       ) : (

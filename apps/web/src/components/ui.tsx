@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { startSoul, type SoulState } from "../lib/soulLight";
-import { HELP_LINK } from "@quieto/core";
+import { HELP_LINK, UI } from "@quieto/core";
 
 /**
  * El alma: una luz viva dibujada en canvas (ver lib/soulLight.ts).
@@ -43,7 +43,7 @@ export function Header({ title, subtitle, onBack, onHelp }: {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c3c8d6" strokeWidth="1.6"><path d="m15 5-7 7 7 7" /></svg>
       </button>
       <div><h1 ref={h1} tabIndex={-1}>{title}</h1><p>{subtitle}</p></div>
-      {onHelp ? <button className="back help-top" onClick={onHelp} aria-label={HELP_LINK}>{Icon.ayuda}</button> : <span />}
+      {onHelp ? <button className="back help-top" onClick={onHelp} aria-label={HELP_LINK}>{UI.ayuda.title}</button> : <span />}
     </header>
   );
 }
@@ -67,7 +67,6 @@ export const Icon: Record<string, ReactNode> = {
   apagar: <svg width="26" height="26" viewBox="0 0 24 24" {...s}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>,
   soltar: <svg width="26" height="26" viewBox="0 0 24 24" {...s}><path d="M4 17c3 0 4-3 7-3s3 2 6 2M9 9c1.5-1 3-1 4.5 0" /><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" /><circle cx="20" cy="10" r=".6" fill="currentColor" /><circle cx="14.5" cy="4" r=".6" fill="currentColor" /></svg>,
   compania: <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="10" r="2" /><circle cx="16" cy="8" r="1.4" /><circle cx="14" cy="16" r="1.7" /><circle cx="5" cy="17" r="1" /></svg>,
-  ayuda: <svg width="18" height="18" viewBox="0 0 24 24" fill="#a9b8ff"><circle cx="9" cy="12" r="3" /><circle cx="16" cy="12" r="2.2" opacity=".7" /></svg>,
   cuenta: <svg width="20" height="20" viewBox="0 0 24 24" {...s}><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="8" opacity=".4" /></svg>,
   lluvia: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M7 14a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1.5A3.3 3.3 0 0 1 17 14Z" /><path d="M9 17l-1 2M13 17l-1 2M17 17l-1 2" /></svg>,
   mar: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M3 10c2 0 2-1.5 4.5-1.5S10 10 12 10s2-1.5 4.5-1.5S19 10 21 10M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2-1.5 4.5-1.5S19 15 21 15" /></svg>,

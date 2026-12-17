@@ -42,11 +42,6 @@ svg { display: block; }
 
 @keyframes wander { 0%{translate:0 0} 17%{translate:7px -10px} 38%{translate:-4px -15px} 55%{translate:-11px -3px} 76%{translate:-3px 9px} 100%{translate:0 0} }
 @keyframes wander2 { 0%{translate:0 0} 30%{translate:-6px 5px} 52%{translate:5px 9px} 81%{translate:8px -6px} 100%{translate:0 0} }
-@keyframes swell { 0%,100%{scale:.9} 45%{scale:1.06} 70%{scale:.97} }
-@keyframes flick { 0%,100%{opacity:1} 23%{opacity:.84} 41%{opacity:.96} 67%{opacity:.8} 83%{opacity:.94} }
-@keyframes breath { 0%{transform:scale(.62);opacity:.5} 40%{transform:scale(1);opacity:1} 100%{transform:scale(.62);opacity:.5} }
-@keyframes inhalo { 0%{scale:.7;opacity:.45} 40%{scale:1.3;opacity:1} 100%{scale:.7;opacity:.45} }
-@keyframes incore { 0%{scale:.8;filter:blur(5px) brightness(.85)} 40%{scale:1.08;filter:blur(5px) brightness(1.25)} 100%{scale:.8;filter:blur(5px) brightness(.85)} }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* estructura */
@@ -78,8 +73,9 @@ svg { display: block; }
 .sp { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; }
 .sp button { width: 64px; height: 64px; padding: 0; display: grid; place-items: center; }
 /* La Ayuda siempre está, pero discreta: un texto chico y tenue, sin botón; se aclara al tocarla o enfocarla. */
-.help-btn { background: none; border: 0; box-shadow: none; padding: 10px 12px; min-height: 44px; font-size: 12px; letter-spacing: .02em; color: var(--niebla); opacity: .38; transition: opacity .8s ease; }
-.help-btn:hover, .help-btn:focus-visible { opacity: .8; }
+/* Discreta pero legible: 13 px en Sombra da 4,5:1 sobre Noche (antes, Niebla al 38% daba 2,5:1). */
+.help-btn { background: none; border: 0; box-shadow: none; padding: 10px 12px; min-height: 44px; font-size: 13px; letter-spacing: .02em; color: var(--faint); transition: color .8s ease; }
+.help-btn:hover, .help-btn:focus-visible { color: var(--niebla); }
 
 /* apagar */
 .cue { min-height: 1.6em; color: #dfe3ee; font-size: 19px; text-align: center; max-width: 360px; transition: opacity 1s; }
@@ -114,11 +110,8 @@ textarea::placeholder { color: var(--faint); }
 /* compañía */
 .sky { position: relative; width: 100%; height: 190px; }
 .sky button { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; min-height: 0; animation: wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal); }
-.sky i { width: 22px; height: 22px; border-radius: 50%; background: var(--core); filter: blur(2.5px); animation: breath 10s ease-in-out infinite; transition: width 1.4s, height 1.4s, filter 1.4s; }
-.sky .me i { width: 28px; height: 28px; }
 /* Tu luz siempre se ve en Compañía (la clase .me de la Bienvenida arranca transparente). */
 .sky button.me { opacity: 1; }
-.sky .lit i { width: 44px; height: 44px; filter: blur(3px) brightness(1.4); }
 .card { width: 100%; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 22px; padding: 20px; text-align: center; transition: box-shadow 2s; }
 .card.arrive { box-shadow: 0 0 40px -8px rgba(169,184,255,.5); transition: box-shadow 1.5s; }
 .note { font-size: 19px; line-height: 1.55; color: #e4e6ee; margin: 0 0 6px; transition: opacity 1s; }
@@ -137,10 +130,14 @@ textarea::placeholder { color: var(--faint); }
 .fly { position: fixed; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--core); filter: blur(1.2px); box-shadow: 0 0 18px 4px rgba(169,184,255,.35); pointer-events: none; opacity: 0; z-index: 8; will-change: transform, opacity; }
 
 /* ayuda */
-.two { position: relative; width: 90px; height: 70px; }
-.two i { position: absolute; border-radius: 50%; background: var(--core); filter: blur(1.5px); box-shadow: 0 0 26px 6px rgba(169,184,255,.28); animation: wander2 14s ease-in-out infinite, flick 5.9s ease-in-out infinite; }
-.two i:first-child { width: 44px; height: 44px; left: 8px; top: 13px; }
-.two i:last-child { width: 34px; height: 34px; left: 46px; top: 18px; opacity: .85; animation: wander 17s ease-in-out infinite -5s, flick 6.7s ease-in-out infinite -2s; }
+/* Dos luces juntas (Ayuda) o la tuya sola (Personalizar): las mismas almas vivas del canvas. */
+.two { position: relative; width: 120px; height: 90px; }
+.two.one { width: 84px; }
+.two span { position: absolute; width: 0; height: 0; animation: wander2 14s ease-in-out infinite; }
+.two span:first-child { left: 34%; top: 52%; }
+.two span:last-child:not(:first-child) { left: 72%; top: 44%; animation: wander 17s ease-in-out infinite -5s; }
+.two.one span { left: 50%; }
+.two .mini { position: absolute; width: 150px; height: 150px; left: -75px; top: -75px; }
 .soft { text-align: center; max-width: 320px; margin: 0; }
 .lines { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 18px; padding: 14px 18px; color: var(--niebla); text-decoration: none; }
@@ -180,7 +177,6 @@ textarea::placeholder { color: var(--faint); }
 .me.on { opacity: 1; }
 .me .soul { width: 62%; }
 .peer { position: absolute; width: 0; height: 0; opacity: 0; animation: soulIn 4s ease-out var(--in, 0s) forwards, wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal); }
-.peer i { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--core); filter: blur(2.5px); animation: breath 10s ease-in-out infinite; }
 @keyframes soulIn { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
 .words { position: relative; width: 100%; min-height: 4.6em; z-index: 1; }
 .w1 { position: absolute; inset: 0; margin: 0; text-align: center; color: #dfe3ee; font-size: 19px; opacity: 0; transition: opacity 2s ease; display: flex; flex-direction: column; gap: 6px; align-items: center; }
@@ -203,11 +199,11 @@ textarea::placeholder { color: var(--faint); }
 .scene-stage { display: grid; place-items: center; }
 .scene { width: 100%; height: 100%; overflow: visible; }
 .sc-line { fill: none; stroke: var(--niebla); stroke-width: 1.2; stroke-linecap: round; opacity: .5; }
-/* Las almas dibujadas respiran (tamaño) y titilan (brillo) con ritmos distintos, como la tuya. */
-.sc-soul { transform-box: fill-box; transform-origin: center; animation: scBreath 10s ease-in-out infinite, scFlick 7.7s ease-in-out infinite; }
-@keyframes scBreath { 0%, 100% { scale: .84; } 42% { scale: 1.05; } 70% { scale: .95; } }
-@keyframes scFlick { 0%, 100% { opacity: .78; } 27% { opacity: .98; } 46% { opacity: .86; } 71% { opacity: 1; } 88% { opacity: .82; } }
 .sc-drift { animation: scDrift 24s ease-in-out infinite; }
+/* Las otras almas de la escena de Compañía: canvas vivos encima del dibujo, que vagan despacio. */
+.kin { position: absolute; inset: 0; pointer-events: none; }
+.kin-soul { position: absolute; aspect-ratio: 1; animation: scDrift 24s ease-in-out infinite; }
+.kin-soul .mini { width: 100%; height: 100%; }
 @keyframes scDrift { 0%, 100% { translate: 0 0; } 23% { translate: 2.5px -3px; } 49% { translate: -1.5px -4.5px; } 74% { translate: -3px 1.5px; } }
 
 /* Descansar: el mar se corre y a la vez sube y baja; tu luz brilla en el agua; el sonido se abre hacia afuera. */
@@ -299,9 +295,7 @@ textarea::placeholder { color: var(--faint); }
   .sc-sound { opacity: .35; }
   .sc-glyph { opacity: .7; }
   .sc-smil { display: none; }
-  .peer i, .sky i, .sc-soul { animation: glow 9s ease-in-out infinite !important; }
 }
-@keyframes glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
 
 /* Las tres escenas ocupan el mismo lugar, sin bordes dibujados. */
 .stage-art { position: absolute; inset: 0; }
@@ -343,7 +337,9 @@ a:focus-visible { outline: 2px solid var(--luz); outline-offset: 3px; border-rad
 /* El título recibe el foco al entrar (para el lector de pantalla), sin dibujar nada. */
 h1[tabindex="-1"]:focus { outline: none; }
 .logo-h { margin: 0; line-height: 0; font-size: inherit; }
-.help-top { color: var(--luz); }
+/* La Ayuda de cada espacio: la palabra, no un ícono, en Tenue; un poco más ancha que la flecha de volver. */
+.help-top { width: auto; min-width: 44px; padding: 0 2px; font-size: 13px; letter-spacing: .02em; color: var(--dim); justify-self: end; transition: color .8s ease; }
+.help-top:hover, .help-top:focus-visible { color: var(--niebla); }
 
 /* ---- Por pantalla ---- */
 /* Bienvenida: un botón que todavía aparece, si recibe el foco con teclado, se muestra ya. */

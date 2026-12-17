@@ -6,9 +6,13 @@
 <title>Privacidad · quieto</title>
 <meta name="description" content="Qué datos usa quieto y para qué." />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="/fonts/figtree-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
 <style>
+  /* La tipografía de la marca, servida desde el sitio (los mismos archivos que usa la app). */
+  @font-face { font-family: Figtree; font-style: normal; font-weight: 300; font-display: swap; src: url(/fonts/figtree-latin-300-normal.woff2) format("woff2"); }
+  @font-face { font-family: Figtree; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/figtree-latin-400-normal.woff2) format("woff2"); }
   html { background: #07080C; color: #C3C8D6; }
-  body { margin: 0; font: 300 17px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; font: 300 17px/1.65 Figtree, system-ui, sans-serif; }
   main { max-width: 640px; margin: 0 auto; padding: 56px 24px 96px; }
   h1 { font-weight: 300; font-size: 30px; margin: 0 0 4px; color: #E6E9F2; }
   h2 { font-weight: 400; font-size: 19px; margin: 40px 0 8px; color: #E6E9F2; }
