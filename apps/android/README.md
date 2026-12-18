@@ -10,7 +10,7 @@ La app de Android es la misma web de https://quieto-7zd.pages.dev, empaquetada c
 
 `.github/workflows/android.yml` corre solo cuando cambia algo en esta carpeta, o a mano desde Actions → Android → Run workflow. Deja en los artefactos del run:
 
-- `quieto.apk`: para instalar y probar en un celular.
+- `quieto.apk`: para instalar y probar en un celular. También queda en un link fijo: https://github.com/portilloaxel9/quieto/releases/download/android/quieto.apk
 - `quieto.aab`: para subir a Google Play.
 
 El número de versión es el número del run.

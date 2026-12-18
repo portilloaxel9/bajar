@@ -14,7 +14,7 @@ on:
       - ".github/workflows/android.yml"
 
 permissions:
-  contents: read
+  contents: write # para dejar el .apk en la release "android" (un link directo para bajarlo desde el celular)
 
 # Las acciones corren con Node 24 (Node 20 está deprecado en GitHub Actions).
 env:
@@ -79,3 +79,14 @@ jobs:
           name: quieto-android-${{ github.run_number }}
           path: ${{ runner.temp }}/salida/
           retention-days: 30
+
+      # Un link fijo para bajar el .apk desde el celular, sin zip ni sesión de GitHub:
+      # https://github.com/portilloaxel9/quieto/releases/download/android/quieto.apk
+      - name: Publicar el .apk en la release "android"
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android >/dev/null 2>&1 || gh release create android --title "quieto para Android (prueba)" \
+            --notes "La última versión de prueba de quieto para Android. Bajá quieto.apk e instalalo en tu celular." --prerelease
+          gh release upload android "$RUNNER_TEMP/salida/quieto.apk" --clobber
