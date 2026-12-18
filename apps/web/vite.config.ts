@@ -16,6 +16,8 @@ export default defineConfig({
         navigateFallback: "/index.html",
         // Páginas estáticas (como /privacidad) se abren tal cual, no como la app.
         navigateFallbackDenylist: [/^\/privacidad/],
+        // El aviso opcional de carta (push) vive en su propio archivo.
+        importScripts: ["/push-sw.js"],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

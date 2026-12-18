@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { avisoDisable, avisoEnable, avisoOn, canNotify } from "../lib/aviso";
 import { UI, NOTE_MAX_LENGTH, houseLights, isHouseLight, placeLights, presenceLabel, syncDelaySeconds, TOPICS, sortNotesFor, type TopicId } from "@quieto/core";
 import { Header, Icon, MiniSoul } from "../components/ui";
 import type { useCompania, Note } from "../lib/useCompania";
@@ -30,6 +31,16 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
   // El pacto se pide una sola vez, justo antes de invitar o aceptar; después sigue lo que se quería hacer.
   const [pactFor, setPactFor] = useState<null | (() => Promise<void> | void)>(null);
   const [pactAge, setPactAge] = useState(false);
+  // Aviso de carta: apagado por defecto; solo se prende si la persona lo pide.
+  const [aviso, setAviso] = useState(false);
+  const [avisoBusy, setAvisoBusy] = useState(false);
+  useEffect(() => { void avisoOn().then(setAviso); }, []);
+  const toggleAviso = async () => {
+    setAvisoBusy(true);
+    if (aviso) { await avisoDisable(); setAviso(false); toast(T.notifyOff); }
+    else { const m = await avisoEnable(); if (m) toast(m); else { setAviso(true); toast(T.notifyOn); } }
+    setAvisoBusy(false);
+  };
   const writeTimer = useRef(0);
   const card = useRef<HTMLDivElement>(null);
   const fly = useRef<HTMLDivElement>(null);
@@ -183,6 +194,12 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
         <div className="cartas-list">
           <h2 className="part">{T.section}</h2>
           {k.list.length === 0 && <p className="small">{T.sectionNote}</p>}
+          {canNotify && (
+            <label className="check notify">
+              <input type="checkbox" checked={aviso} disabled={avisoBusy} onChange={toggleAviso} />
+              <span>{T.notify}<small>{T.notifyHint}</small></span>
+            </label>
+          )}
           {k.list.map((v) => v.status === "invited" && v.invited_me ? (
             <div key={v.id} className="carta-row invite">
               <MiniSoul />

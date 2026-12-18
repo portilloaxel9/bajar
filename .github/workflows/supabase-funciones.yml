@@ -1,0 +1,48 @@
+# Publica las funciones de Supabase (por ahora, avisar-cartas: el aviso opcional de carta).
+# Corre cuando cambia supabase/functions o a mano. Necesita dos secrets del repo:
+#   SUPABASE_ACCESS_TOKEN  (Supabase → Account → Access Tokens)
+#   VAPID_PRIVATE_KEY      (la llave privada del aviso; la pública está en apps/web/src/lib/aviso.ts)
+# Sin esos secrets, no hace nada y avisa.
+name: Funciones de Supabase
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/functions/**", ".github/workflows/supabase-funciones.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PROJECT_REF: xaywoegaqesgoghdhjqi
+  VAPID_PUBLIC_KEY: BO7gWZSnukA61T0xcqII7agyZhVwgXa-bSrXYtvUlRbe6yyzoW9fdoc3MCH_zHkK8WX-V3_QYMBwNpX5GIw7r5o
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: ¿Están los secrets?
+        id: ok
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$VAPID_PRIVATE_KEY" ]; then
+            echo "::warning::Faltan SUPABASE_ACCESS_TOKEN o VAPID_PRIVATE_KEY: no se publica nada."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: supabase/setup-cli@v1
+        if: steps.ok.outputs.go == 'true'
+        with:
+          version: latest
+      - name: Llaves del aviso
+        if: steps.ok.outputs.go == 'true'
+        run: supabase secrets set --project-ref "$PROJECT_REF" VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY" VAPID_SUBJECT="mailto:portilloaxel9@gmail.com"
+      - name: Publicar avisar-cartas
+        if: steps.ok.outputs.go == 'true'
+        run: supabase functions deploy avisar-cartas --project-ref "$PROJECT_REF" --no-verify-jwt --use-api

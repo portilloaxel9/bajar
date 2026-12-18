@@ -61,6 +61,8 @@ export function App() {
   useEffect(() => { if (screen !== "apagar") setNow(false); }, [screen]);
   // Atajo del ícono instalado ("Necesito bajar ahora", /?ahora): entra directo a Descansar.
   const shortcut = useRef(new URLSearchParams(location.search).has("ahora"));
+  // Tocar el aviso de carta (/?cartas): entra a Compañía, donde están las cartas.
+  const toCartas = useRef(new URLSearchParams(location.search).has("cartas"));
 
   useEffect(() => { void checkModerator(session.userId).then(setModerator); }, [session.userId]);
 
@@ -133,6 +135,11 @@ export function App() {
     shortcut.current = false;
     history.replaceState(null, "", location.pathname);
     queueMicrotask(() => { setNow(true); go("apagar"); });
+  }
+  if (toCartas.current && !gated && session.isLinked) {
+    toCartas.current = false;
+    history.replaceState(null, "", location.pathname);
+    queueMicrotask(() => go("compania"));
   }
   if (gated) {
     if (screen === "ayuda") return <main className="app"><Ayuda onBack={home} /></main>;

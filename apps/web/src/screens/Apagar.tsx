@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { UI, ANCHORS, ANCHOR_INTERVAL_MS, anchorsFor, type TopicId, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@quieto/core";
+import { UI, ANCHORS, ANCHOR_INTERVAL_MS, SLEEP_LINES, SLEEP_INTERVAL_MS, anchorsFor, type TopicId, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@quieto/core";
 import { Header, Icon, Soul } from "../components/ui";
 import { Ambience, type Sound } from "../lib/audio";
 import { canSpeak, canVibrate, hush, speak, startBreathVibration } from "../lib/guide";
@@ -10,6 +10,8 @@ const SOUNDS: { id: Sound; label: string }[] = [
   { id: "marron", label: "Ruido marrón" },
   { id: "silencio", label: "Silencio" },
 ];
+
+type Mode = "respirar" | "anclar" | "dormir";
 
 /** Lo último que elegiste queda en este dispositivo, para empezar con un toque la próxima vez. */
 const KEY = "quieto.apagar";
@@ -32,7 +34,7 @@ function remember(v: Remembered) {
 /** `now`: se entró con "Necesito bajar ahora": arranca solo, respirando, con lo último elegido. */
 export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }: { onBack: () => void; onHelp: () => void; lit: boolean; peers: number; topics?: TopicId[]; now?: boolean }) {
   const ambience = useRef(new Ambience()).current;
-  const [mode, setMode] = useState<"respirar" | "anclar">("respirar");
+  const [mode, setMode] = useState<Mode>("respirar");
   const last = useRef(remembered()).current;
   const [sound, setSound] = useState<Sound | null>(null);
   const [chosen, setChosen] = useState<Sound>(last.sound);
@@ -54,6 +56,13 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
       const t = setInterval(() => setCue(BREATH_CUE[breathAt().phase]), 250);
       return () => clearInterval(t);
     }
+    if (mode === "dormir") {
+      // Pocas frases, lentas; cuando se terminan, queda solo el sonido.
+      let i = 0;
+      setCue(SLEEP_LINES[0]!);
+      const t = setInterval(() => { i++; setCue(i < SLEEP_LINES.length ? SLEEP_LINES[i]! : ""); if (i >= SLEEP_LINES.length) clearInterval(t); }, SLEEP_INTERVAL_MS);
+      return () => clearInterval(t);
+    }
     let i = 0;
     // Anclar habla también de lo que le pasa, si lo contó (una frase del tema, una de siempre).
     const anchors = anchorsFor(topics, ANCHORS);
@@ -66,25 +75,38 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
   useEffect(() => {
     if (!running || !minutes) return;
     const t = setTimeout(() => {
-      ambience.fadeOut(30);
+      // Para dormir, el sonido se va más despacio: un minuto.
+      ambience.fadeOut(mode === "dormir" ? 60 : 30);
       setSound(null);
       setQuiet(false);
       setCue(SESSION_END);
     }, minutes * 60000);
     return () => clearTimeout(t);
-  }, [running, minutes, ambience]);
+  }, [running, minutes, ambience, mode]);
 
   // La interfaz desaparece si no la tocás
   useEffect(() => {
-    if (!running || mode !== "respirar") return;
-    let t = setTimeout(() => setQuiet(true), 9000);
-    const wake = () => { setQuiet(false); clearTimeout(t); t = setTimeout(() => setQuiet(true), 9000); };
+    if (!running || mode === "anclar") return;
+    const after = mode === "dormir" ? 12000 : 9000;
+    let t = setTimeout(() => setQuiet(true), after);
+    const wake = () => { setQuiet(false); clearTimeout(t); t = setTimeout(() => setQuiet(true), after); };
     window.addEventListener("pointerdown", wake);
     window.addEventListener("keydown", wake);
     return () => { clearTimeout(t); window.removeEventListener("pointerdown", wake); window.removeEventListener("keydown", wake); };
   }, [running, mode]);
 
-  useEffect(() => () => { ambience.stop(); hush(); }, [ambience]);
+  useEffect(() => () => { ambience.keepPlaying(false); ambience.stop(); hush(); }, [ambience]);
+
+  // Dormir: el sonido sigue con el teléfono bloqueado.
+  useEffect(() => {
+    ambience.keepPlaying(running && mode === "dormir");
+  }, [running, mode, ambience]);
+
+  const chooseMode = (m: Mode) => {
+    setMode(m);
+    // Para dormir conviene que el sonido se apague solo: si estaba "Sin fin", queda en 30 minutos (sin guardarlo).
+    if (m === "dormir" && minutes === 0) setMinutes(30);
+  };
 
   // Vibración que marca la respiración (si el dispositivo la tiene y la elegiste).
   useEffect(() => {
@@ -115,15 +137,19 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
   }, [now]);
 
   return (
-    <section className={"view" + (quiet ? " quiet" : "")}>
-      <Header title={UI.apagar.title} subtitle={now ? UI.apagar.nowSub : UI.apagar.sub} onBack={onBack} onHelp={onHelp} />
-      <Soul breathing={running && mode === "respirar"} dim={mode === "anclar"} lit={lit} delay={delay} />
+    <section className={"view" + (quiet ? " quiet" : "") + (mode === "dormir" ? " night" : "")}>
+      <Header title={UI.apagar.title} subtitle={now ? UI.apagar.nowSub : mode === "dormir" ? UI.apagar.sleepSub : UI.apagar.sub} onBack={onBack} onHelp={onHelp} />
+      <Soul breathing={running && mode !== "anclar"} dim={mode === "anclar"} lit={lit} delay={delay} />
       {/* Empezar y la frase ocupan el mismo lugar: al arrancar, nada salta. */}
       <div className={"lead" + (mode === "anclar" ? " long" : "")}>
         {running
           ? <div key={cue} className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div>
           : <button className="main start" onClick={() => pick(chosen)}>{Icon[chosen]}{UI.apagar.start}</button>}
       </div>
+      {/* Dormir a un toque, sin tener que abrir Ajustar. */}
+      {!running && mode !== "dormir" && (
+        <button className="link sleep-start" onClick={() => { chooseMode("dormir"); pick(chosen); }}>{UI.apagar.sleepStart}</button>
+      )}
       {!running && cue && <p className="pres fade-in">{cue}</p>}
       <p className="pres ctrl">{breathingWithLabel(peers)}</p>
       {/* Mientras suena, el botón guarda su lugar (invisible) para que nada salte. */}
@@ -133,8 +159,8 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
       </button>
       <div id="ajustes" className={"adjust" + (running || adjust ? " open" : "")} hidden={!running && !adjust}>
       <div className="ctrl modes">
-        {(["respirar", "anclar"] as const).map((m) => (
-          <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{m === "respirar" ? "Respirar" : "Anclar"}</button>
+        {(["respirar", "anclar", "dormir"] as const).map((m) => (
+          <button key={m} aria-pressed={mode === m} onClick={() => chooseMode(m)}>{UI.apagar.modes[m]}</button>
         ))}
       </div>
       <div className="ctrl sounds">
@@ -156,7 +182,7 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
         </div>
       )}
       </div>
-      <p className="hint ctrl">{UI.apagar.hint}</p>
+      <p className="hint ctrl">{mode === "dormir" ? (running ? UI.apagar.sleepHint : "") : UI.apagar.hint}</p>
     </section>
   );
 }

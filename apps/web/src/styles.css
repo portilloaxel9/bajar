@@ -510,3 +510,14 @@ h1[tabindex="-1"]:focus { outline: none; }
 .worry { width: 100%; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 20px; padding: 14px 18px; text-align: left; }
 .worry .small { margin: 0 0 8px; }
 .worry-link { font-size: 14px; }
+
+/* Dormir: cuando no tocás nada, se apaga casi todo; el alma queda como una brasa. Tocar trae los controles. */
+.night.quiet .soul { opacity: .14; transition: opacity 6s ease; }
+.night .soul { transition: opacity 1.2s ease; }
+.night.quiet .cue, .night.quiet .lead { opacity: .3; transition: opacity 6s ease; }
+/* Volver y Ayuda siguen al 35%, como en todo modo quieto: nunca desaparecen. */
+.night .cue.long, .night .cue { font-size: clamp(17px, 4.6vw, 20px); }
+.sleep-start { font-size: 14px; color: var(--dim); margin: -4px auto 0; width: auto; align-self: center; text-align: center; }
+.cartas-list .check.notify { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 14px; color: var(--niebla); padding: 4px 4px 8px; cursor: pointer; }
+.cartas-list .check.notify input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--luz); flex: none; }
+.cartas-list .check.notify small { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }

@@ -137,6 +137,7 @@ export const PRIVACY: LegalDoc = {
         "- Tus cartas y las invitaciones a escribirse, mientras la conversación sigue y hasta 30 días después de que termine. Una invitación sin contestar se cierra a los 7 días. Nadie de quieto lee las cartas, salvo una carta que alguien reportó.",
         "- A quién bloqueaste, para que esa luz no pueda volver a escribirte. Hasta que pidas borrar tu cuenta.",
         "- Cuándo aceptaste las reglas de las cartas (y que tenés 18 años o más). Hasta que pidas borrar tu cuenta.",
+        "- Si prendés \"Avisarme cuando me llega una carta\": la dirección que tu teléfono le da a quieto para mandarte ese aviso. El aviso nunca trae el texto ni quién te escribió. Hasta que lo apagues.",
         "Tu luz en Compañía y la compañía que mandás viajan en vivo y no se guardan. Si activás \"Que quien pasa por lo mismo sepa que vos también\", tus temas viajan con cada luz que mandás, sin tu nombre, y tampoco se guardan.",
       ],
     },

@@ -12,6 +12,21 @@ export const ANCHORS: readonly string[] = [
 ];
 export const ANCHOR_INTERVAL_MS = 14000;
 
+/**
+ * Dormir: pocas frases, lentas, y después solo el sonido. No hace falta leerlas: la pantalla se apaga casi entera.
+ * Nada de "dormite": alcanza con descansar.
+ */
+export const SLEEP_LINES: readonly string[] = [
+  "Dejá el teléfono cerca. El sonido sigue.",
+  "Aflojá la mandíbula. Y los hombros.",
+  "Sentí cómo la cama te sostiene.",
+  "No hace falta dormirse. Alcanza con descansar.",
+  "Si aparece un pensamiento, dejalo pasar, como una ola.",
+  "Soltá el aire más largo de lo que lo tomás.",
+  "Acá no hay nada que hacer.",
+];
+export const SLEEP_INTERVAL_MS = 30000;
+
 export const LOOK_QUESTIONS: readonly string[] = [
   "¿Qué es lo que más te pesa, tal como aparece en tu cabeza?",
   "¿Qué sabés de verdad, y qué estás imaginando?",
@@ -108,7 +123,7 @@ export function breathingWithLabel(count: number): string {
  * Una idea por línea, y solo las líneas que hacen falta.
  */
 export const UI = {
-  apagar: { title: "Descansar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar", adjust: "Ajustar", hideAdjust: "Listo", vibe: "Vibración", voice: "Voz", nowSub: "Estoy acá. Respirá conmigo." },
+  apagar: { title: "Descansar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar", adjust: "Ajustar", hideAdjust: "Listo", vibe: "Vibración", voice: "Voz", nowSub: "Estoy acá. Respirá conmigo.", modes: { respirar: "Respirar", anclar: "Anclar", dormir: "Dormir" }, sleepSub: "Podés bloquear el teléfono. El sonido sigue.", sleepHint: "Tocá la pantalla para ver los controles.", sleepStart: "Para dormir" },
   ahora: { button: "Necesito bajar ahora" },
   soltar: { title: "Soltar", sub: "Escribí lo que te pesa.", placeholder: "Acá podés soltarlo…", privacy: "No se guarda.", hold: "Mantené apretado para soltarlo.", label: "Lo que te pesa" },
   compania: {
@@ -197,6 +212,10 @@ export const UI = {
       "Y cuidate: podés terminar la conversación cuando quieras.",
     ],
     worryHelp: "Ver las líneas de ayuda",
+    notify: "Avisarme cuando me llega una carta",
+    notifyHint: "Un solo aviso, sin el texto de la carta. Lo podés apagar cuando quieras.",
+    notifyOn: "Listo. Te avisamos cuando te llegue una carta.",
+    notifyOff: "Listo. No te avisamos más.",
   },
   plan: {
     title: "Mi plan",

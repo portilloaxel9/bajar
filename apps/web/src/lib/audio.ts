@@ -47,6 +47,43 @@ export class Ambience {
     return this.rain;
   }
 
+  private stream: MediaStreamAudioDestinationNode | null = null;
+  private el: HTMLAudioElement | null = null;
+
+  /**
+   * Para dormir: el sonido sale por un elemento de audio con su sesión de medios, así el celular lo trata
+   * como música y sigue sonando con la pantalla bloqueada (con Web Audio solo, Android lo puede cortar).
+   */
+  keepPlaying(on: boolean) {
+    const { ctx, gain } = this.ensure();
+    if (on && !this.el) {
+      try {
+        this.stream = ctx.createMediaStreamDestination();
+        const el = new Audio();
+        el.srcObject = this.stream.stream;
+        gain.disconnect();
+        gain.connect(this.stream);
+        void el.play().catch(() => { /* si no deja, sigue sonando por Web Audio */ gain.disconnect(); gain.connect(ctx.destination); });
+        this.el = el;
+        const ms = navigator.mediaSession;
+        if (ms) {
+          ms.metadata = new MediaMetadata({ title: "Dormir", artist: "quieto", artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] });
+          ms.setActionHandler("pause", () => { this.fadeOut(3); });
+          ms.playbackState = "playing";
+        }
+      } catch { /* sin MediaStream: queda Web Audio */ }
+    }
+    if (!on && this.el) {
+      try { this.el.pause(); } catch { /* nada */ }
+      this.el.srcObject = null;
+      this.el = null;
+      gain.disconnect();
+      gain.connect(ctx.destination);
+      this.stream = null;
+      try { if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; } } catch { /* nada */ }
+    }
+  }
+
   stop() {
     try { this.src?.stop(); } catch { /* ya detenido */ }
     try { this.lfo?.stop(); } catch { /* ya detenido */ }
