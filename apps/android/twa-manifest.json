@@ -36,7 +36,7 @@
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://quieto-7zd.pages.dev/",
-  "minSdkVersion": 21,
+  "minSdkVersion": 24,
   "orientation": "portrait",
   "fingerprints": [{ "name": "upload", "value": "08:FE:32:E4:6D:95:CF:D8:BD:53:C9:B6:96:63:26:17:B9:89:77:B7:AD:39:C7:47:2E:C6:F7:56:9F:3C:A0:F2" }],
   "additionalTrustedOrigins": [],

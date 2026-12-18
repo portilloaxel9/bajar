@@ -16,12 +16,16 @@ on:
 permissions:
   contents: read
 
+# Las acciones corren con Node 24 (Node 20 está deprecado en GitHub Actions).
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   twa:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
