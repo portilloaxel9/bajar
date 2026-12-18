@@ -4,11 +4,13 @@ import { Toast, type ToastAction } from "./components/ui";
 import { LogoQ } from "./components/LogoQ";
 import { accountRequired, useSession } from "./lib/session";
 import { checkModerator, useCompania, type Note } from "./lib/useCompania";
+import { useCartas } from "./lib/useCartas";
 import { Welcome } from "./screens/Welcome";
 import { Home } from "./screens/Home";
 import { Apagar } from "./screens/Apagar";
 import { Soltar } from "./screens/Soltar";
 import { Compania } from "./screens/Compania";
+import { Carta } from "./screens/Carta";
 import { Ayuda } from "./screens/Ayuda";
 import { Contar } from "./screens/Contar";
 import { ConCuenta } from "./screens/ConCuenta";
@@ -17,7 +19,7 @@ import { Plan } from "./screens/Plan";
 import { readPref, writePref, SHARE_KEY } from "./lib/prefs";
 import { useSituation } from "./lib/useSituation";
 
-export type Screen = "home" | "apagar" | "soltar" | "compania" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad";
+export type Screen = "home" | "apagar" | "soltar" | "compania" | "cartas" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad";
 
 /**
  * Solo en desarrollo (?almas=6) o en una demo armada con VITE_DEMO=1: simula almas
@@ -44,6 +46,9 @@ export function App() {
   const lastPulse = useRef(0);
   // Sin cuenta no hay Compañía: tu luz solo aparece en el cielo si entraste con Google.
   const c = useCompania(session.isLinked ? session.userId : null, isModerator);
+  // Cartas: conversaciones lentas entre dos luces que aceptaron (solo con cuenta).
+  const k = useCartas(session.isLinked ? session.userId : null, isModerator);
+  const [cartaId, setCartaId] = useState<string | null>(null);
   // Lo que a la persona le está pasando, si lo contó: personaliza Apagar, Soltar y Compañía.
   const sit = useSituation(session.userId);
   // "Que quien pasa por lo mismo sepa que vos también": opcional, solo en este dispositivo.
@@ -89,6 +94,7 @@ export function App() {
     } else toast(same ? UI.compania.same : UI.compania.accompanied);
     try { navigator.vibrate?.(40); } catch { /* sin vibración */ }
   };
+  c.on.onInvite = () => { void k.load(); toast(UI.cartas.incoming); };
   c.on.onNote = (n) => { toast("Te llegó una nota de alguien"); if (screen !== "compania") go("compania"); setTimeout(() => setIncoming(n), 400); };
 
   // Cada pantalla queda en el historial: el Atrás del celular vuelve, en vez de cerrar quieto.
@@ -147,7 +153,8 @@ export function App() {
       {(screen === "compania" || screen === "contar") && !session.isLinked && (
         <ConCuenta what={screen} onBack={home} session={session} onLegal={(k) => go(k)} />
       )}
-      {screen === "compania" && session.isLinked && <Compania onBack={home} onHelp={help} topics={sit.topics} c={c} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack}
+      {screen === "cartas" && session.isLinked && cartaId && <Carta id={cartaId} k={k} onBack={back} onHelp={help} />}
+      {(screen === "compania" || (screen === "cartas" && !cartaId)) && session.isLinked && <Compania onBack={home} onHelp={help} topics={sit.topics} c={c} k={k} onCarta={(id) => { setCartaId(id); go("cartas"); }} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack}
         onHouseLight={(text) => { setLit(true); setTimeout(() => setLit(false), 2500); toast(text); try { navigator.vibrate?.(40); } catch { /* nada */ } }} />}
       {screen === "ayuda" && <Ayuda onBack={home} onPlan={() => go("plan")} />}
       {screen === "plan" && <Plan onBack={home} />}

@@ -4,7 +4,7 @@
  * Lo que va entre corchetes son datos que todavía faltan: completalos en LEGAL_CONTACT.
  */
 
-export const LEGAL_VERSION = "2026-12-17";
+export const LEGAL_VERSION = "2026-12-18";
 
 /** Datos de quien ofrece quieto. Vacíos, la app muestra el texto entre corchetes. */
 export const LEGAL_CONTACT = {
@@ -63,18 +63,19 @@ export const TERMS: LegalDoc = {
       ],
     },
     {
-      title: "Compañía y notas anónimas",
+      title: "Compañía, notas y cartas",
       body: [
-        "En Compañía ves las luces de otras personas conectadas y podés mandarles compañía. No hay nombres, perfiles ni chat privado.",
+        "En Compañía ves las luces de otras personas conectadas y podés mandarles compañía. No hay nombres ni perfiles.",
+        "Si acompañás a una luz, podés invitarla a escribirse. Solo si acepta, se abren las cartas: conversaciones lentas entre dos luces, sin nombres, sin \"escribiendo\" y sin visto. Cada carta llega en un rato, y hasta que la otra luz no contesta no se manda otra. Cualquiera de las dos puede terminar la conversación, bloquear a la otra luz o reportar una carta, en cualquier momento.",
         "Para que Compañía nunca esté vacía, algunas luces son automáticas y las maneja quieto, no una persona. Cuando una de ellas te acompaña, el aviso dice \"Una luz de quieto…\". Nunca las contamos como personas.",
         "Podés dejar una nota corta para alguien. Antes de que llegue a otra persona, la lee alguien de quieto y decide si se publica. Se publica sin tu nombre.",
-        "No se permite escribir:",
+        "En las notas y en las cartas no se permite escribir:",
         "- nada que pueda empujar a alguien a hacerse daño, o que explique cómo hacerlo;",
         "- insultos, burlas, amenazas o acoso;",
         "- datos que identifiquen a alguien (nombres, teléfonos, direcciones, redes);",
         "- publicidad, links o pedidos de dinero;",
         "- contenido sexual o violento.",
-        "Cualquier persona puede reportar una nota. Podemos rechazar o borrar una nota, o cerrar una luz, si no cumple estas reglas.",
+        "Cualquier persona puede reportar una nota o una carta. Podemos rechazar o borrar una nota, terminar una conversación o cerrar una luz, si no cumple estas reglas.",
         "Al dejar una nota, nos das permiso para mostrarla a otras personas dentro de quieto, sin tu nombre y sin pagar nada por ella. Ese permiso termina si nos pedís que la borremos.",
       ],
     },
@@ -133,6 +134,8 @@ export const PRIVACY: LegalDoc = {
         "- Una nota publicada, sin tu nombre. Hasta que pidas borrarla o se quite por un reporte.",
         "- Cuándo dejaste notas, para cuidar el límite de 3 por día. 30 días.",
         "- Los reportes de notas, para revisarlas.",
+        "- Tus cartas y las invitaciones a escribirse, mientras la conversación sigue y hasta 30 días después de que termine. Una invitación sin contestar se cierra a los 7 días. Nadie de quieto lee las cartas, salvo una carta que alguien reportó.",
+        "- A quién bloqueaste, para que esa luz no pueda volver a escribirte. Hasta que pidas borrar tu cuenta.",
         "Tu luz en Compañía y la compañía que mandás viajan en vivo y no se guardan. Si activás \"Que quien pasa por lo mismo sepa que vos también\", tus temas viajan con cada luz que mandás, sin tu nombre, y tampoco se guardan.",
       ],
     },

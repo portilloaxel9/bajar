@@ -473,3 +473,28 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* La G de Google al lado de "Continuar con Google" (con sus colores, como piden sus pautas). */
 .g-mark { flex: none; }
 .with-g { display: inline-flex; align-items: center; gap: 10px; }
+
+/* ---- Cartas: conversaciones lentas entre dos luces ---- */
+/* Invitar a la luz que acabás de acompañar: aparece un rato y se va sola. */
+.write-to { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.write-to button { min-height: 40px; font-size: 14px; padding: 0 18px; background: transparent; }
+.cartas-list { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.cartas-list .part { margin-bottom: 2px; }
+.carta-row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 16px 6px 6px; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 20px; color: var(--niebla); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.carta-row .mini { width: 52px; height: 52px; flex: none; }
+.carta-row .state { margin-left: auto; font-size: 13px; color: var(--dim); }
+.carta-row.done { opacity: .6; }
+.carta-row.invite { flex-wrap: wrap; cursor: default; padding-bottom: 12px; }
+.carta-row.invite p { margin: 0; flex: 1; }
+.carta-row.invite .acts { width: 100%; margin-top: 4px; justify-content: flex-end; }
+/* Las cartas: sin globos de chat ni horas. La tuya, un poco más tenue y corrida a la derecha. */
+.cartas { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.letra { background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 20px; padding: 16px 18px 10px; margin-right: 12%; }
+.letra.mine { margin: 0 0 0 12%; background: transparent; }
+.letra .who { margin: 0 0 6px; font-size: 13px; color: var(--dim); }
+.letra .body { margin: 0; color: var(--claro); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.letra.mine .body { color: var(--niebla); }
+.letra .quiet-link { font-size: 13px; padding: 6px 0 0; min-height: 32px; }
+.carta .leave textarea { min-height: 88px; }
+.ask { width: 100%; text-align: center; }
+.ask .acts { justify-content: center; }

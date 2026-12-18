@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { HOUSE_NOTES, NOTE_MAX_LENGTH, isTopicId, newSeed } from "@quieto/core";
 import { supabase } from "./supabase";
+import { myDoor } from "./useCartas";
 
 /** `author: "bajar"` es el valor guardado en la base para las notas de la casa (de cuando la app se llamaba bajar); en pantalla dice "de quieto". */
 export interface Note { id: string; body: string; author: "bajar" | "alguien"; topic?: string | null; }
@@ -28,8 +29,11 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   const [pending, setPending] = useState<Pending[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
   const [live, setLive] = useState(false);
+  // Puertas: semilla de cada luz → su puerta (id al azar para invitarla a escribirse). Nunca el id de la cuenta.
+  const [doors, setDoors] = useState<Map<number, string>>(new Map());
+  const door = useRef<string | null>(null);
   const channel = useRef<RealtimeChannel | null>(null);
-  const handlers = useRef<{ onPulse?: (from: number | null, back: boolean, topics: string[]) => void; onNote?: (n: Note) => void }>({});
+  const handlers = useRef<{ onPulse?: (from: number | null, back: boolean, topics: string[]) => void; onNote?: (n: Note) => void; onInvite?: () => void }>({});
   // Temas que viajan con cada luz, solo si la persona eligió compartirlos ("que quien pasa por lo mismo sepa").
   const shared = useRef<string[]>([]);
 
@@ -43,10 +47,14 @@ export function useCompania(userId: string | null, isModerator: boolean) {
     const client = supabase;
     const ch = client.channel("compania", { config: { presence: { key: String(mySeed) }, broadcast: { self: false } } });
     ch.on("presence", { event: "sync" }, () => {
-      const state = ch.presenceState<{ seed: number }>();
+      const state = ch.presenceState<{ seed: number; door?: string }>();
       // Lo que llega por el canal no se confía: semillas válidas, sin repetir y con un tope, así nadie llena el cielo.
       const all = [...new Set(Object.values(state).flat().map((p) => p.seed).filter(isSeed))].slice(0, MAX_LIGHTS);
       setSeeds(all.length ? all : [mySeed]);
+      // Y puertas solo con forma de uuid.
+      const map = new Map<number, string>();
+      for (const p of Object.values(state).flat()) if (isSeed(p.seed) && typeof p.door === "string" && UUID.test(p.door)) map.set(p.seed, p.door);
+      setDoors(map);
     });
     ch.on("broadcast", { event: "pulse" }, ({ payload }) => {
       if (!payload || payload.to !== mySeed) return;
@@ -56,6 +64,10 @@ export function useCompania(userId: string | null, isModerator: boolean) {
       const topics = Array.isArray(payload.t) ? payload.t.filter(isTopicId).slice(0, 3) : [];
       handlers.current.onPulse?.(from, payload.back === true, topics);
     });
+    // Alguien te invitó a escribirse: solo un aviso, la invitación se lee de la base.
+    ch.on("broadcast", { event: "invite" }, ({ payload }) => {
+      if (payload && payload.to === mySeed) handlers.current.onInvite?.();
+    });
     ch.on("broadcast", { event: "note" }, async ({ payload }) => {
       // Solo un id con forma de uuid: el texto siempre sale de la tabla moderada.
       if (!payload || payload.to !== mySeed || typeof payload.id !== "string" || !UUID.test(payload.id) || !supabase) return;
@@ -63,7 +75,7 @@ export function useCompania(userId: string | null, isModerator: boolean) {
       if (data) handlers.current.onNote?.(data as Note);
     });
     ch.subscribe(async (status) => {
-      if (status === "SUBSCRIBED") { setLive(true); if (userRef.current) await ch.track({ seed: mySeed }); }
+      if (status === "SUBSCRIBED") { setLive(true); if (userRef.current) await ch.track(door.current ? { seed: mySeed, door: door.current } : { seed: mySeed }); }
       else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") setLive(false);
     });
     channel.current = ch;
@@ -71,8 +83,15 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   }, [mySeed]);
 
   // Al entrar, la luz propia aparece para las demás.
+  // Con cuenta, la luz lleva su puerta, para que otra luz pueda invitarla a escribirse.
   useEffect(() => {
-    if (live && userId) void channel.current?.track({ seed: mySeed });
+    if (!live || !userId) return;
+    let off = false;
+    void (async () => {
+      door.current = await myDoor();
+      if (!off) void channel.current?.track(door.current ? { seed: mySeed, door: door.current } : { seed: mySeed });
+    })();
+    return () => { off = true; };
   }, [live, userId, mySeed]);
 
   // Notas publicadas
@@ -143,12 +162,15 @@ export function useCompania(userId: string | null, isModerator: boolean) {
   };
   const ignoreReport = async (id: string) => { await supabase?.from("reports").delete().eq("id", id); void loadQueue(); };
 
+  /** Avisarle a una luz que la invitaste (la invitación ya quedó en la base). */
+  const nudgeInvite = (to: number) => { void channel.current?.send({ type: "broadcast", event: "invite", payload: { to } }); };
+
   /** Las demás luces conectadas, sin contar la propia. */
   const others = seeds.filter((s) => s !== mySeed);
 
   return {
-    mySeed, seeds, others, notes, live, pending, reports,
-    sendPulse, leaveNote, report, approve, discard, removeNote, ignoreReport,
+    mySeed, seeds, others, notes, live, pending, reports, doors,
+    sendPulse, nudgeInvite, leaveNote, report, approve, discard, removeNote, ignoreReport,
     on: handlers.current,
     /** Temas que acompañan a cada luz que mandás (vacío: ninguno). */
     share: (topics: readonly string[]) => { shared.current = [...topics].slice(0, 3); },

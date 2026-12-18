@@ -2,11 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { UI, NOTE_MAX_LENGTH, houseLights, isHouseLight, placeLights, presenceLabel, syncDelaySeconds, TOPICS, sortNotesFor, type TopicId } from "@quieto/core";
 import { Header, Icon, MiniSoul } from "../components/ui";
 import type { useCompania, Note } from "../lib/useCompania";
+import type { useCartas, Conversacion } from "../lib/useCartas";
 
 type C = ReturnType<typeof useCompania>;
+type K = ReturnType<typeof useCartas>;
+const T = UI.cartas;
 
-export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, litSelf, incoming, caller, onGiveBack, onHouseLight }: {
+export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, isModerator, litSelf, incoming, caller, onGiveBack, onHouseLight }: {
   onBack: () => void; onHelp: () => void; topics?: TopicId[]; c: C; toast: (t: string) => void; isModerator: boolean; litSelf: boolean; incoming: Note | null;
+  /** Cartas: invitar a una luz a escribirse y abrir una conversación. */
+  k: K; onCarta: (id: string) => void;
   /** La luz de quien te acaba de acompañar: tocarla le devuelve la luz. */
   caller: number | null; onGiveBack: (to: number) => void;
   /** Una luz de quieto te acompaña o te devuelve la luz: se enciende la tuya y se avisa qué fue. */
@@ -20,6 +25,9 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
   const [mine, setMine] = useState("");
   const [sent, setSent] = useState<string>(UI.compania.noteInfo);
   const [repLabel, setRepLabel] = useState("Reportar");
+  // La luz que acabás de acompañar: por un rato, se la puede invitar a escribirse.
+  const [writeTo, setWriteTo] = useState<number | null>(null);
+  const writeTimer = useRef(0);
   const card = useRef<HTMLDivElement>(null);
   const fly = useRef<HTMLDivElement>(null);
   const lastSent = useRef(0);
@@ -107,7 +115,26 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
     c.sendPulse(seed);
     setLit(seed); setTimeout(() => setLit(null), 2200);
     toast("Le mandaste compañía a alguien");
+    // Si esa luz tiene puerta (entró con Google y las cartas están listas), se la puede invitar a escribirse.
+    if (k.ready && c.doors.has(seed)) {
+      setWriteTo(seed); clearTimeout(writeTimer.current);
+      writeTimer.current = window.setTimeout(() => setWriteTo(null), 12000);
+    }
   };
+
+  const invite = async () => {
+    const seed = writeTo, door = seed === null ? undefined : c.doors.get(seed);
+    setWriteTo(null);
+    if (seed === null || !door) return;
+    const m = await k.invite(door);
+    if (m) return toast(m);
+    c.nudgeInvite(seed);
+    toast(T.invited);
+  };
+  const stateOf = (v: Conversacion) =>
+    v.status === "closed" ? T.closed
+      : v.status === "invited" ? T.waitingInvite
+      : v.letters === 0 ? T.noneYet : v.my_turn ? T.yourTurn : T.theirTurn;
 
   const leave = async () => { const m = await c.leaveNote(mine, noteTopic || null); if (m) { setSent(m); if (m.startsWith("Gracias")) setMine(""); } };
   const report = async () => { setRepLabel(await c.report(current)); setTimeout(() => setRepLabel("Reportar"), 3000); };
@@ -128,6 +155,34 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
       <p className="pres">{!c.live ? UI.compania.offline : people <= 1 && house.length ? UI.compania.onlyHouse : presenceLabel(people)}</p>
       {lights.length > 1 && <p className="small">{UI.compania.tap}</p>}
       {house.length > 0 && <p className="small">{UI.compania.house}</p>}
+      {writeTo !== null && (
+        <div className="write-to fade-in">
+          <p className="small">{T.writeHint}</p>
+          <button className="ghost-btn" onClick={invite}>{T.write}</button>
+        </div>
+      )}
+      {k.ready && (
+        <div className="cartas-list">
+          <h2 className="part">{T.section}</h2>
+          {k.list.length === 0 && <p className="small">{T.sectionNote}</p>}
+          {k.list.map((v) => v.status === "invited" && v.invited_me ? (
+            <div key={v.id} className="carta-row invite">
+              <MiniSoul />
+              <p>{T.incoming}</p>
+              <div className="acts">
+                <button onClick={async () => { const m = await k.answer(v.id, true); if (m) toast(m); else onCarta(v.id); }}>{T.accept}</button>
+                <button className="link quiet-link" onClick={async () => { const m = await k.answer(v.id, false); toast(m || T.declined); }}>{T.decline}</button>
+              </div>
+            </div>
+          ) : (
+            <button key={v.id} className={"carta-row" + (v.status === "closed" ? " done" : "")} onClick={() => onCarta(v.id)}>
+              <MiniSoul lit={v.status === "open" && v.my_turn && v.letters > 0} />
+              <span>{T.someone}</span>
+              <span className="state">{stateOf(v)}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className={"card" + (arrive ? " arrive" : "")} ref={card}>
         <p className="note" aria-live="polite" style={{ opacity: visible ? 1 : 0 }}>{current.body}</p>
         <p className="from">{current.author === "alguien" ? "de alguien que también estuvo acá" : "de quieto"}</p>
@@ -162,6 +217,15 @@ export function Compania({ onBack, onHelp, topics = [], c, toast, isModerator, l
               <button onClick={() => c.ignoreReport(r.id)}>Ignorar</button>
             </div>
           )) : <p className="pres">No hay reportes.</p>}
+          {k.ready && (<>
+            <h3>Cartas reportadas</h3>
+            {k.reported.length ? k.reported.map((r) => (
+              <div className="mod-row" key={r.report_id}><p>{r.body}</p>
+                <button onClick={() => k.resolve(r.report_id, true)}>Terminar esa conversación</button>
+                <button onClick={() => k.resolve(r.report_id, false)}>Ignorar</button>
+              </div>
+            )) : <p className="pres">No hay cartas reportadas.</p>}
+          </>)}
         </div>
       )}
       <div className="fly" ref={fly} aria-hidden="true" />
