@@ -32,7 +32,7 @@
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": { "enabled": false },
-  "enableSiteSettingsShortcut": false,
+  "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://quieto-7zd.pages.dev/",

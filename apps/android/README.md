@@ -5,6 +5,7 @@ La app de Android es la misma web de https://quieto-7zd.pages.dev, empaquetada c
 - Paquete: `ar.quieto.app` (no se puede cambiar una vez publicado).
 - Atajo del ícono: "Necesito bajar ahora" (`/?ahora`).
 - Sin notificaciones (cero presión).
+- `enableSiteSettingsShortcut` va en `true`: con `false`, la librería (androidbrowserhelper 2.8) igual intenta sumar el atajo "Configuración del sitio" a una pantalla que no existe y la app se cierra al abrir. `.github/workflows/android-prueba.yml` lo prueba en un emulador después de cada build.
 
 ## Cómo se arma
 
