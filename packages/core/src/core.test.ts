@@ -81,8 +81,9 @@ describe("luces de quieto", () => {
   it("completan el cielo y dejan lugar a la gente real", () => {
     const now = Date.UTC(2026, 11, 16, 12);
     expect(houseLights(now, 0).length).toBeGreaterThan(0);
-    expect(houseLights(now, 0).length).toBeLessThanOrEqual(4);
-    expect(houseLights(now, 4)).toEqual([]);
+    expect(houseLights(now, 0).length).toBeLessThanOrEqual(6);
+    expect(houseLights(now, 6)).toEqual([]);
+    expect(houseLights(now, 4).length).toBeLessThanOrEqual(2);
     expect(houseLights(now, 0).every(isHouseLight)).toBe(true);
     expect(isHouseLight(0.5)).toBe(false);
     expect(new Set(HOUSE_SEEDS).size).toBe(HOUSE_SEEDS.length);

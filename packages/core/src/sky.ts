@@ -49,7 +49,7 @@ export function placeLights(seeds: number[], mySeed: number, max = 40): Light[] 
  * cuando acompañan dicen que son de quieto, y no entran en ningún conteo de personas.
  * Van y vienen solas (cada una con su ritmo) y dejan lugar a medida que entra gente real.
  */
-export const HOUSE_SEEDS = [0.0731, 0.2193, 0.3847, 0.5419, 0.6982, 0.8613] as const;
+export const HOUSE_SEEDS = [0.0731, 0.2193, 0.3847, 0.5419, 0.6982, 0.8613, 0.1462, 0.4628, 0.6237, 0.9354] as const;
 
 export function isHouseLight(seed: number): boolean {
   return (HOUSE_SEEDS as readonly number[]).includes(seed);
@@ -62,12 +62,12 @@ function hash(a: number, b: number): number {
 }
 
 /** Cuántas luces de quieto se ven ahora: completan hasta `want` luces además de la tuya. */
-export function houseLights(now: number, realOthers: number, want = 4): number[] {
+export function houseLights(now: number, realOthers: number, want = 6): number[] {
   const room = Math.max(0, want - realOthers);
   if (!room) return [];
   const minutes = now / 60000;
   const present = HOUSE_SEEDS.filter((_, i) => {
-    const period = 7 + i * 3; // cada una con su ritmo, en minutos
+    const period = 5 + i * 2.3; // cada una con su ritmo, en minutos: así el cielo cambia seguido, sin saltos
     const slot = Math.floor((minutes + i * 13) / period);
     return hash(i + 1, slot) % 4 !== 0; // a veces se va un rato
   });

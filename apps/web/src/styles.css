@@ -521,3 +521,24 @@ h1[tabindex="-1"]:focus { outline: none; }
 .cartas-list .check.notify { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 14px; color: var(--niebla); padding: 4px 4px 8px; cursor: pointer; }
 .cartas-list .check.notify input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--luz); flex: none; }
 .cartas-list .check.notify small { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }
+
+/* Cielo vivo: las luces entran despacio, se acomodan deslizándose y se apagan en su lugar al irse. */
+.sky button { transition: left 4s ease-in-out, top 4s ease-in-out; }
+.sky button:not(.me) { animation: wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal), lightIn 2.6s ease-out backwards; }
+.sky .leaving { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; pointer-events: none; animation: wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal), lightOut 3s ease-in forwards; }
+.sky .leaving .mini { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+@keyframes lightIn { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
+@keyframes lightOut { from { opacity: 1; } to { opacity: 0; filter: blur(6px); } }
+/* La chispa que viaja entre dos luces de quieto: una curva lenta, que nace y se apaga. */
+.sky .spark { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(223,227,238,.95) 0%, rgba(169,184,255,.55) 45%, rgba(169,184,255,0) 100%);
+  box-shadow: 0 0 10px 3px rgba(169,184,255,.35);
+  animation: sparkGo 2.6s ease-in-out forwards; }
+@keyframes sparkGo {
+  0% { left: var(--x1); top: var(--y1); opacity: 0; }
+  15% { opacity: 1; }
+  50% { top: calc((var(--y1) + var(--y2)) / 2 - 8%); }
+  85% { opacity: 1; }
+  100% { left: var(--x2); top: var(--y2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sky .spark { display: none; } .sky button { transition: none; } }

@@ -52,6 +52,47 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
   const lights = placeLights([...c.seeds, ...house], c.mySeed);
   const people = lights.length - house.length; // los conteos son solo de personas
 
+  // Las luces que se van no desaparecen de golpe: se apagan despacio en su lugar.
+  const prevLights = useRef(lights);
+  const [leaving, setLeaving] = useState<typeof lights>([]);
+  const lightKey = lights.map((l) => l.seed).join(",");
+  useEffect(() => {
+    const now = new Set(lights.map((l) => l.seed));
+    const gone = prevLights.current.filter((l) => !now.has(l.seed));
+    prevLights.current = lights;
+    if (!gone.length) return;
+    setLeaving((x) => [...x.filter((g) => !now.has(g.seed)), ...gone]);
+    const t = setTimeout(() => setLeaving((x) => x.filter((g) => !gone.includes(g))), 3200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lightKey]);
+
+  // Entre las luces de quieto también viaja compañía: una chispa lenta de una a otra, y la que la recibe se enciende.
+  // Son luces de quieto acompañándose entre ellas (nunca se presentan como personas).
+  const [spark, setSpark] = useState<{ key: number; x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const [glow, setGlow] = useState<number | null>(null);
+  const lightsRef = useRef(lights);
+  lightsRef.current = lights;
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let t: number;
+    const schedule = () => {
+      t = window.setTimeout(() => {
+        const hs = lightsRef.current.filter((l) => isHouseLight(l.seed));
+        if (hs.length >= 2 && document.visibilityState === "visible") {
+          const a = hs[Math.floor(Math.random() * hs.length)]!;
+          const others = hs.filter((l) => l !== a);
+          const b = others[Math.floor(Math.random() * others.length)]!;
+          setSpark({ key: Date.now(), x1: 6 + a.x * 86, y1: 8 + a.y * 78, x2: 6 + b.x * 86, y2: 8 + b.y * 78 });
+          window.setTimeout(() => { setSpark(null); setGlow(b.seed); window.setTimeout(() => setGlow(null), 2600); }, 2600);
+        }
+        schedule();
+      }, 16000 + Math.random() * 26000);
+    };
+    t = window.setTimeout(schedule, 5000 + Math.random() * 6000);
+    return () => clearTimeout(t);
+  }, []);
+
   // De vez en cuando, una luz de quieto te acompaña (y dice que es de quieto).
   const houseRef = useRef(house);
   houseRef.current = house;
@@ -160,12 +201,22 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
       <div className="sky">
         {lights.map((l) => (
           <button key={l.seed}
-            className={[l.isMe && "me", (lit === l.seed || l.seed === caller || (l.isMe && litSelf)) && "lit"].filter(Boolean).join(" ")}
+            className={[l.isMe && "me", (lit === l.seed || glow === l.seed || l.seed === caller || (l.isMe && litSelf)) && "lit"].filter(Boolean).join(" ")}
             style={{ left: `${6 + l.x * 86}%`, top: `${8 + l.y * 78}%`, ["--d" as string]: `${l.wanderSeconds.toFixed(1)}s`, ["--o" as string]: `${l.wanderOffset.toFixed(1)}s`, ["--r" as string]: l.reverse ? "reverse" : "normal" }}
             aria-label={l.isMe ? "Tu luz" : l.seed === caller ? UI.compania.giveBack : isHouseLight(l.seed) ? UI.compania.houseLabel : "Acompañar esta luz"} onClick={() => tap(l.seed)}>
-            <MiniSoul me={l.isMe} lit={lit === l.seed || l.seed === caller || (l.isMe && litSelf)} />
+            <MiniSoul me={l.isMe} lit={lit === l.seed || glow === l.seed || l.seed === caller || (l.isMe && litSelf)} />
           </button>
         ))}
+        {leaving.map((l) => (
+          <span key={"g" + l.seed} className="leaving" aria-hidden="true"
+            style={{ left: `${6 + l.x * 86}%`, top: `${8 + l.y * 78}%`, ["--d" as string]: `${l.wanderSeconds.toFixed(1)}s`, ["--o" as string]: `${l.wanderOffset.toFixed(1)}s`, ["--r" as string]: l.reverse ? "reverse" : "normal" }}>
+            <MiniSoul />
+          </span>
+        ))}
+        {spark && (
+          <span key={spark.key} className="spark" aria-hidden="true"
+            style={{ ["--x1" as string]: `${spark.x1}%`, ["--y1" as string]: `${spark.y1}%`, ["--x2" as string]: `${spark.x2}%`, ["--y2" as string]: `${spark.y2}%` }} />
+        )}
       </div>
       <p className="pres">{!c.live ? UI.compania.offline : people <= 1 && house.length ? UI.compania.onlyHouse : presenceLabel(people)}</p>
       {lights.length > 1 && <p className="small">{UI.compania.tap}</p>}
