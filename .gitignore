@@ -4,3 +4,7 @@ dist
 .env.local
 .DS_Store
 *.log
+
+# Llaves de firma de Android: nunca en el repo (van como secrets de GitHub).
+*.jks
+*.keystore

@@ -1,0 +1,9 @@
+{
+  "name": "@quieto/android",
+  "private": true,
+  "type": "module",
+  "description": "quieto para Android: la web empaquetada como Trusted Web Activity (Bubblewrap).",
+  "dependencies": {
+    "@bubblewrap/core": "1.28.1"
+  }
+}

@@ -51,6 +51,7 @@ Monorepo pnpm (Node 18+):
 ```
 apps/web        Vite + React + TS (primero la web)
 packages/core   lógica compartida: breath.ts, copy.ts, help.ts, sky.ts (+ tests con vitest)
+apps/android    la web empaquetada para Android (Trusted Web Activity, Bubblewrap); fuera del workspace de pnpm
 supabase/       migrations (notes, pending_notes, reports, moderators, note_log, approve_note), seed.sql
 ```
 
@@ -61,6 +62,7 @@ supabase/       migrations (notes, pending_notes, reports, moderators, note_log,
 - **Sin variables de entorno** la app funciona, pero sin Compañía en vivo (`apps/web/.env.example`).
 - **Proyecto de Supabase:** ref `xaywoegaqesgoghdhjqi` (São Paulo). La config de Auth vive en `supabase/config.jsonc` y se aplica con `supabase config push`. Las migraciones se aplican con `supabase db push`. La limpieza de 30 días corre con pg_cron (`bajar-limpieza-diaria`).
 - **Deploy:** Cloudflare Pages, proyecto `quieto`, en https://quieto-7zd.pages.dev. Cada push a `main` se chequea y se publica solo con `.github/workflows/deploy.yml`, que necesita los secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Los PR solo se chequean. A mano: `pnpm build` y después `npx wrangler pages deploy <ruta absoluta>/apps/web/dist --project-name quieto --branch main`, desde una carpeta fuera del monorepo (adentro, wrangler intenta autoconfigurar Vite y falla). El resplandor del fondo es un `body::before` fijo (no un fondo del body, que se repetía y se cortaba al scrollear). `apps/web/public/_headers` define la CSP: si se suma un origen nuevo (otro Supabase, una API), hay que agregarlo ahí. La tipografía se sirve local (`@fontsource/figtree`), sin Google Fonts.
+- **Android:** `apps/android` empaqueta la web publicada como Trusted Web Activity (paquete `ar.quieto.app`): pantalla completa, sin barra de direcciones y con la web siempre al día. `.github/workflows/android.yml` arma el `.apk` y el `.aab` firmados (artefactos del run) cuando cambia esa carpeta o a mano; necesita los secrets `ANDROID_KEYSTORE_BASE64` y `ANDROID_KEYSTORE_PASSWORD`. La llave de firma nunca va en el repo (`*.jks` en `.gitignore`). `apps/web/public/.well-known/assetlinks.json` lista las huellas SHA-256 que pueden abrir la web a pantalla completa: la de la llave de subida y, cuando exista, la de Play App Signing. Ver `apps/android/README.md`.
 - Todos los textos de la app viven en `packages/core/src/copy.ts`.
 
 ## Comandos
@@ -77,6 +79,6 @@ Axel trabaja en Windows con PowerShell: no usar `&&` en los comandos que le pase
 
 ## Próximos pasos
 
-1. Crear `apps/mobile` con Expo, reutilizando `@quieto/core`, y sumar audio en segundo plano y háptica.
+1. Publicar Android en Google Play (cuenta de desarrollador, ficha, sumar la huella de Play a `assetlinks.json`). Más adelante, si hace falta audio garantizado con la pantalla apagada, una app nativa con Expo reutilizando `@quieto/core`.
 2. Hacer revisión de accesibilidad (contraste, tamaño de texto, lectores de pantalla) y de los protocolos de crisis con asesoramiento profesional local, incluido "Mi plan".
 3. Volver a sumar el mail (SMTP propio: Gmail con contraseña de aplicación, o Resend con un dominio) con plantillas en español, y Apple, en la Bienvenida y en "Tu luz".

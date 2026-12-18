@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ar.quieto.app",
+      "sha256_cert_fingerprints": ["08:FE:32:E4:6D:95:CF:D8:BD:53:C9:B6:96:63:26:17:B9:89:77:B7:AD:39:C7:47:2E:C6:F7:56:9F:3C:A0:F2"]
+    }
+  }
+]

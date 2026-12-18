@@ -1,3 +1,5 @@
 packages:
   - "apps/*"
   - "packages/*"
+  # Android es la web empaquetada (Bubblewrap): tiene sus propias dependencias y la arma su workflow.
+  - "!apps/android"
