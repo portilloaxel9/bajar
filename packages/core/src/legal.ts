@@ -4,13 +4,13 @@
  * Lo que va entre corchetes son datos que todavía faltan: completalos en LEGAL_CONTACT.
  */
 
-export const LEGAL_VERSION = "2026-12-16";
+export const LEGAL_VERSION = "2026-12-17";
 
 /** Datos de quien ofrece quieto. Vacíos, la app muestra el texto entre corchetes. */
 export const LEGAL_CONTACT = {
   owner: "Axel Portillo",
   mail: "portilloaxel9@gmail.com",
-  minAge: 16,
+  minAge: 18,
 };
 
 const mail = () => LEGAL_CONTACT.mail || "[mail de contacto]";
@@ -49,7 +49,7 @@ export const TERMS: LegalDoc = {
     {
       title: "Quién puede usarla",
       body: [
-        `Podés usar quieto si tenés ${LEGAL_CONTACT.minAge} años o más. Si tenés entre 13 y ${LEGAL_CONTACT.minAge - 1}, necesitás que una persona adulta responsable te acompañe y esté de acuerdo.`,
+        `quieto es solo para personas de ${LEGAL_CONTACT.minAge} años o más. Si sos menor, no uses quieto: hablá con una persona adulta de confianza.`,
         "La Ayuda se puede abrir siempre, a cualquier edad y sin cuenta.",
       ],
     },

@@ -27,12 +27,13 @@ export const AFTER_RELEASE: readonly string[] = [
 
 export const SESSION_END = "Pausa completa. Tomate un momento para notar cómo estás.";
 
-/** Notas iniciales firmadas por la app, nunca presentadas como de personas reales. */
+/** Notas iniciales firmadas por la app ("de quieto"), nunca presentadas como de personas reales.
+ *  Escritas como las escribiría alguien: en minúscula, sin frases de póster. */
 export const HOUSE_NOTES: readonly string[] = [
-  "Nadie tiene que estar bien todo el tiempo.",
-  "Si estás despierto a esta hora, no sos el único.",
-  "Respirar ya cuenta como hacer algo.",
-  "Lo que hoy pesa tanto no siempre va a pesar igual.",
+  "no hace falta estar bien todo el tiempo. en serio",
+  "si no podés dormir, quedate un rato acá tranqui. no hay apuro",
+  "respirar ya es hacer algo, aunque no parezca",
+  "lo de hoy pesa mucho, ya sé. no siempre va a pesar igual",
 ];
 
 export const NOTE_MAX_LENGTH = 160;
@@ -41,7 +42,7 @@ export const NOTE_MAX_LENGTH = 160;
 export const HELP_LINK = "Pedir ayuda profesional";
 
 /** AGPL: quien usa quieto puede ver y llevarse el código. */
-export const SOURCE = { label: "quieto es código abierto", url: "https://github.com/portilloaxel9/quieto" } as const;
+export const SOURCE = { label: "quieto es código abierto", short: "Código abierto", url: "https://github.com/portilloaxel9/quieto" } as const;
 
 export const LEGAL_LINKS = { consent: "Al entrar aceptás los", and: "y la", terms: "Términos", privacy: "Privacidad", readTerms: "Leer los Términos", readPrivacy: "Leer la Privacidad" } as const;
 
