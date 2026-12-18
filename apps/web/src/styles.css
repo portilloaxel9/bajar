@@ -542,3 +542,4 @@ h1[tabindex="-1"]:focus { outline: none; }
   100% { left: var(--x2); top: var(--y2); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sky .spark { display: none; } .sky button { transition: none; } }
+.after-help { font-size: 13px; margin-top: -6px; }

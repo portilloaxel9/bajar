@@ -33,12 +33,15 @@ export const LOOK_QUESTIONS: readonly string[] = [
   "¿Qué le dirías a alguien que querés, si le pasara esto?",
 ];
 
+/** Después de soltar: lo que se soltó no se guarda, pero no prometemos que el peso se haya ido. */
 export const AFTER_RELEASE: readonly string[] = [
-  "Ya no está acá.",
-  "Se fue. Respirá.",
-  "Más liviano.",
+  "Ya no está en la pantalla. Respirá.",
+  "Lo dejaste salir un rato.",
   "Podés quedarte un rato.",
+  "No hace falta que se vaya todo de una vez.",
 ];
+/** Tenue, después de soltar: por si lo que se soltó era muy pesado. */
+export const AFTER_RELEASE_HELP = "Si todavía pesa mucho, la Ayuda está acá.";
 
 export const SESSION_END = "Pausa completa. Tomate un momento para notar cómo estás.";
 
@@ -187,7 +190,7 @@ export const UI = {
     someone: "Una luz",
     pactTitle: "Antes de escribirse",
     pactLines: [
-      "Las cartas son para acompañarse, sin apuro.",
+      "Las cartas son para acompañarse, sin apuro. Acompañan, pero no reemplazan a un profesional.",
       "Nada de datos personales: ni nombres, ni teléfonos, ni redes.",
       "Nada que lastime: ni insultos, ni presión, ni nada sexual.",
       "Si algo no está bien, podés terminar, bloquear o reportar cuando quieras.",
@@ -203,12 +206,12 @@ export const UI = {
       other: "Otra cosa",
     },
     reportedMinor: "Gracias. La conversación terminó y lo revisamos.",
-    reportedSelfHarm: "Gracias. Lo revisamos primero. Abajo tenés cómo acompañar.",
+    reportedSelfHarm: "Gracias. Lo revisamos primero, pero no en el momento: si hay peligro ahora, llamá al 911. Abajo tenés cómo acompañar.",
     worry: "¿Te preocupa algo de lo que te escribieron?",
     worryLines: [
       "No tenés que resolverlo. Con estar alcanza.",
-      "Si habla de hacerse daño, podés escribirle que hay ayuda, y pasarle el 135 o el 0800 345 1435.",
-      "Si sentís que corre peligro ahora, llamá al 911.",
+      "Si habla de hacerse daño, podés escribirle que hay ayuda, y pasarle el 0800 345 1435 o el 135.",
+      "Nadie de quieto lee las cartas en el momento: si sentís que corre peligro ahora, llamá vos al 911.",
       "Y cuidate: podés terminar la conversación cuando quieras.",
     ],
     worryHelp: "Ver las líneas de ayuda",

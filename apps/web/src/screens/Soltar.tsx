@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AFTER_RELEASE, LOOK_QUESTIONS, UI, soltarFor, type TopicId } from "@quieto/core";
+import { AFTER_RELEASE, AFTER_RELEASE_HELP, LOOK_QUESTIONS, UI, soltarFor, type TopicId } from "@quieto/core";
 import { Header, Icon } from "../components/ui";
 
 /** Cuánto hay que mantener apretado, y cuánto tarda todo en irse. */
@@ -167,6 +167,7 @@ export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; on
         </button>
         <p className={"small hold-hint" + (hasText && !busy ? " on" : "")} id="hold-hint">{UI.soltar.hold}</p>
         <p key={after} className="after fade-in">{after}</p>
+        {after && <button className="link quiet-link after-help fade-in" onClick={onHelp}>{AFTER_RELEASE_HELP}</button>}
         <p className="small">{UI.soltar.privacy}</p>
       </div>
     </section>

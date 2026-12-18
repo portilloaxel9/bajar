@@ -44,13 +44,13 @@ export const TOPICS: readonly Topic[] = [
   },
   {
     id: "tristeza", label: "Tristeza",
-    anchors: ["La tristeza no te pide nada. Podés dejarla estar un rato.", "Sentí el peso del cuerpo apoyado. No tenés que sostenerlo solo."],
+    anchors: ["La tristeza no te pide nada. Podés dejarla estar un rato.", "Sentí el peso del cuerpo apoyado. No tenés que sostenerlo todo."],
     soltar: { placeholder: "Hoy me pesa…", questions: ["¿Qué es lo que más te pesa, tal como aparece en tu cabeza?", TRUE_QUESTION, KIND_QUESTION] },
   },
   {
     id: "soledad", label: "Soledad",
-    anchors: ["Ahora mismo hay otras luces despiertas, cerca.", "Apoyá una mano en el pecho. Eso también es compañía."],
-    soltar: { placeholder: "Lo que me gustaría contarle a alguien es…", questions: ["¿Con quién te gustaría estar ahora?", "¿Qué te haría sentir un poco acompañado hoy?", KIND_QUESTION] },
+    anchors: ["Otras personas también pasan noches así. No es solo tuya.", "Apoyá una mano en el pecho. Eso también es compañía."],
+    soltar: { placeholder: "Lo que me gustaría contarle a alguien es…", questions: ["¿Con quién te gustaría estar ahora?", "¿Qué te haría sentir un poco de compañía hoy?", KIND_QUESTION] },
   },
   {
     id: "ansiedad", label: "Ansiedad",
@@ -60,7 +60,7 @@ export const TOPICS: readonly Topic[] = [
   {
     id: "insomnio", label: "No puedo dormir",
     anchors: ["No hace falta dormirse. Alcanza con descansar los ojos.", "Aflojá la mandíbula, la frente y los hombros. De a uno."],
-    soltar: { placeholder: "Lo que me tiene despierto es…", questions: ["¿Qué te da vueltas en la cabeza?", "¿Qué puede esperar hasta mañana?", KIND_QUESTION] },
+    soltar: { placeholder: "Lo que no me deja dormir es…", questions: ["¿Qué te da vueltas en la cabeza?", "¿Qué puede esperar hasta mañana?", KIND_QUESTION] },
   },
   {
     id: "presion", label: "Presión del trabajo o el estudio",
