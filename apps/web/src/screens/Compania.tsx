@@ -27,6 +27,9 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
   const [repLabel, setRepLabel] = useState("Reportar");
   // La luz que acabás de acompañar: por un rato, se la puede invitar a escribirse.
   const [writeTo, setWriteTo] = useState<number | null>(null);
+  // El pacto se pide una sola vez, justo antes de invitar o aceptar; después sigue lo que se quería hacer.
+  const [pactFor, setPactFor] = useState<null | (() => Promise<void> | void)>(null);
+  const [pactAge, setPactAge] = useState(false);
   const writeTimer = useRef(0);
   const card = useRef<HTMLDivElement>(null);
   const fly = useRef<HTMLDivElement>(null);
@@ -123,6 +126,7 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
   };
 
   const invite = async () => {
+    if (!k.pact) return setPactFor(() => invite);
     const seed = writeTo, door = seed === null ? undefined : c.doors.get(seed);
     setWriteTo(null);
     if (seed === null || !door) return;
@@ -161,6 +165,20 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
           <button className="ghost-btn" onClick={invite}>{T.write}</button>
         </div>
       )}
+      {pactFor && (
+        <div className="pacto fade-in" role="group" aria-labelledby="pacto-t">
+          <h2 className="part" id="pacto-t">{T.pactTitle}</h2>
+          <ul>{T.pactLines.map((l) => <li key={l}>{l}</li>)}</ul>
+          <label className="check">
+            <input type="checkbox" checked={pactAge} onChange={(e) => setPactAge(e.target.checked)} />
+            <span>{T.pactAge}</span>
+          </label>
+          <div className="acts">
+            <button disabled={!pactAge} onClick={async () => { const m = await k.acceptPact(); if (m) return toast(m); const go = pactFor; setPactFor(null); void go(); }}>{T.pactOk}</button>
+            <button className="link quiet-link" onClick={() => setPactFor(null)}>{T.cancel}</button>
+          </div>
+        </div>
+      )}
       {k.ready && (
         <div className="cartas-list">
           <h2 className="part">{T.section}</h2>
@@ -170,7 +188,7 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
               <MiniSoul />
               <p>{T.incoming}</p>
               <div className="acts">
-                <button onClick={async () => { const m = await k.answer(v.id, true); if (m) toast(m); else onCarta(v.id); }}>{T.accept}</button>
+                <button onClick={() => { const go = async () => { const m = await k.answer(v.id, true); if (m) toast(m); else onCarta(v.id); }; if (k.pact) void go(); else setPactFor(() => go); }}>{T.accept}</button>
                 <button className="link quiet-link" onClick={async () => { const m = await k.answer(v.id, false); toast(m || T.declined); }}>{T.decline}</button>
               </div>
             </div>
@@ -220,7 +238,7 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
           {k.ready && (<>
             <h3>Cartas reportadas</h3>
             {k.reported.length ? k.reported.map((r) => (
-              <div className="mod-row" key={r.report_id}><p>{r.body}</p>
+              <div className="mod-row" key={r.report_id}>{r.reason && r.reason !== "other" && <p className="small">{T.reasons[r.reason]}</p>}<p>{r.body}</p>
                 <button onClick={() => k.resolve(r.report_id, true)}>Terminar esa conversación</button>
                 <button onClick={() => k.resolve(r.report_id, false)}>Ignorar</button>
               </div>

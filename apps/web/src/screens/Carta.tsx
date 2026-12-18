@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { UI } from "@quieto/core";
 import { Header, Icon } from "../components/ui";
-import type { useCartas, Carta as CartaT } from "../lib/useCartas";
+import type { useCartas, Carta as CartaT, Motivo } from "../lib/useCartas";
 
 type K = ReturnType<typeof useCartas>;
 const T = UI.cartas;
@@ -18,6 +18,8 @@ export function Carta({ id, k, onBack, onHelp }: { id: string; k: K; onBack: () 
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState<"" | "end" | "block">("");
   const [reported, setReported] = useState<string[]>([]);
+  const [why, setWhy] = useState<string | null>(null);
+  const [worry, setWorry] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
   const refresh = async () => setCartas(await k.letters(id));
@@ -43,6 +45,15 @@ export function Carta({ id, k, onBack, onHelp }: { id: string; k: K; onBack: () 
     setMine(""); setNote(T.sentNote); void refresh();
   };
 
+  const sendReport = async (letter: string, r: Motivo) => {
+    const m = await k.report(letter, r);
+    setWhy(null);
+    if (m) return setNote(m);
+    setReported((x) => [...x, letter]);
+    if (r === "self_harm") setWorry(true);
+    setNote(r === "minor" ? T.reportedMinor : r === "self_harm" ? T.reportedSelfHarm : T.reported);
+  };
+
   const confirm = async () => {
     if (ask === "end") { await k.close(id); setNote(T.ended); }
     if (ask === "block") { await k.block(id); setNote(T.blocked); }
@@ -59,15 +70,34 @@ export function Carta({ id, k, onBack, onHelp }: { id: string; k: K; onBack: () 
             <p className="who">{c.mine ? T.mine : T.theirs}</p>
             <p className="body">{c.body}</p>
             {!c.mine && (
-              <button className="link quiet-link" disabled={reported.includes(c.id)}
-                onClick={async () => { const m = await k.report(c.id); setReported((r) => [...r, c.id]); setNote(m || T.reported); }}>
-                {reported.includes(c.id) ? T.reported : T.report}
-              </button>
+              reported.includes(c.id) ? <p className="small">{T.reported}</p>
+              : why === c.id ? (
+                <div className="why" role="group" aria-label={T.reportWhy}>
+                  <p className="small">{T.reportWhy}</p>
+                  {(Object.keys(T.reasons) as Motivo[]).map((r) => (
+                    <button key={r} className="link quiet-link" onClick={() => void sendReport(c.id, r)}>{T.reasons[r]}</button>
+                  ))}
+                  <button className="link quiet-link" onClick={() => setWhy(null)}>{T.cancel}</button>
+                </div>
+              ) : (
+                <button className="link quiet-link" onClick={() => setWhy(c.id)}>{T.report}</button>
+              )
             )}
           </article>
         ))}
         <div ref={end} />
       </div>
+
+      {cartas.some((c) => !c.mine) && (
+        worry ? (
+          <div className="worry fade-in">
+            {T.worryLines.map((l) => <p key={l} className="small">{l}</p>)}
+            <button className="ghost-btn" onClick={onHelp}>{T.worryHelp}</button>
+          </div>
+        ) : (
+          <button className="link quiet-link worry-link" onClick={() => setWorry(true)}>{T.worry}</button>
+        )
+      )}
 
       {open ? (
         waiting ? <p className="small">{T.waitNote}</p> : (

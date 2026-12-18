@@ -14,7 +14,12 @@ export interface Conversacion {
   letters: number;
 }
 export interface Carta { id: string; body: string; mine: boolean; created_at: string; arrived: boolean; }
-export interface CartaReportada { report_id: string; letter_id: string; conversation_id: string; body: string; }
+export interface CartaReportada { report_id: string; letter_id: string; conversation_id: string; body: string; reason?: Motivo; }
+/** Por qué se reporta una carta. "minor" además termina la conversación en el momento. */
+export type Motivo = "hurts" | "minor" | "self_harm" | "other";
+
+const PACT_KEY = "quieto.pacto";
+const localPact = () => { try { return localStorage.getItem(PACT_KEY) === "1"; } catch { return false; } };
 
 /** Errores con mensaje propio (los que arma la base, en la voz de quieto). */
 const said = (e: { code?: string; message?: string } | null, fallback: string) =>
@@ -29,6 +34,8 @@ export function useCartas(userId: string | null, isModerator: boolean) {
   const [ready, setReady] = useState(false);
   const [list, setList] = useState<Conversacion[]>([]);
   const [reported, setReported] = useState<CartaReportada[]>([]);
+  // El pacto: 18 años o más y las reglas, antes de la primera carta. Vive en la cuenta; el dispositivo lo recuerda.
+  const [pact, setPact] = useState(localPact);
 
   const load = useCallback(async () => {
     if (!supabase || !userId) { setReady(false); setList([]); return; }
@@ -36,6 +43,8 @@ export function useCartas(userId: string | null, isModerator: boolean) {
     if (error) { setReady(false); return; }
     setReady(true);
     setList((data ?? []) as Conversacion[]);
+    const p = await supabase.rpc("has_letter_pact");
+    if (!p.error) setPact(p.data === true);
   }, [userId]);
 
   const loadReported = useCallback(async () => {
@@ -85,10 +94,23 @@ export function useCartas(userId: string | null, isModerator: boolean) {
 
   const close = async (id: string) => { await supabase?.rpc("close_conversation", { conv: id }); void load(); };
   const block = async (id: string) => { await supabase?.rpc("block_in_conversation", { conv: id }); void load(); };
-  const report = async (letter: string): Promise<string> => {
+  const report = async (letter: string, reason: Motivo = "other"): Promise<string> => {
     if (!supabase) return "No se pudo reportar ahora.";
-    const { error } = await supabase.rpc("report_letter", { letter });
+    let { error } = await supabase.rpc("report_letter", { letter, reason });
+    // Sin la migración de cuidado, la función todavía no recibe motivo.
+    if (error && error.code === "PGRST202") ({ error } = await supabase.rpc("report_letter", { letter }));
+    if (!error && reason === "minor") void load();
     return said(error, "No se pudo reportar ahora.");
+  };
+
+  const acceptPact = async (): Promise<string> => {
+    if (!supabase) return "No se pudo ahora.";
+    const { error } = await supabase.rpc("accept_letter_pact");
+    // Sin la migración, alcanza con recordarlo en el dispositivo.
+    if (error && error.code !== "PGRST202") return said(error, "No se pudo ahora. Probá más tarde.");
+    try { localStorage.setItem(PACT_KEY, "1"); } catch { /* sin almacenamiento */ }
+    setPact(true);
+    return "";
   };
 
   const resolve = async (report: string, closeIt: boolean) => {
@@ -96,7 +118,7 @@ export function useCartas(userId: string | null, isModerator: boolean) {
     void loadReported();
   };
 
-  return { ready, list, reported, load, invite, answer, letters, send, close, block, report, resolve };
+  return { ready, list, reported, pact, acceptPact, load, invite, answer, letters, send, close, block, report, resolve };
 }
 
 /** La puerta propia: el id al azar que viaja en Compañía para que otra luz pueda invitarte. */

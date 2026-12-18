@@ -66,7 +66,7 @@ export const TERMS: LegalDoc = {
       title: "Compañía, notas y cartas",
       body: [
         "En Compañía ves las luces de otras personas conectadas y podés mandarles compañía. No hay nombres ni perfiles.",
-        "Si acompañás a una luz, podés invitarla a escribirse. Solo si acepta, se abren las cartas: conversaciones lentas entre dos luces, sin nombres, sin \"escribiendo\" y sin visto. Cada carta llega en un rato, y hasta que la otra luz no contesta no se manda otra. Cualquiera de las dos puede terminar la conversación, bloquear a la otra luz o reportar una carta, en cualquier momento.",
+        "Si acompañás a una luz, podés invitarla a escribirse. Solo si acepta, se abren las cartas: conversaciones lentas entre dos luces, sin nombres, sin \"escribiendo\" y sin visto. Cada carta llega en un rato, y hasta que la otra luz no contesta no se manda otra. Cualquiera de las dos puede terminar la conversación, bloquear a la otra luz o reportar una carta, en cualquier momento. Antes de la primera carta, cada persona confirma que tiene 18 años o más y acepta estas reglas. Si reportás que una carta parece de alguien menor de edad, la conversación termina en el momento.",
         "Para que Compañía nunca esté vacía, algunas luces son automáticas y las maneja quieto, no una persona. Cuando una de ellas te acompaña, el aviso dice \"Una luz de quieto…\". Nunca las contamos como personas.",
         "Podés dejar una nota corta para alguien. Antes de que llegue a otra persona, la lee alguien de quieto y decide si se publica. Se publica sin tu nombre.",
         "En las notas y en las cartas no se permite escribir:",
@@ -136,6 +136,7 @@ export const PRIVACY: LegalDoc = {
         "- Los reportes de notas, para revisarlas.",
         "- Tus cartas y las invitaciones a escribirse, mientras la conversación sigue y hasta 30 días después de que termine. Una invitación sin contestar se cierra a los 7 días. Nadie de quieto lee las cartas, salvo una carta que alguien reportó.",
         "- A quién bloqueaste, para que esa luz no pueda volver a escribirte. Hasta que pidas borrar tu cuenta.",
+        "- Cuándo aceptaste las reglas de las cartas (y que tenés 18 años o más). Hasta que pidas borrar tu cuenta.",
         "Tu luz en Compañía y la compañía que mandás viajan en vivo y no se guardan. Si activás \"Que quien pasa por lo mismo sepa que vos también\", tus temas viajan con cada luz que mandás, sin tu nombre, y tampoco se guardan.",
       ],
     },
